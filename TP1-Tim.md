@@ -1,31 +1,44 @@
 # TP 1 ADMIN RESEAU
 
 
+**1. Premier container**
 
-1. Premier container
-1.1. Hello World
-**Pour vous assurer que Docker est fonctionnel sur votre poste de travail, exécutez la commande suivante : docker run hello-world**
+**1.1. Hello World**
+
+**Pour vous assurer que Docker est fonctionnel sur votre poste de travail, exécutez la commande **suivante : docker run hello-world
 **Pouvez-vous expliquer avec vos mots ce qui s’est passé pour donner suite à l’exécution de cette commande ?**
+
 Au démarrage, cela a vérifié si l’image hello world existait déjà sur la machine, comme il n’existait pas encore, il l’a créé. Une fois l’image disponible, docker à crée le container.
+
+<img width="1090" height="598" alt="image" src="https://github.com/user-attachments/assets/c371f6cf-6181-4416-b493-98c41d68852a" />
 
 ** **
 **1.2. Observer un container**
 **Exécutez à présent la commande **: docker container ls -a
+
 Cette commande permet de d’afficher tous les historiques de container utilisé ou arrêter avec tt les détails.
  
+<img width="1090" height="57" alt="image" src="https://github.com/user-attachments/assets/941661b1-e78b-44aa-b1f1-0fa636a7c283" />
+
+
 **1.	Quel est son identifiant ?**
 4f08ab67bcc5
+
 **2.	Quel est son nom ?**
 Jolly-stonebraker
+
 **3.	Quel est son état ?**
 Exited (sortie), (le container est arrêté)
+
 **4.	Quel est le nom de son image ? Avez-vous vu au point 1.1. d’‘où cette image provenait ?**
 L’image, Hello-world
 Elle vient de Docker Hub, Docker l’a téléchargé automatiquement.
+
 **5.	Quelle commande le container a-t-il exécuté ?**
 /hello
+
 **6.	Si vous avez installé Docker Desktop, pouvez-vous retrouver ces mêmes informations dans l’interface graphique ?**
-**Oui, elles sont ds la section container de l’app Docker.**
+Oui, elles sont ds la section container de l’app Docker.
 
 **1.3. Les images**
 **Tapez à présent la commande suivante : **docker image ls
