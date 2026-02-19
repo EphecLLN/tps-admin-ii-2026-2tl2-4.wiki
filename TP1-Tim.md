@@ -22,24 +22,33 @@ Cette commande permet de d’afficher tous les historiques de container utilisé
 
 
 **1.	Quel est son identifiant ?**
+
 4f08ab67bcc5
 
+
 **2.	Quel est son nom ?**
+
 Jolly-stonebraker
 
+
 **3.	Quel est son état ?**
+
 Exited (sortie), (le container est arrêté)
+
 
 **4.	Quel est le nom de son image ? Avez-vous vu au point 1.1. d’‘où cette image provenait ?**
 L’image, Hello-world
+
 Elle vient de Docker Hub, Docker l’a téléchargé automatiquement.
 
+
 **5.	Quelle commande le container a-t-il exécuté ?**
+
 /hello
 
 **6.	Si vous avez installé Docker Desktop, pouvez-vous retrouver ces mêmes informations dans l’interface graphique ?**
-Oui, elles sont ds la section container de l’app Docker.
 
+Oui, elles sont ds la section container de l’app Docker.
 
 
 
@@ -47,6 +56,7 @@ Oui, elles sont ds la section container de l’app Docker.
 **1.3. Les images**
 **Tapez à présent la commande suivante : **docker image ls
 **1.	Quelles informations voyez-vous ? Quel est le lien avec ce que vous avez observé auparavant ?**
+
 La commande nous montre toute les images docker présentes.
 On y retrouve le tag, le requisitory, l’image et la taille et la date de création.
 Le lien avec ce que j’ai observé précédemment, c’est que nous avons aussi une image hello world utilisée par le container.
@@ -56,32 +66,48 @@ Le lien avec ce que j’ai observé précédemment, c’est que nous avons aussi
 
 
 **2.	Comparez l’output de cette commande avec la vue correspondante de l’interface graphique.**
+
 Avec la commande nous avons la réponse sous forme de la ligne de code alors que dans l’interface graphique nous avons la même chose mais sous forme graphique.
 
+
 **3.	Essayez de trouver la commande qui vous permettra de supprimer cette image. C’est une bonne idée de ne pas conserver les images non utilisées sur votre système de fichiers : même avec la mutualisation de couches, elles prennent de l’espace sur le disque!**
+
 docker image rm hello-world
 
 **2. Utiliser un container**
 **Nous allons à présent voir comment il est possible d’interagir avec un container. Pour cela, nous allons prendre un simple container basé sur une distribution Linux Ubuntu, et interagir avec lui comme nous le ferions dans le cas d’une machine “normale” ou d’une machine virtuelle, via un shell interactif.**
 **2.1. Interagir avec un container**
+
 Lancez un container Ubuntu avec la commande suivante : docker run -it ubuntu bash
 Normalement, après téléchargement de l’image Ubuntu, le container se lance et vous obtenez un “prompt” dans votre console indiquant que vous pouvez interagir avec ce container.
 
+
+
 **1.	A quoi servent les options i et t dans la commande ci-dessus ?**
+
 Le -i permet de garder l’entrée ouverte pour les containers
 Le -t permet de de garder un terminal ouvert, et d’avoir un Shell qui est lisible.
 
+
+
 **2.	Chaque container Docker est destiné à exécuter une commande unique. Quelle est-elle dans ce cas-ci ?**
+
 La commande bash
 
+
 **3.	Dans le container, quels sont les processus présents ? Et leurs PIDs?**
+
 Le processus présent est le Bash utilisé par le Shell et le Ps qui est utilisé pour lister le processus.
 Les PIDs est pour Bash le PID1 et pour PS c’est un PID avec un autre numéro
 
+
 **4.	Avec quel utilisateur êtes-vous loggé ?**
+
 root
 
+
 **5.	Votre container a-t’il accès à Internet? Qui est son résolveur ?**
+
 Par défaut le container à accès a internet.
 Le résolveur est un DNS qui est celui dans Docker
 
@@ -91,6 +117,7 @@ Le résolveur est un DNS qui est celui dans Docker
 
 
 **1.	Chaque container dispose d’une interface réseau. Quelle est l’adresse IP de l’interface de votre container ?**
+
 Le container utilise le réseaux bridge.
 L’adresse IP du container est 172.17.0.2
 Depuis un autre cmd
@@ -102,16 +129,20 @@ docker run -it ubuntu bash Pour lancer le container
 
 
 **2.	Votre container a-t’il des ports ouverts?**
+
 Il n’a aucun port d’ouvert
  
+
 <img width="272" height="63" alt="image" src="https://github.com/user-attachments/assets/25915d30-62cc-4d80-ac33-d4eea38395a9" />
 
 
 **Une fois que vous avez pu retrouver l’information demandée, vous pouvez à présent éteindre votre container ubuntu. Deux options sont possibles :**
 •	**Utiliser la commande docker stop depuis la GUI ou un autre terminal.**
-Docker stop 976226a52c64
-•	**Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
 
+Docker stop 976226a52c64
+
+
+•	**Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
 
 
 
@@ -119,9 +150,12 @@ Docker stop 976226a52c64
 **Les containers sont utiles pour faire tourner des services de manière isolée, tout en permettant beaucoup de souplesse pour la migration ou la mise à jour : les containers peuvent être détruits et redémarrés très facilement, simplement sur base d’une image. Nous allons ici lancer un petit serveur web et voir comment le rendre accessible.**
 **Nous allons commencer par exécuter un container sur base de l’image officielle “nginx” (serveur web concurrent d’Apache). Cette image est disponible sur le Docker Hub, et sera automatiquement téléchargée lorsque vous tenterez de l’utiliser. Il s’agit d’une image sur laquelle nginx et ses dépendances ont été installée, et qui peut donc être utilisée telle quelle.**
 **•	Exécutez la commande docker run --name=mon-serveur-web nginx dans un terminal.**
+
 docker run --name=mon-serveur-web nginx
 
+
 **•	Examinez à présent le container ainsi lancé, soit depuis l’interface graphique, soit depuis la console. Observez ce que vous voyez au niveau des “ports”.**
+
 Depuis un autre cmd
 docker inspect mon-serveur-web
 Il utilise le port 80 tcp du serveur nginx
@@ -157,9 +191,13 @@ http://localhost/
 
 	 
 **Qu’avez-vous observé au niveau des “ports” ? Expliquez et illustrez votre réponse avec des screenshots.**
+
 Cf capture et explication déjà expliqué précédemment.
+
 **3. Construire des images**
+
 **Pour la suite de ce TP, référez-vous à [cette section](https://epheclln.github.io/admin-II/th%C3%A9orie/3.3.%20Gestion%20des%20images.html) du support théorique.**
+
 **3.1. Figer un container**
 ****Imaginons que nous souhaitions configurer un service conformément à nos besoins. Par exemple, dans le cas de notre petit serveur web, nous souhaitons modifier la page d’accueil pour la personnaliser.****
 **Nous pouvons lancer un container sur base d’une image de base, ouvrir un shell interactif et aller éditer nos configurations.**
@@ -183,6 +221,7 @@ Apt install -y nano
 
 
 •	**Pour personnaliser la page d’accueil, vous pouvez ensuite aller éditer le fichier /usr/share/nginx/html et le transformer à votre goût. Tester ensuite avec votre navigateur que les modifications ont bien eu lieu.**
+
 nano /usr/share/nginx/html/index.html
 Ajout dans le fichier html qui c’est ouvert de <h2>Test Ajout <h2>
  
@@ -200,20 +239,25 @@ La sauvegarde a fonctionné
 
 
 **Vérifiez dans la liste de vos images que vous retrouvez bien celle de votre serveur web.**
+
 	docker image ls
 L’image existe bien
  
+
 <img width="710" height="120" alt="image" src="https://github.com/user-attachments/assets/61fae185-cc48-472a-9ac4-9c393956c53b" />
 
 
 **•	Arrêtez votre précédent container si ce n’est pas déjà fait, afin de libérer le port 80.**
+
 docker stop mon-serveur-web
 
 
 •	**Démarrez un nouveau container sur base de votre image personnelle, et vérifiez qu’elle fonctionne comme prévu.**
+
 docker run -p 80:80 --name mon-serveur-web-perso mon-nginx-personalise
 Ca a bien gardé ma motification
  
+
 <img width="333" height="137" alt="image" src="https://github.com/user-attachments/assets/c63f993d-c19c-415f-bac5-c94715642cea" />
 
 
@@ -270,6 +314,7 @@ http://localhost/
 **•	Trouvez une image Apache sur le Docker Hub**
 Docker pull httpd
 **•	Démarrez un container sur base de cette image et vérifiez qu’il fonctionne sur localhost via votre navigateur.**
+
 docker run -d --name mon-apache -p 80:80 httpd
 
 http://localhost/
@@ -277,17 +322,21 @@ http://localhost/
 <img width="192" height="144" alt="image" src="https://github.com/user-attachments/assets/45338840-337f-4634-b59b-49de01ed1b81" />
 
  
+
 •	**Créez un second virtualhost sur le port 8080.**
+
 docker stop mon-apache
 docker rm mon-apache
 docker run -d –name mon-apache-8080 -p 8080 :80 httpd
 
 
 **Personnalisez la page d’accueil des deux virtual hosts.**
+
 docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/httdocs/index.html"
 
 
 **Cree un Dockerfile qui permet d’avoir une image avec votre configuration Apache**
+
 	docker exec mon-apache-8080 sh -c"echo'<h1>Apache -Port8080</h1>'>/usr/local/apache2/httdocs/index.html"
    
 <img width="361" height="228" alt="image" src="https://github.com/user-attachments/assets/af4555aa-c96e-44d7-ab0e-eff4152cc8ff" />
@@ -298,15 +347,19 @@ docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/ht
 
 **4.2. Lancer un résolveur Bind dans un container Docker**
 **•	Allez sur le Docker Hub, et voyez s’il existe une image Docker avec bind pré-installé. Téléchargez-la.**
+
 docker pull internetsystemsconsortium/bind9 :9.21
 
 •	**Démarrez un container sur base de cette image, et faites en sorte de pouvoir l’interroger via le port 53 de l’interface localhost de votre hôte. Attention : rappelez-vous le protocole transport utilisé par le DNS!**
+
 docker run -d –name mon-bind -p 53 :53/udp -p 53 :53/tcp ubuntu/bind9
 
 **Testez votre container avec l'outil ad-hoc.**
+
 nslookup google.com 127.0.0.1
 
 **Modifier la configuration de bind pour transformer votre resolveur forwarder DNS vers 8.8.8.8 Validez son comportement en utilisant wireshark.**
+
 docker exec -it mon-bind bash
 cat > /etc/bind/named.conf.options <<'EOF'
 options {
@@ -320,12 +373,14 @@ EOF
 
 Valider 
 service named restart
+
 _**JE NE SUIS PAS SUR LINUX JE NE PEUX PAS LANCER WIRESHARK**_
 
 
 
 **1.	Construisez le Dockerfile permettant d’obtenir une image intégrant cette configuration de Bind.**
 **Etape 1**
+
 mkdir bind-forwarder
 cd bind-forwarder
 notepad named.conf.options
@@ -337,21 +392,26 @@ options {
 };
 
 **Etape 2**
+
 notepad Dockerfile
 FROM ubuntu/bind9
 COPY named.conf.options /etc/bind/named.conf.options
 
 
 **Etape 3**
+
 rename Dockerfile.txt Dockerfile
 docker build -t bind-forwarder .
 docker run -d –name mon-bind -p 1053 :53/udp -p 1053 :53/tcp bind-forwarder
 
 
 **2.	Quelle configuration avez-vous effectuée au niveau des ports ?**
+
 UDB et TCP sont sur le port 53 qui amène vers le port 1053 de l’hôte
 
+
 3.**	Qu’avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte? Illustrez avec un screenshot de la capture.**
+
 Je n’est pas pu utiliser Wireshark car je n’ai pas encore de VM linux Docker.
 
 
