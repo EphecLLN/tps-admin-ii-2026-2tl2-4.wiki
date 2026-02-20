@@ -205,14 +205,17 @@ Les avantages sont la sécurité car on segmente les applications.
 Les inconvénient sont que cela demande une étape manuel supplémentaire à la création.
 
 
-Notez que vous pouvez également définir vous-même les adressages IP des réseaux Docker, lors de leur création : docker network create --subnet=10.10.10.0/24 custom-network. De même, il est possible d’assigner une adresse IP spécifique à un container lors de sa création, avec l’option “ip” : docker run --net my-net --name web-my-net --ip "10.10.10.10" custom-nginx
+**Notez que vous pouvez également définir vous-même les adresses IP des réseaux de cœur, lors de leur création docker network,create—subnet=10.10 .10  .0 /24 custom network. De même, il est possible d'assigner une adresse IP spécifique à un container lors de sa création. L'option « IP2 » : docker run – net my- net-- name web- my- net-- IP « 10.10.10.10 »  custom- ngnix**
+
+
+**3.  Docker compose.**
+
+**Un fichier docker compose permet de réunir dans un fichier unique tous les paramètres d'une infrastructure docker comportant plusieurs objets : conteneur, volume, réseau. **
+**Le format de ce fichier, le format YAML.**
+ **Attention ce format utilise des inondations**
 
 
 
-**3. Docker-compose**
-
-Un fichier docker-compose permet de réunir dans un fichier unique tous les paramètres d’une infrastructure Docker comportant plusieurs objets : containers, volumes, réseaux, …
-Le format de ce fichier est le format [YAML](https://fr.wikipedia.org/wiki/YAML). Attention, ce format utilise des indentations.
 
 <img width="288" height="343" alt="image" src="https://github.com/user-attachments/assets/b5ef409d-e872-4bef-9f11-73ed90dbd290" />
 
