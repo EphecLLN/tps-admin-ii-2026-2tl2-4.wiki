@@ -2,6 +2,7 @@
 
 **1. Mise en oeuvre de la procédure de sécurisation proposée par OVH**
 **•	Mettre à jour le système d’exploitation**
+
 sudo apt update
 
 **Modifier le port d’écoute SSH par défaut. Cela vous amènera à modifier la configuratiion du serveur SSH : vous verrezque cela est similaire à ce que vous avez fait au premier semestre dans les TP Admin**
@@ -78,10 +79,6 @@ sudo ss -tupan
 
 
 
-
-
-
-
 **•	Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH. Vous rajouterez ultérieurement d’autres services au fur et à mesure de leur mise en place.**
 **Les deux dernières étapes listées dans le tutoriel ne seront pas réalisables car vous n’avez pas accès à l’interface de gestion OVH. Elles ne sont donc pas reprises ici.**
 
@@ -131,6 +128,7 @@ C:\Users\Utilisateur\.ssh\id_ed25519.pub
 
 
 ** Copie de la clé publique sur le VPS**
+
 **Commande utilisée :**
 
 type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.162 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
@@ -151,41 +149,71 @@ ssh-ed25519 AAAA...
 Test de connexion sans mot de passe
 
 ssh -p 55555 debian@91.134.138.162
+
 Connexion réussie sans mot de passe.
 
-Désactivation du mot de passe côté serveur
-Modification du fichier :
+
+
+**Désactivation du mot de passe côté serveur**
+
+**Modification du fichier :**
+
 sudo nano /etc/ssh/sshd_config
-Paramètres appliqués :
+
+**Paramètres appliqués :**
+
 PasswordAuthentication no
+
 PubkeyAuthentication yes
+
 PermitRootLogin no
-Puis redémarrage :
+
+**Puis redémarrage :**
+
 sudo systemctl restart ssh
-Vérification finale
-Test forcé par mot de passe :
+
+**Vérification finale**
+**Test forcé par mot de passe :**
+
 ssh -p 55555 debian@91.134.138.162 -o PreferredAuthentications=password
+
 Résultat :
+
 Permission denied (publickey).
+
 L’authentification par mot de passe est bien désactivée.
 
- Configuration PuTTYGEN (clé au format .ppk)
+ Configuration **PuTTYGEN **(clé au format .ppk)
+
 Génération d’une clé PuTTY :
+
 •	Type : EdDSA
-•	Format : Ed25519
-Sauvegarde :
+
+**•	Format : Ed25519**
+
+
+**Sauvegarde :**
+
 C:\Users\Utilisateur\.ssh\putty_new.ppk
+
 Ajout de la clé publique générée dans :
+
 /home/debian/.ssh/authorized_keys
+
 Configuration PuTTY :
+
 •	Host : 91.134.138.162
+
 •	Port : 55555
+
 •	Username : debian
+
 •	Private key : putty_new.ppk
+
 Résultat :
 Connexion réussie sans mot de passe.
 
-Désactiver le ,mdp
+### **Désactiver le ,mdp**
 sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf
 PasswordAuthentication yes NO
 sudo systemctl restart ssh
@@ -193,29 +221,49 @@ sudo systemctl restart ssh
 
 
 
-3. Prise en main du VPS
-Une fois l’accès à votre VPS sécurisé, vous pouvez commencer à l’utiliser.
-•	Docker est normalement pré-installé sur le VPS : vérifiez-le par exemple en testant l’exemple “Hello World” du TP1.
+**3. Prise en main du VPS**
+**Une fois l’accès à votre VPS sécurisé, vous pouvez commencer à l’utiliser.**
+**•	Docker est normalement pré-installé sur le VPS : vérifiez-le par exemple en testant l’exemple “Hello World” du TP1.**
+
 docker –version
+
 docker run hello-world
-•	Ensuite, essayez de déployer un site web statique dans un container Docker, et faites en sorte de que ce site web soit joignable publiquement, en utilisant l’adresse IP de votre VPS.
+
+
+**•	Ensuite, essayez de déployer un site web statique dans un container Docker, et faites en sorte de que ce site web soit joignable publiquement, en utilisant l’adresse IP de votre VPS.**
+
 docker run -d --name web -p 80:80 nginx
+
 sudo ufw allow 80/tcp
 
-Test
+**Test**
+
 sudo ufw status
+
 docker ps
 
 curl -I http://localhost/
+
 http://91.134.138.162/
    
+<img width="533" height="184" alt="image" src="https://github.com/user-attachments/assets/abeb5d41-b977-4aec-8ae6-4c085cee912b" />
+
+<img width="398" height="143" alt="image" src="https://github.com/user-attachments/assets/7a8b8ef8-4038-49e5-8478-04c05488955c" />
+
+
 Modification du site
+
 mkdir ~/mon_site
+
 nano ~/mon_site/index.html
 
 <h1>TP3 - VPS Timothée </h1>
+
 <p>Docker + Nginx fonctionnent correctement.</p>
 
+
 docker stop web
+
 docker rm web
+
 docker run -d -p 80:80 --name web -v ~/mon_site:/usr/share/nginx/html nginx
