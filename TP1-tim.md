@@ -144,8 +144,7 @@ Il n’a aucun port d’ouvert
 Docker stop 976226a52c64
 
 
-•	**Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
-
+**•	Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
 
 
 **2.3. Faire tourner un service dans un container**
@@ -192,18 +191,14 @@ http://localhost/
 <img width="753" height="258" alt="image" src="https://github.com/user-attachments/assets/bf396de2-dc7e-48c8-a419-0b69c5b98bff" />
 
 	 
-**Qu’avez-vous observé au niveau des “ports” ? Expliquez et illustrez votre réponse avec des screenshots.**
-
-Cf capture et explication déjà expliqué précédemment.
-
 **3. Construire des images**
 
 **Pour la suite de ce TP, référez-vous à [cette section](https://epheclln.github.io/admin-II/th%C3%A9orie/3.3.%20Gestion%20des%20images.html) du support théorique.**
 
 **3.1. Figer un container**
-****Imaginons que nous souhaitions configurer un service conformément à nos besoins. Par exemple, dans le cas de notre petit serveur web, nous souhaitons modifier la page d’accueil pour la personnaliser.****
+**Imaginons que nous souhaitions configurer un service conformément à nos besoins. Par exemple, dans le cas de notre petit serveur web, nous souhaitons modifier la page d’accueil pour la personnaliser.**
 **Nous pouvons lancer un container sur base d’une image de base, ouvrir un shell interactif et aller éditer nos configurations.**
-**•**	Vérifiez que votre serveur web tourne toujours. Son processus principal (“commande”) est normalement le processus nginx.****
+**•	Vérifiez que votre serveur web tourne toujours. Son processus principal (“commande”) est normalement le processus nginx.**
 
 docker ps : Il est encore en route
  
@@ -263,19 +258,25 @@ Ca a bien gardé ma motification
 <img width="333" height="137" alt="image" src="https://github.com/user-attachments/assets/c63f993d-c19c-415f-bac5-c94715642cea" />
 
 
+
 **3.2. Créer une image sur base d’un Dockerfile**
 **La technique du snapshot est pratique, mais l’image ainsi générée doit alors être soigneusement documentée pour comprendre sa configuration. De plus, toute modification ultérieure (par exemple pour des mises à jour, ou simplement pour modifier la page d’accueil) nécessite également des interventions manuelles sur l’image, complexifiant ainsi son historique.**
 **Une seconde technique, plus propre, consiste à écrire dans un fichier les instructions qui permettront de construire le container souhaité. Docker peut alors créer lui-même l’image sur base de ces instructions. Ce fichier s’appelle un “Dockerfile”.**
 **•	Créez un Dockerfile réalisant les mêmes opérations que celles que vous avez effectuées plus tôt, sur base de cet exemple. Enregistrez-le dans un répertoire de travail, en l’appelant Dockerfile.**
 
 •	  FROM nginx:latest
+
 •	  RUN apt update
+
 •	  RUN apt install -y nano net-tools
+
 •	  COPY index.html /usr/share/nginx/html
 
 
 •	**Mettez également dans ce répertoire un fichier index.html qui sera votre page d’accueil personnalisée.**
+
 **•	Exécutez ensuite la commande docker build -t <nom de l'image> . dans ce même répertoire. Cela aura pour effet de déclencher la construction d’une nouvelle image, sur base de l’image nginx.**
+
 **•	Vérifiez ensuite que cette image fonctionne comme prévu.**
 
 mkdir dockerfile-nginx
@@ -283,23 +284,14 @@ cd dockerfile-nginx
 Cree le fichier html : notepad index.html
 
 Contenu HTML
-< !DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf8"
-  <title>Mon nginx Dockerfile</title>
-</head>
-<body>
-  <h1>Serveur web personnalisé</h1>
-  <p>Image construite avec un Dockerfile</p>
-</body>
-</html>
+<img width="340" height="242" alt="image" src="https://github.com/user-attachments/assets/b0364b86-419b-4af1-b5f3-c9dd3f1f2a9a" />
+
 
 Notepad Dockerfile
-FROM nginx:latest
-RUN apt update
-RUN apt install -y nano net-tools
-COPY index.html /usr/share/nginx/html
+
+<img width="347" height="100" alt="image" src="https://github.com/user-attachments/assets/89ce06eb-375f-4fb9-8f2b-8bdbb6e1088c" />
+
+
 Mettre docker file dans le .txt (je suis allé trop vitre précedement)
 ren Dockerfile.txt Dockerfile
 docker build -t nginx-dockerfile .
