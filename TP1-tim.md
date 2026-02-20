@@ -284,6 +284,7 @@ cd dockerfile-nginx
 Cree le fichier html : notepad index.html
 
 Contenu HTML
+
 <img width="340" height="242" alt="image" src="https://github.com/user-attachments/assets/b0364b86-419b-4af1-b5f3-c9dd3f1f2a9a" />
 
 
@@ -328,6 +329,8 @@ docker run -d –name mon-apache-8080 -p 8080 :80 httpd
 
 docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/httdocs/index.html"
 
+<img width="583" height="75" alt="image" src="https://github.com/user-attachments/assets/63610992-9ed3-4e47-ae7c-efcc1a6eaf00" />
+
 
 **Cree un Dockerfile qui permet d’avoir une image avec votre configuration Apache**
 
@@ -344,7 +347,7 @@ docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/ht
 
 docker pull internetsystemsconsortium/bind9 :9.21
 
-•	**Démarrez un container sur base de cette image, et faites en sorte de pouvoir l’interroger via le port 53 de l’interface localhost de votre hôte. Attention : rappelez-vous le protocole transport utilisé par le DNS!**
+	**Démarrez un container sur base de cette image, et faites en sorte de pouvoir l’interroger via le port 53 de l’interface localhost de votre hôte. Attention : rappelez-vous le protocole transport utilisé par le DNS!**
 
 docker run -d –name mon-bind -p 53 :53/udp -p 53 :53/tcp ubuntu/bind9
 
@@ -364,6 +367,10 @@ options {
   forward only;
 };
 EOF
+
+<img width="324" height="387" alt="image" src="https://github.com/user-attachments/assets/93382cb7-4895-4625-aa67-116119045d95" />
+
+
 
 Valider 
 service named restart
@@ -404,7 +411,7 @@ docker run -d –name mon-bind -p 1053 :53/udp -p 1053 :53/tcp bind-forwarder
 UDB et TCP sont sur le port 53 qui amène vers le port 1053 de l’hôte
 
 
-3.**	Qu’avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte? Illustrez avec un screenshot de la capture.**
+**3.	Qu’avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte? Illustrez avec un screenshot de la capture.**
 
 Je n’est pas pu utiliser Wireshark car je n’ai pas encore de VM linux Docker.
 
