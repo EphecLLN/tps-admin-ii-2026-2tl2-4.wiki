@@ -14,7 +14,7 @@ cd tp_docker_2
 
 mkdir html
 
-echo "<h1>Mon site</h1>" > html/index.html 	
+"echo "<h1>Mon site</h1>" > html/index.html "	
 
 
 **•	Depuis votre répertoire de travail, lancez un container web écoutant sur le port 80 avec la commande suivante (remplacez custom-nginx par le nom de votre image personnelle). Notez l’utilisation obligatoire du chemin complet pour le répertoire source.**
