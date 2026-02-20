@@ -14,7 +14,8 @@ cd tp_docker_2
 
 mkdir html
 
-"echo "<h1>Mon site</h1>" > html/index.html "	
+<img width="423" height="27" alt="image" src="https://github.com/user-attachments/assets/1fa0ee14-74c1-463e-b511-570a7146c17d" />
+
 
 
 **•	Depuis votre répertoire de travail, lancez un container web écoutant sur le port 80 avec la commande suivante (remplacez custom-nginx par le nom de votre image personnelle). Notez l’utilisation obligatoire du chemin complet pour le répertoire source.**
@@ -37,7 +38,8 @@ http://localhost/
 
 **•	Vérifiez ensuite que le Bind Mount fonctionne en modifiant le fichier index.html depuis l’hôte. Vérifiez sur votre navigateur que le changement a bien été pris en compte.**
 
-echo "<h1>Page modifie : Bindt MOUNT</h1>" >  html/index.html 
+<img width="621" height="24" alt="image" src="https://github.com/user-attachments/assets/48bc4205-bf23-4348-9c2c-dcd5451e16e7" />
+
  
 <img width="443" height="234" alt="image" src="https://github.com/user-attachments/assets/c799a2c1-1e82-4f5c-a67d-ba08306195be" />
 
@@ -72,7 +74,8 @@ docker volume inspect mon-volume
 
 docker exec -it web-volume bash
 
-echo "<h1>Fichier html modifié</h1>" > /usr/share/nginx/html/index.html 
+<img width="712" height="35" alt="image" src="https://github.com/user-attachments/assets/ee0467d8-c5a8-4d2d-9c57-b18d9a328b63" />
+
 
 exit
 
@@ -101,6 +104,7 @@ http://localhost:81/
 **Bind Mount** est un dossier directement sur notre pc, il est utilisé pour le développement
 
 **Volume (Docker)** est un dossier caché sur Docker, il est utilisé pour les bases de données
+
 
 
 **2. Les réseaux Docker**
@@ -211,6 +215,7 @@ Le format de ce fichier est le format [YAML](https://fr.wikipedia.org/wiki/YAML)
 
 <img width="288" height="343" alt="image" src="https://github.com/user-attachments/assets/b5ef409d-e872-4bef-9f11-73ed90dbd290" />
 
+
 <img width="185" height="160" alt="image" src="https://github.com/user-attachments/assets/a3c47ab7-d75f-4372-81bb-8ce07cfc2315" />
 
 
@@ -235,11 +240,11 @@ docker ps
 
 J’ai du changer le port ds le fichier docker compose, par 82 sinon ça ne s’actualisai pas.
 
-docker exec tp2-web1-1 sh -c "echo '<h1>TP Docker : Volume Partage Valide</h1>' > /usr/share/nginx/html/index.html"	
+<img width="821" height="112" alt="image" src="https://github.com/user-attachments/assets/77f35da5-1403-4b85-8970-693b1c095cc0" />
 
-docker exec tp2-web2-1 cat /usr/share/nginx/html/index.html
 
 <img width="459" height="226" alt="image" src="https://github.com/user-attachments/assets/65ba5c16-6528-4b20-92e9-3ae07d0fb49c" />
+
 
 <img width="456" height="227" alt="image" src="https://github.com/user-attachments/assets/09c31318-736f-4259-a3ce-83d4b1850c07" />
 
@@ -279,27 +284,45 @@ Mon bilan est que docker-compose permet de gagner du temps car monte tt d’un c
 
 
 
+
 **4. Exercices récapitulatifs**
+
 **4.1. Mise en application simple**
+
 **Créez un docker-compose pour l’infrastructure suivante :**
+
 **	Deux volumes sont créés : Volume1 et Volume2**
+
 **	Deux réseaux sont utilisés : Réseau1 et Réseau2**
+
 **	Trois containers sont définis :**
+
 **	ContainerA :**
+
 **	accède à Volume1 sur le chemin /app**
+
 **	a besoin d’accéder à un répertoire partagé sur l’hôte, sur le chemin /src**
+
 **	appartient au Réseau1**
+
 **	ContainerB :**
+
 **	Accède à Volume1 sur /app1 et Volume2 sur /app2**
+
 **	Appartient à Réseau1 et Réseau2**
+
 **	ContainerC :**
+
 **	Accède à Volume2 sur /app**
+
 **	Appartient à Réseau2**
+
 **Votre infrastructure est-elle conforme à ce qui était attendu? Comment avez-vous pu la valider? Donnez les commandes utilisées et illustrez le résultat par des screenshots.**
 
 Crée un fichier :  docker-compose.yaml
 
 <img width="355" height="427" alt="image" src="https://github.com/user-attachments/assets/bd675a98-bc90-408f-b0a3-07d70b40c339" />
+
 
 <img width="178" height="258" alt="image" src="https://github.com/user-attachments/assets/3f7c2cd9-22a9-4b49-84ed-0d0fcec6ed30" />
 
@@ -344,6 +367,7 @@ Le conteneur db est une variable d’environnement qui utilise mysqlrootpasword 
 Essayez de lancer l’infrastructure avec docker-compose up, observez ce qui se passe puis utilisez vos outils d’analyse habituels pour vous assurez que tout fonctionne comme attendu.
 
 <img width="183" height="223" alt="image" src="https://github.com/user-attachments/assets/79996f1d-8741-47fc-89ad-90d4e8aec776" />
+
 
 <img width="277" height="192" alt="image" src="https://github.com/user-attachments/assets/16ed485a-575a-4c83-be17-408dfa831195" />
 
