@@ -1,5 +1,13 @@
 # **TP3 : Sécurisation des VPS**
 
+**Bonus :**
+
+Pour me connecter j'ai utilisé PUTTY/
+
+<img width="586" height="533" alt="image" src="https://github.com/user-attachments/assets/b4a261f5-34e6-42b3-a154-0b1aea5d45e8" />
+
+
+
 **1. Mise en oeuvre de la procédure de sécurisation proposée par OVH**
 **•	Mettre à jour le système d’exploitation**
 
