@@ -21,6 +21,7 @@ Cette commande permet de d’afficher tous les historiques de container utilisé
 <img width="1090" height="57" alt="image" src="https://github.com/user-attachments/assets/941661b1-e78b-44aa-b1f1-0fa636a7c283" />
 
 
+
 **1.	Quel est son identifiant ?**
 
 4f08ab67bcc5
@@ -37,6 +38,7 @@ Exited (sortie), (le container est arrêté)
 
 
 **4.	Quel est le nom de son image ? Avez-vous vu au point 1.1. d’‘où cette image provenait ?**
+
 L’image, Hello-world
 
 Elle vient de Docker Hub, Docker l’a téléchargé automatiquement.
@@ -54,7 +56,7 @@ Oui, elles sont ds la section container de l’app Docker.
 
 
 **1.3. Les images**
-**Tapez à présent la commande suivante : **docker image ls
+**Tapez à présent la commande suivante : docker image ls**
 **1.	Quelles informations voyez-vous ? Quel est le lien avec ce que vous avez observé auparavant ?**
 
 La commande nous montre toute les images docker présentes.
