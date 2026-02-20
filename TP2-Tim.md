@@ -1,25 +1,38 @@
 # **TP2 : Suite de la découverte de Docker**
 
+
 **1. Les volumes Docker**
 **1.1. Bind Mount**
 **Nous allons repartir du container nginx déjà utilisé lors du TP1. Nous allons faire en sorte de pouvoir éditer dynamiquement le site web servi par le serveur. Pour cela, nous allons monter notre répertoire de travail local sur le répertoire /usr/share/nginx/html du container.**
 **•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.**
 
 Depuis fichier document cmd
+
 mkdir tp_docker_2
+
 cd tp_docker_2
+
 mkdir html
-echo « <h1>Mon site</h1> » > html/index.html 		C’est pas les bon « »
-•	Depuis votre répertoire de travail, lancez un container web écoutant sur le port 80 avec la commande suivante (remplacez custom-nginx par le nom de votre image personnelle). Notez l’utilisation obligatoire du chemin complet pour le répertoire source.
+
+echo "<h1>Mon site</h1>" > html/index.html 	
+
+**•	Depuis votre répertoire de travail, lancez un container web écoutant sur le port 80 avec la commande suivante (remplacez custom-nginx par le nom de votre image personnelle). Notez l’utilisation obligatoire du chemin complet pour le répertoire source.**
+
 Pensez à démarrer Dosker
+
 docker run  -p 80:80 ^
-			--name web ^
-			--mount type=bind,source="%CD%\html",target=/usr/share/nginx/html ^
-			nginx
+
+--name web ^
+
+--mount type=bind,source="%CD%\html",target=/usr/share/nginx/html ^
+
+nginx
 
 •	Testez que votre container fonctionne via votre navigateur
+
 http://localhost/
  
+<img width="616" height="330" alt="image" src="https://github.com/user-attachments/assets/9282b98d-b1f6-49e3-9bf6-940c8d40c09a" />
 
 •	Vérifiez ensuite que le Bind Mount fonctionne en modifiant le fichier index.html depuis l’hôte. Vérifiez sur votre navigateur que le changement a bien été pris en compte.
 echo «<h1>Page modifie : Bindt MOUNT</h1> »  >  html/index.html   C’est pas les bon « »
