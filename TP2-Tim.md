@@ -1,9 +1,10 @@
+# **TP2 : Suite de la découverte de Docker**
 
-# *** * TP2 : Suite de la découverte de Docker**
 **1. Les volumes Docker**
 **1.1. Bind Mount**
 **Nous allons repartir du container nginx déjà utilisé lors du TP1. Nous allons faire en sorte de pouvoir éditer dynamiquement le site web servi par le serveur. Pour cela, nous allons monter notre répertoire de travail local sur le répertoire /usr/share/nginx/html du container.**
 **•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.**
+
 Depuis fichier document cmd
 mkdir tp_docker_2
 cd tp_docker_2
