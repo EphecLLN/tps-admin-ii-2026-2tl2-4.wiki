@@ -13,9 +13,12 @@ Pour me connecter j'ai utilisé PUTTY
 
 sudo apt update
 
+<img width="785" height="340" alt="image" src="https://github.com/user-attachments/assets/c4e139d8-0246-453a-ac00-392afaa98bd6" />
+
+
 **Modifier le port d’écoute SSH par défaut. Cela vous amènera à modifier la configuratiion du serveur SSH : vous verrezque cela est similaire à ce que vous avez fait au premier semestre dans les TP Admin**
 
-ssh-keygen -t ed25519 -C »ovh-key » MODIFIER GUILLEMET
+ssh-keygen -t ed25519 -C "ovh-key"
 
 ssh-copy-id [debian@91.134.138.162](mailto:debian@91.134.138.162)
 
@@ -26,6 +29,8 @@ port 55555
 sudo ufw allow 55555/tcp
 
 sudo ufw enable
+
+<img width="758" height="138" alt="image" src="https://github.com/user-attachments/assets/fd5f929c-a152-4a59-88e1-74acbbbd2395" />
 
 
 
@@ -42,6 +47,9 @@ sudo usermod -aG docker tim
 **	Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
 
 groups tim
+
+<img width="430" height="47" alt="image" src="https://github.com/user-attachments/assets/6452b6ba-7d1d-4ea9-9d3e-c320027fe9d3" />
+
 
 **Désactiver l’accès SSH de l’utilisateur root**
 
@@ -70,6 +78,7 @@ Test
 
 sudo ufw status numbered
 
+<img width="663" height="243" alt="image" src="https://github.com/user-attachments/assets/607e694e-80e4-4b51-b9c0-e1c03181fab2" />
 
 
 **	netstatpeut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
@@ -116,6 +125,8 @@ sudo systemctl restart fail2ban
 
 sudo systemctl status fail2ban
 
+
+<img width="1862" height="307" alt="image" src="https://github.com/user-attachments/assets/a2ca3557-68b5-47c2-b7ee-74943fd3cba6" />
 
 
 
@@ -193,6 +204,8 @@ sudo systemctl restart ssh
 
 ssh -p 55555 debian@91.134.138.162 -o PreferredAuthentications=password
 
+<img width="1180" height="48" alt="image" src="https://github.com/user-attachments/assets/946a99fc-3cf1-4728-8c93-dff0b1954b40" />
+
 
 **Résultat :**
 
@@ -227,12 +240,23 @@ Configuration PuTTY :
 
 •	Private key : putty_new.ppk
 
+<img width="545" height="294" alt="image" src="https://github.com/user-attachments/assets/7aca9d67-0cb0-4611-bd69-deb77f654399" />
+
+<img width="526" height="407" alt="image" src="https://github.com/user-attachments/assets/c36c5447-750a-46fe-a131-1f889e75bbbe" />
+
+
 **Résultat :**
-Connexion réussie sans mot de passe.
+Connexion réussie sans mot de passe. C'est la clé qui fait office de verouillage.
+
+<img width="814" height="370" alt="image" src="https://github.com/user-attachments/assets/4b1e85e1-2059-4039-84b6-955e609ab64d" />
+
 
 ### **Désactiver le ,mdp**
+
 sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf
+
 PasswordAuthentication yes NO
+
 sudo systemctl restart ssh
 
 
@@ -245,6 +269,8 @@ sudo systemctl restart ssh
 docker –version
 
 docker run hello-world
+
+<img width="1049" height="521" alt="image" src="https://github.com/user-attachments/assets/9bb9ba30-5233-4d5a-808b-4cfcaebc9ad9" />
 
 
 **•	Ensuite, essayez de déployer un site web statique dans un container Docker, et faites en sorte de que ce site web soit joignable publiquement, en utilisant l’adresse IP de votre VPS.**
@@ -284,3 +310,5 @@ docker stop web
 docker rm web
 
 docker run -d -p 80:80 --name web -v ~/mon_site:/usr/share/nginx/html nginx
+
+<img width="1262" height="64" alt="image" src="https://github.com/user-attachments/assets/c02a6b0a-a271-45de-a155-fbf2dd08bd27" />
