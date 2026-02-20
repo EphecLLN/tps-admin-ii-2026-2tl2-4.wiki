@@ -1,14 +1,9 @@
-**ATTENTION LA MAJ ET LES CAPTURE NE SONT PAS ENCORE COPI2 DUPUIS LE WORD JE VAIS BIENTOT LE FAIRE**
 
-
-
-
-
-TP2 : Suite de la découverte de Docker
-1. Les volumes Docker
-1.1. Bind Mount
-Nous allons repartir du container nginx déjà utilisé lors du TP1. Nous allons faire en sorte de pouvoir éditer dynamiquement le site web servi par le serveur. Pour cela, nous allons monter notre répertoire de travail local sur le répertoire /usr/share/nginx/html du container.
-•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.
+# *** * TP2 : Suite de la découverte de Docker**
+**1. Les volumes Docker**
+**1.1. Bind Mount**
+**Nous allons repartir du container nginx déjà utilisé lors du TP1. Nous allons faire en sorte de pouvoir éditer dynamiquement le site web servi par le serveur. Pour cela, nous allons monter notre répertoire de travail local sur le répertoire /usr/share/nginx/html du container.**
+**•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.**
 Depuis fichier document cmd
 mkdir tp_docker_2
 cd tp_docker_2
@@ -76,17 +71,22 @@ Oui cela fonctionnerai uniquement par l’adresse IP
 3.	Les containers ont-ils accès à Internet ?
 Oui par défaut il ont accès à internet.
 Par défaut, les containers appartiennent tous au réseau par défaut appelé bridge. Ce réseau par défaut est, comme son nom l’indique, de type “bridge”.
-1.	Est-ce une bonne idée d’utiliser ce réseau par défaut? 
-C'est une mauvaise idée d'utiliser ce réseau par défaut car la sécurité est assez faible et qu'il n'y a pas de DNS point, mais il y a quand même des avantages qui sont la simplicité car il n'y a pas de configuration requise.
 
 
-2.2. Réseaux définis par l’utilisateur
-Pour éviter les limitations du réseau par défaut, Docker permet la création de réseaux dédiés, configurables, et avec un système de résolution de nom.
-•	Créez un nouveau réseau my-net, avec la commande docker network create my-net.
+1.	Est-ce une bonne idée d'utiliser ce réseau par défaut ?
+C'est une mauvaise idée, car utilisez ce réseau par défaut à plusieurs problèmes comme la sécurité qui est assez faible , il n'y a pas de DNS point.
+ Mais il y a aussi des avantages qui sont la simplicité, car pas de configuration requise.
+
+
+2.2 Réseau défini par l'utilisateur :
+Pour éviter les limitations du réseau par défaut, docker permet la création des réseaux dédiés configurables et avec un système de résolution de noms.
+-	Créer un nouveau réseau my-net avec la commande docker network create my-net.
 docker network create my-net
-•	Vérifiez qu’il a bien été créé via un docker network ls.
+
+-	 Vérifiez qu'il a bien été créé via un docker network ls
 docker network ls
- 
+
+
 •	Trouvez le subnet IP qui lui a été attribué en utilisant la commande docker network inspect my-net
 docker network inspect my-net
  
@@ -147,13 +147,14 @@ volumes:
 networks:
   my-net:
     driver: bridge
-    ipam:
-      config:
--subnet: 10.0.1.0/24
+ipam :
+	config :
+-subnet :10.0.1.0/24
+
+Copier la configuration du dessous dans un fichier docker-compose.yaml
 
 
-Copier la configuration ci-dessous dans un fichier docker-compose.yaml
-Cree un fichier docker-compose.yaml et y mettre le code ci dessus
+
 
 •	Lancez l’infrastructure définie dans ce fichier via la commande docker-compose up.
 docker pull nginx
