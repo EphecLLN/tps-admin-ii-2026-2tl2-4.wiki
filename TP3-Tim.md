@@ -30,7 +30,7 @@ sudo ufw enable
 
 
 **•	Créer un utilisateur avec des droits restreints : vous travaillerez au quotidien de préférence à partir de cet utilisateur (principe du moindre privilège). Notes :**
-**	Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
+	**Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
 
 sudo adduser tim
 
