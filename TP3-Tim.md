@@ -2,7 +2,7 @@
 
 **Bonus :**
 
-Pour me connecter j'ai utilisé PUTTY/
+Pour me connecter j'ai utilisé PUTTY
 
 <img width="586" height="533" alt="image" src="https://github.com/user-attachments/assets/b4a261f5-34e6-42b3-a154-0b1aea5d45e8" />
 
@@ -30,7 +30,7 @@ sudo ufw enable
 
 
 **•	Créer un utilisateur avec des droits restreints : vous travaillerez au quotidien de préférence à partir de cet utilisateur (principe du moindre privilège). Notes :**
-**o	Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
+**	Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
 
 sudo adduser tim
 
@@ -39,7 +39,7 @@ sudo usermod -aG sudo tim
 sudo usermod -aG docker tim
 
 
-**o	Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
+**	Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
 
 groups tim
 
@@ -71,7 +71,8 @@ Test
 sudo ufw status numbered
 
 
-**o	netstatpeut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
+
+**	netstatpeut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
 
 sudo ss -tupan
 	
@@ -127,7 +128,8 @@ sudo systemctl status fail2ban
 
 ssh-keygen -t ed25519 -C "tp3-windows"
 
-Clés créées dans :
+
+**Clés créées dans :**
 
 C:\Users\Utilisateur\.ssh\id_ed25519
 
@@ -141,6 +143,7 @@ C:\Users\Utilisateur\.ssh\id_ed25519.pub
 
 type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.162 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
 
+
 **La clé publique est ajoutée dans :**
 
 /home/debian/.ssh/authorized_keys
@@ -150,11 +153,14 @@ type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.1
 
 cat /home/debian/.ssh/authorized_keys
 
-On voit bien la clé :
+
+**On voit bien la clé :**
 
 ssh-ed25519 AAAA...
 
-Test de connexion sans mot de passe
+
+
+**Test de connexion sans mot de passe**
 
 ssh -p 55555 debian@91.134.138.162
 
@@ -168,6 +174,7 @@ Connexion réussie sans mot de passe.
 
 sudo nano /etc/ssh/sshd_config
 
+
 **Paramètres appliqués :**
 
 PasswordAuthentication no
@@ -175,6 +182,7 @@ PasswordAuthentication no
 PubkeyAuthentication yes
 
 PermitRootLogin no
+
 
 **Puis redémarrage :**
 
@@ -185,7 +193,8 @@ sudo systemctl restart ssh
 
 ssh -p 55555 debian@91.134.138.162 -o PreferredAuthentications=password
 
-Résultat :
+
+**Résultat :**
 
 Permission denied (publickey).
 
@@ -195,9 +204,9 @@ L’authentification par mot de passe est bien désactivée.
 
 Génération d’une clé PuTTY :
 
-•	Type : EdDSA
+	Type : EdDSA
 
-**•	Format : Ed25519**
+	Format : Ed25519
 
 
 **Sauvegarde :**
@@ -218,7 +227,7 @@ Configuration PuTTY :
 
 •	Private key : putty_new.ppk
 
-Résultat :
+**Résultat :**
 Connexion réussie sans mot de passe.
 
 ### **Désactiver le ,mdp**
