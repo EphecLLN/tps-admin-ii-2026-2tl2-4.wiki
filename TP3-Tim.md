@@ -12,7 +12,7 @@ Pour me connecter j'ai utilisé PUTTY
 
 **•	Mettre à jour le système d’exploitation**
 
-sudo apt update
+   sudo apt update
 
 <img width="785" height="340" alt="image" src="https://github.com/user-attachments/assets/c4e139d8-0246-453a-ac00-392afaa98bd6" />
 
@@ -37,54 +37,54 @@ sudo apt update
 **•	Créer un utilisateur avec des droits restreints : vous travaillerez au quotidien de préférence à partir de cet utilisateur (principe du moindre privilège). Notes :**
 	**Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
 
-sudo adduser tim
+   sudo adduser tim
 
-sudo usermod -aG sudo tim
+   sudo usermod -aG sudo tim
 
-sudo usermod -aG docker tim
+   sudo usermod -aG docker tim
 
 
 **	Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
 
-groups tim
+  groups tim
 
 <img width="430" height="47" alt="image" src="https://github.com/user-attachments/assets/6452b6ba-7d1d-4ea9-9d3e-c320027fe9d3" />
 
 
 **Désactiver l’accès SSH de l’utilisateur root**
+ 
+   sudo nano /etc/ssh/sshd_config
 
-sudo nano /etc/ssh/sshd_config
 
-
-PermitRootLogin no
+   PermitRootLogin no
 
 
 
 **•	Configurer le pare-feu : dans un premier temps, contentez-vous de laisser passer le traffic vers votre port SSH et vers les ports DNS. Nous rajouterons d’autres ports par après. Note : Le tutoriel OVH propose d’utiliser iptables, mais n’hésitez pas à lui préférez ufw, qui est nettement plus facile d’utilisation.**
-**o	Utilisez nmappour vérifier que votre pare-feu fonctionne et qu’il n’y a pas de ports non nécessaires encore accessibles.**
+**	Utilisez nmappour vérifier que votre pare-feu fonctionne et qu’il n’y a pas de ports non nécessaires encore accessibles.**
 
-sudo ufw default deny incoming
+   sudo ufw default deny incoming
 
-sudo ufw default allow outgoing
+   sudo ufw default allow outgoing
 
-sudo ufw allow 55555/tcp
+   sudo ufw allow 55555/tcp
 
-sudo ufw allow 53/tcp
+   sudo ufw allow 53/tcp
 
-sudo ufw allow 53/udp
+   sudo ufw allow 53/udp
 
-sudo ufw enable
+   sudo ufw enable
 
-Test
+   Test
 
-sudo ufw status numbered
+   sudo ufw status numbered
 
 <img width="663" height="243" alt="image" src="https://github.com/user-attachments/assets/607e694e-80e4-4b51-b9c0-e1c03181fab2" />
 
 
 **	netstatpeut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
 
-sudo ss -tupan
+        sudo ss -tupan
 	
 	Eteindre 
 
@@ -101,13 +101,13 @@ sudo ss -tupan
 **•	Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH. Vous rajouterez ultérieurement d’autres services au fur et à mesure de leur mise en place.**
 **Les deux dernières étapes listées dans le tutoriel ne seront pas réalisables car vous n’avez pas accès à l’interface de gestion OVH. Elles ne sont donc pas reprises ici.**
 
-sudo apt update
+   sudo apt update
 
-sudo apt install fail2ban -y
+   sudo apt install fail2ban -y
 
 ### _**Activer sécurité ban 10 min**_
 
-sudo nano /etc/fail2ban/jail.local
+   sudo nano /etc/fail2ban/jail.local
 
 [DEFAULT]
 bantime  = 10m
@@ -122,23 +122,26 @@ port    = 55555
 
 
 
-sudo systemctl restart fail2ban
+   sudo systemctl restart fail2ban
 
-sudo systemctl status fail2ban
+   sudo systemctl status fail2ban
 
 
 <img width="1862" height="307" alt="image" src="https://github.com/user-attachments/assets/a2ca3557-68b5-47c2-b7ee-74943fd3cba6" />
 
 
 
-## ** 2. Mise en place de l'authentification ssh par clé :**
+[text](url)
 
-En plus des contre-mesures proposées dans le tutoriel ci-dessus, nous vous demandons également de mettre en place l'authentification par clé pour ssh, et de désactiver l'authentification par mot de passe. Afin de renforcer la sécurité, l'utilisation des clés ssh est fréquente dans le cadre de l'administration de serveurs. C'est donc une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. 
+Mise en place de l'authentification par clé Ssh et désactivation de l'authentification par mot de passe.
+
+C'est une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. 
+
 
 
 **Génération de la clé sur Windows (PowerShell)**
 
-ssh-keygen -t ed25519 -C "tp3-windows"
+  ssh-keygen -t ed25519 -C "tp3-windows"
 
 
 **Clés créées dans :**
@@ -158,23 +161,23 @@ type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.1
 
 **La clé publique est ajoutée dans :**
 
-/home/debian/.ssh/authorized_keys
+  /home/debian/.ssh/authorized_keys
 
 
 ** Vérification sur le VPS**
 
-cat /home/debian/.ssh/authorized_keys
+   cat /home/debian/.ssh/authorized_keys
 
 
 **On voit bien la clé :**
 
-ssh-ed25519 AAAA...
+   ssh-ed25519 AAAA...
 
 
 
 **Test de connexion sans mot de passe**
 
-ssh -p 55555 debian@91.134.138.162
+   ssh -p 55555 debian@91.134.138.162
 
 Connexion réussie sans mot de passe.
 
@@ -184,37 +187,37 @@ Connexion réussie sans mot de passe.
 
 **Modification du fichier :**
 
-sudo nano /etc/ssh/sshd_config
+   sudo nano /etc/ssh/sshd_config
 
 
 **Paramètres appliqués :**
 
-PasswordAuthentication no
+   PasswordAuthentication no
 
-PubkeyAuthentication yes
+   PubkeyAuthentication yes
 
-PermitRootLogin no
+   PermitRootLogin no
 
 
 **Puis redémarrage :**
 
-sudo systemctl restart ssh
+   sudo systemctl restart ssh
 
 **Vérification finale**
 **Test forcé par mot de passe :**
 
-ssh -p 55555 debian@91.134.138.162 -o PreferredAuthentications=password
+   ssh -p 55555 debian@91.134.138.162 -o PreferredAuthentications=password
 
 <img width="1180" height="48" alt="image" src="https://github.com/user-attachments/assets/946a99fc-3cf1-4728-8c93-dff0b1954b40" />
 
 
 **Résultat :**
 
-Permission denied (publickey).
+  Permission denied (publickey).
 
 L’authentification par mot de passe est bien désactivée.
 
- Configuration **PuTTYGEN **(clé au format .ppk)
+Configuration **PuTTYGEN **(clé au format .ppk)
 
 Génération d’une clé PuTTY :
 
@@ -225,11 +228,12 @@ Génération d’une clé PuTTY :
 
 **Sauvegarde :**
 
-C:\Users\Utilisateur\.ssh\putty_new.ppk
+   C:\Users\Utilisateur\.ssh\putty_new.ppk
 
 Ajout de la clé publique générée dans :
 
-/home/debian/.ssh/authorized_keys
+   /home/debian/.ssh/authorized_keys
+
 
 Configuration PuTTY :
 
@@ -254,11 +258,11 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
 
 ### **Désactiver le ,mdp**
 
-sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf
+   sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf
 
 PasswordAuthentication yes NO
 
-sudo systemctl restart ssh
+   sudo systemctl restart ssh
 
 
 
@@ -268,28 +272,28 @@ sudo systemctl restart ssh
 **Une fois l’accès à votre VPS sécurisé, vous pouvez commencer à l’utiliser.**
 **•	Docker est normalement pré-installé sur le VPS : vérifiez-le par exemple en testant l’exemple “Hello World” du TP1.**
 
-docker –version
+   docker –version
 
-docker run hello-world
+   docker run hello-world
 
 <img width="1049" height="521" alt="image" src="https://github.com/user-attachments/assets/9bb9ba30-5233-4d5a-808b-4cfcaebc9ad9" />
 
 
 **•	Ensuite, essayez de déployer un site web statique dans un container Docker, et faites en sorte de que ce site web soit joignable publiquement, en utilisant l’adresse IP de votre VPS.**
 
-docker run -d --name web -p 80:80 nginx
+   docker run -d --name web -p 80:80 nginx
 
-sudo ufw allow 80/tcp
+   sudo ufw allow 80/tcp
 
 **Test**
 
-sudo ufw status
+   sudo ufw status
 
-docker ps
+   docker ps
 
-curl -I http://localhost/
+   curl -I http://localhost/
 
-http://91.134.138.162/
+    http://91.134.138.162/
    
 <img width="533" height="184" alt="image" src="https://github.com/user-attachments/assets/abeb5d41-b977-4aec-8ae6-4c085cee912b" />
 
@@ -298,19 +302,19 @@ http://91.134.138.162/
 
 Modification du site
 
-mkdir ~/mon_site
+   mkdir ~/mon_site
 
-nano ~/mon_site/index.html
+   nano ~/mon_site/index.html
 
-<h1>TP3 - VPS Timothée </h1>
+   <h1>TP3 - VPS Timothée </h1>
 
-<p>Docker + Nginx fonctionnent correctement.</p>
+   <p>Docker + Nginx fonctionnent correctement.</p>
 
 
-docker stop web
+   docker stop web
 
-docker rm web
+   docker rm web
 
-docker run -d -p 80:80 --name web -v ~/mon_site:/usr/share/nginx/html nginx
+   docker run -d -p 80:80 --name web -v ~/mon_site:/usr/share/nginx/html nginx
 
 <img width="1262" height="64" alt="image" src="https://github.com/user-attachments/assets/c02a6b0a-a271-45de-a155-fbf2dd08bd27" />
