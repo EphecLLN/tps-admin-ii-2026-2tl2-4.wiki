@@ -180,7 +180,8 @@ Connexion réussie sans mot de passe.
 
 **Modification du fichier :**
 
-        sudo nano /etc/ssh/sshd_config
+<img width="307" height="34" alt="image" src="https://github.com/user-attachments/assets/fbd86388-9fd3-42b0-ace5-99c4e31dcc2f" />
+
 
 **Paramètres appliqués :**
 
@@ -251,8 +252,8 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
 
 ### **Désactiver le ,mdp**
 
-     sudo nano /etc/ssh/sshd_config.d/50-cloud-init.conf
-
+     sudo nano /etc/ssh/sssh_config.d/50-cloud-init.conf
+      
      PasswordAuthentication yes NO
 
      sudo systemctl restart ssh
