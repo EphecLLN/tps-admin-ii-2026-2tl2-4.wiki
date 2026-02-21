@@ -8,7 +8,8 @@ Pour me connecter j'ai utilisé PUTTY
 
 
 
-**1. Mise en oeuvre de la procédure de sécurisation proposée par OVH**
+## **1. Mise en oeuvre de la procédure de sécurisation proposée par OVH**
+
 **•	Mettre à jour le système d’exploitation**
 
 sudo apt update
@@ -130,7 +131,8 @@ sudo systemctl status fail2ban
 
 
 
-**2. Mise en place de l’authentification SSH par clé**
+## **2. Mise en place de l’authentification SSH par clé**
+
 **En plus des contre-mesures proposées dans le tutoriel ci-dessus, nous vous demandons également de mettre en place l’authentification par clé pour SSH, et de désactiver l’authentification par mot de passe, afin de renforcer la sécurité. L’utilisation de clés SSH est fréquente dans le cadre de l’administration de serveurs, c’est donc une technique qu’il est important de maîtriser.**
 **A nouveau, nous nous baserons sur la documentation OVH, en suivant leur tutoriel [Créer et utiliser des clés SSH](https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385#ajouter-des-cles-ssh-a-votre-serveur). Vous pouvez vous arrêter avant l’étape impliquant la gestion de clés dans l’espace client, puisque vous n’avez pas accès à ce dernier.**
 
@@ -262,7 +264,8 @@ sudo systemctl restart ssh
 
 
 
-**3. Prise en main du VPS**
+## **3. Prise en main du VPS**
+
 **Une fois l’accès à votre VPS sécurisé, vous pouvez commencer à l’utiliser.**
 **•	Docker est normalement pré-installé sur le VPS : vérifiez-le par exemple en testant l’exemple “Hello World” du TP1.**
 
