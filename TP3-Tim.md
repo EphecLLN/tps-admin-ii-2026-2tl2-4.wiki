@@ -12,7 +12,7 @@ Pour me connecter j'ai utilisé PUTTY
 
 **•	Mettre à jour le système d’exploitation**
 
-   sudo apt update
+       sudo apt update
 
 <img width="785" height="340" alt="image" src="https://github.com/user-attachments/assets/c4e139d8-0246-453a-ac00-392afaa98bd6" />
 
@@ -55,11 +55,11 @@ Pour me connecter j'ai utilisé PUTTY
 
 
 **Désactiver l’accès SSH de l’utilisateur root**
- 
-     sudo nano /etc/ssh/sshd_config
 
 
-     PermitRootLogin no
+        sudo nano/etc/ssh/sshd_config
+
+        PermitRootLogin no
 
 
 
@@ -157,7 +157,8 @@ C'est une technique qui est importante de maîtriser. A nouveau, nous nous bason
 
 **Commande utilisée :**
 
-type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.162 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+<img width="1127" height="59" alt="image" src="https://github.com/user-attachments/assets/bfcbe077-3955-4d83-b5ce-41a4723d5f3b" />
+
 
 
 **La clé publique est ajoutée dans :**
@@ -188,7 +189,8 @@ Connexion réussie sans mot de passe.
 
 **Modification du fichier :**
 
-     sudo nano /etc/ssh/sshd_config
+        sudo nano /etc/ssh/sshd_config
+
 
 
 **Paramètres appliqués :**
@@ -281,11 +283,10 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
 <img width="1049" height="521" alt="image" src="https://github.com/user-attachments/assets/9bb9ba30-5233-4d5a-808b-4cfcaebc9ad9" />
 
 
-**•	Ensuite, essayez de déployer un site web statique dans un container Docker, et faites en sorte de que ce site web soit joignable publiquement, en utilisant l’adresse IP de votre VPS.**
+**Ensuite, essayer de déployer un site web dans un container Docker et que ce site soit joignable publiquement en utilisant l'adresse IP du VPS.**
 
-      docker run -d --name web -p 80:80 nginx
-
-     sudo ufw allow 80/tcp
+         docker run -d --name web -p 80:80 nginx
+         sudo ufw allow 80/tcp
 
 **Test**
 
