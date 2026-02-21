@@ -355,6 +355,7 @@ docker run -d –name mon-bind -p 53 :53/udp -p 53 :53/tcp ubuntu/bind9
 
 nslookup google.com 127.0.0.1
 
+
 **Modifier la configuration de bind pour transformer votre resolveur forwarder DNS vers 8.8.8.8 Validez son comportement en utilisant wireshark.**
 
 docker exec -it mon-bind bash
@@ -417,16 +418,22 @@ Je n’est pas pu utiliser Wireshark car je n’ai pas encore de VM linux Docker
 
 
 **4.3. Container avec script Python**
-**Créez un Dockerfile définissant une image permettant d’exécuter un container dont le rôle est d’afficher l’heure sur stdout au démarrage. C’est la seule opération que ce container effectuera avant de s’arrêter. Voici un exemple de code Python permettant d’obtenir ce résultat.**
+**Créez un Dockerfile définissant une image permettant d’exécuter un container dont le rôle est d’afficher l’heure sur stdout au démarrage. C’est la seule opération que ce container effectuera avant de s’arrêter.Voici un exemple de code Python permettant d'obtenir ce resulat **
 
 from datetime import datetime
+
 now = datetime.now()
-print(f"Nous sommes le {now.date()} à {now.time()}") 
+
+print(f"Nous sommes le {now.date() à {now.time()}")
 
 notepad time.py
+
 from datetime import datetime
-now = datetime.now()
-print(f"Nous sommes le {now.date()} à {now.time()}")
+
+now =datetime.now()
+
+print(f"Nous sommes le {now.date() à {now.time()}")
+
 
 notepad Dockerfile
 FROM python:3
