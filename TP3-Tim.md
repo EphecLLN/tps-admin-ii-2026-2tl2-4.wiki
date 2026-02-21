@@ -182,8 +182,6 @@ Connexion réussie sans mot de passe.
 
         sudo nano /etc/ssh/sshd_config
 
-
-
 **Paramètres appliqués :**
 
      PasswordAuthentication no
