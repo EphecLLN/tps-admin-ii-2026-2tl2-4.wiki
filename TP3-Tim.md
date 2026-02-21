@@ -131,10 +131,9 @@ sudo systemctl status fail2ban
 
 
 
-## **2. Mise en place de l’authentification SSH par clé**
+## ** 2. Mise en place de l'authentification ssh par clé :**
 
-**En plus des contre-mesures proposées dans le tutoriel ci-dessus, nous vous demandons également de mettre en place l’authentification par clé pour SSH, et de désactiver l’authentification par mot de passe, afin de renforcer la sécurité. L’utilisation de clés SSH est fréquente dans le cadre de l’administration de serveurs, c’est donc une technique qu’il est important de maîtriser.**
-**A nouveau, nous nous baserons sur la documentation OVH, en suivant leur tutoriel [Créer et utiliser des clés SSH](https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385#ajouter-des-cles-ssh-a-votre-serveur). Vous pouvez vous arrêter avant l’étape impliquant la gestion de clés dans l’espace client, puisque vous n’avez pas accès à ce dernier.**
+En plus des contre-mesures proposées dans le tutoriel ci-dessus, nous vous demandons également de mettre en place l'authentification par clé pour ssh, et de désactiver l'authentification par mot de passe. Afin de renforcer la sécurité, l'utilisation des clés ssh est fréquente dans le cadre de l'administration de serveurs. C'est donc une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. 
 
 
 **Génération de la clé sur Windows (PowerShell)**
