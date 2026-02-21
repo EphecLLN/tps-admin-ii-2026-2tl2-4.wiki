@@ -22,7 +22,8 @@ ssh-keygen -t ed25519 -C "ovh-key"
 
 ssh-copy-id [debian@91.134.138.162](mailto:debian@91.134.138.162)
 
-sudo nano /etc/ssh/sshd_config
+sudo nano /etc/etc/ssh/sshd_config
+
 
 port 55555
 
