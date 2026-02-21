@@ -275,9 +275,7 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
 
 **Ensuite, deployer un site web dans un container Docker,le site doit étre joignable avec l'IP du VPS.**
 
-         docker run -d --name web -p 80:80 nginx
-
-          sudo ufw allow 80/tcp
+<img width="454" height="82" alt="image" src="https://github.com/user-attachments/assets/156b7caf-7b8e-45a5-90fb-e9b5866ce5de" />
 
 
 **Test**
