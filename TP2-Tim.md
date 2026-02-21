@@ -1,8 +1,9 @@
 # **TP2 : Suite de la découverte de Docker**
 
 
-**1. Les volumes Docker**
-**1.1. Bind Mount**
+## **1. Les volumes Docker**
+## **1.1. Bind Mount**
+
 **Nous allons repartir du container nginx déjà utilisé lors du TP1. Nous allons faire en sorte de pouvoir éditer dynamiquement le site web servi par le serveur. Pour cela, nous allons monter notre répertoire de travail local sur le répertoire /usr/share/nginx/html du container.**
 
 **•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.**
@@ -52,7 +53,8 @@ docker stop web
 docker rm web
 
 
-**1.2. Volume Docker**
+## **1.2. Volume Docker**
+
 **•	Depuis votre répertoire de travail, lancez un container nginx écoutant sur le port 80 avec la commande ci-dessous. Notez cette fois que le paramètre source est le nom du volume et plus un chemin d’accès absolu, et qu’on n’a pas dû indiquer de type pour le mount.**
 
 docker run  -d -p 80:80 ^
@@ -108,8 +110,10 @@ http://localhost:81/
 
 
 
-**2. Les réseaux Docker**
-**2.1. Réseau par défaut**
+## **2. Les réseaux Docker**
+
+## **2.1. Réseau par défaut**
+
 **1.	Quelles sont les interfaces réseau et adresses IP de chaque container? Vous pouvez trouvez cette information soit depuis l’hôte avec un docker inspect(cfr , soit depuis le container lui-même. Note dans ce dernier cas : Si la commande ip addrn’est pas disponible, installez le package iproute2.**
 
 Installer iproute2
