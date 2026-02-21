@@ -18,21 +18,19 @@ sudo apt update
 
 **Modifier le port d’écoute SSH par défaut. Cela vous amènera à modifier la configuratiion du serveur SSH : vous verrezque cela est similaire à ce que vous avez fait au premier semestre dans les TP Admin**
 
-    ssh-keygen -t ed25519 -C "ovh-key"
-
-    ssh-copy-id debian@91.134.138.162
-
-    sudo nano /etc/etc/ssh/sshd_config
-
-    port 55555
-
-    sudo ufw allow 55555/tcp
-
-    sudo ufw enable
-
-
 <img width="758" height="138" alt="image" src="https://github.com/user-attachments/assets/fd5f929c-a152-4a59-88e1-74acbbbd2395" />
 
+     ssh-keygen -t ed25519 -C "ovh-key"
+
+     ssh-copy-id debian@91.134.138.162
+
+     sudo nano /etc/etc/ssh/sshd_config
+
+     port 55555
+
+     sudo ufw allow 55555/tcp
+
+     sudo ufw enable
 
 
 **•	Créer un utilisateur avec des droits restreints : vous travaillerez au quotidien de préférence à partir de cet utilisateur (principe du moindre privilège). Notes :**
