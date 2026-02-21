@@ -55,7 +55,7 @@ Pour me connecter j'ai utilisé PUTTY
 
 
 **•	Configurer le pare-feu : dans un premier temps, contentez-vous de laisser passer le traffic vers votre port SSH et vers les ports DNS. Nous rajouterons d’autres ports par après. Note : Le tutoriel OVH propose d’utiliser iptables, mais n’hésitez pas à lui préférez ufw, qui est nettement plus facile d’utilisation.**
-**	Utilisez nmappour vérifier que votre pare-feu fonctionne et qu’il n’y a pas de ports non nécessaires encore accessibles.**
+**Utilisez nmappour vérifier que votre pare-feu fonctionne et qu’il n’y a pas de ports non nécessaires encore accessibles.**
 
      sudo ufw default deny incoming
 
@@ -76,20 +76,16 @@ Pour me connecter j'ai utilisé PUTTY
 <img width="663" height="243" alt="image" src="https://github.com/user-attachments/assets/607e694e-80e4-4b51-b9c0-e1c03181fab2" />
 
 
-**	netstatpeut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
+**netstat peut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
 
-           sudo ss -tupan
+          sudo ss -tupan
 	
 	  Eteindre 
 
 	  sudo systemctl stop apache2
   
 	  sudo systemctl disable apache2
-  
-
-
-
-
+ 
 
 
 **•	Installer Fail2ban et le configurer pour éviter les attaques brute-force sur SSH. Vous rajouterez ultérieurement d’autres services au fur et à mesure de leur mise en place.**
@@ -99,21 +95,25 @@ Pour me connecter j'ai utilisé PUTTY
 
      sudo apt install fail2ban -y
 
+<img width="667" height="143" alt="image" src="https://github.com/user-attachments/assets/1385fbd6-3bec-4e8a-b147-d59072bef84c" />
+
+
 ### _**Activer sécurité ban 10 min**_
   
      sudo nano /etc/fail2ban/jail.local
 
-[DEFAULT]
-bantime  = 10m
-findtime = 10m
-maxretry = 3
-backend  = systemd
-
-[sshd]
-enabled = true
-port    = 55555
+<img width="230" height="264" alt="image" src="https://github.com/user-attachments/assets/d0d38536-e707-4dd9-b048-4b9e9c5a17d6" />
 
 
+      [DEFAULT]
+      bantime  = 10m
+      findtime = 10m
+      maxretry = 3
+      backend  = systemd
+
+      [sshd]
+      enabled = true
+      port    = 55555
 
 
      sudo systemctl restart fail2ban
@@ -124,10 +124,9 @@ port    = 55555
 <img width="1862" height="307" alt="image" src="https://github.com/user-attachments/assets/a2ca3557-68b5-47c2-b7ee-74943fd3cba6" />
 
 
+**Mise en place de l'authentification par clé Ssh et désactivation de l'authentification par mot de passe.**
 
-Mise en place de l'authentification par clé Ssh et désactivation de l'authentification par mot de passe.
-
-C'est une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. 
+**C'est une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. **
 
 
 
@@ -143,13 +142,11 @@ C'est une technique qui est importante de maîtriser. A nouveau, nous nous bason
       C:\Users\Utilisateur\.ssh\id_ed25519.pub
 
 
-
-** Copie de la clé publique sur le VPS**
+**Copie de la clé publique sur le VPS**
 
 **Commande utilisée :**
 
-<img width="1127" height="59" alt="image" src="https://github.com/user-attachments/assets/bfcbe077-3955-4d83-b5ce-41a4723d5f3b" />
-
+<img width="961" height="64" alt="image" src="https://github.com/user-attachments/assets/2cba185c-f319-44c3-8dc3-26f214b01dff" />
 
 
 **La clé publique est ajoutée dans :**
@@ -157,7 +154,7 @@ C'est une technique qui est importante de maîtriser. A nouveau, nous nous bason
     /home/debian/.ssh/authorized_keys
 
 
-** Vérification sur le VPS**
+**Vérification sur le VPS**
 
      cat /home/debian/.ssh/authorized_keys
 
@@ -173,7 +170,6 @@ C'est une technique qui est importante de maîtriser. A nouveau, nous nous bason
      ssh -p 55555 debian@91.134.138.162
 
 Connexion réussie sans mot de passe.
-
 
 
 **Désactivation du mot de passe côté serveur**
@@ -206,11 +202,11 @@ Connexion réussie sans mot de passe.
 
 **Résultat :**
 
-    Permission denied (publickey).
+Permission denied (publickey).
 
 L’authentification par mot de passe est bien désactivée.
 
-Configuration **PuTTYGEN **(clé au format .ppk)
+**## Configuration **PuTTYGEN **(clé au format .ppk)**
 
 Génération d’une clé PuTTY :
 
@@ -228,7 +224,7 @@ Ajout de la clé publique générée dans :
      /home/debian/.ssh/authorized_keys
 
 
-Configuration PuTTY :
+**Configuration PuTTY :**
 
 •	Host : 91.134.138.162
 
@@ -238,14 +234,19 @@ Configuration PuTTY :
 
 •	Private key : putty_new.ppk
 
+Ajout du nom utilisateur dans Putty puis DATA
 
 <img width="545" height="294" alt="image" src="https://github.com/user-attachments/assets/7aca9d67-0cb0-4611-bd69-deb77f654399" />
+
+Ajout de la clé privé dans Putty
 
 <img width="526" height="407" alt="image" src="https://github.com/user-attachments/assets/c36c5447-750a-46fe-a131-1f889e75bbbe" />
 
 
 **Résultat :**
-Connexion réussie sans mot de passe. C'est la clé qui fait office de verouillage.
+Connexion réussie sans mot de passe. 
+
+C'est la clé qui fait office de verouillage.
 
 <img width="814" height="370" alt="image" src="https://github.com/user-attachments/assets/4b1e85e1-2059-4039-84b6-955e609ab64d" />
 
@@ -266,7 +267,9 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
 **Une fois l’accès à votre VPS sécurisé, vous pouvez commencer à l’utiliser.**
 **•	Docker est normalement pré-installé sur le VPS : vérifiez-le par exemple en testant l’exemple “Hello World” du TP1.**
 
-     docker –version
+      docker --version
+
+<img width="397" height="42" alt="image" src="https://github.com/user-attachments/assets/a0bc29fa-f6a9-4b65-88da-626e9d14af26" />
 
       docker run hello-world
 
@@ -287,13 +290,17 @@ Connexion réussie sans mot de passe. C'est la clé qui fait office de verouilla
       curl -I http://localhost/
 
       http://91.134.138.162/
-   
+
+Le serveur tourne sur localhost
+
+<img width="550" height="206" alt="image" src="https://github.com/user-attachments/assets/1a572f0a-3783-4dd9-ac03-5feaa716c4a6" />
+
+Le site par dégfault focntionne
+
 <img width="533" height="184" alt="image" src="https://github.com/user-attachments/assets/abeb5d41-b977-4aec-8ae6-4c085cee912b" />
 
-<img width="398" height="143" alt="image" src="https://github.com/user-attachments/assets/7a8b8ef8-4038-49e5-8478-04c05488955c" />
 
-
-Modification du site
+### **Modification du site**
 
      mkdir ~/mon_site
 
@@ -304,10 +311,14 @@ Modification du site
      <p>Docker + Nginx fonctionnent correctement.</p>
 
 
+<img width="398" height="143" alt="image" src="https://github.com/user-attachments/assets/7a8b8ef8-4038-49e5-8478-04c05488955c" />
+
+
      docker stop web
 
      docker rm web
 
      docker run -d -p 80:80 --name web -v ~/mon_site:/usr/share/nginx/html nginx
+
 
 <img width="1262" height="64" alt="image" src="https://github.com/user-attachments/assets/c02a6b0a-a271-45de-a155-fbf2dd08bd27" />
