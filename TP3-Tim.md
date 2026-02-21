@@ -38,7 +38,7 @@ Pour me connecter j'ai utilisé PUTTY
      sudo usermod -aG docker tim
 
 
-**	Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
+**Vérifiez bien que ce nouvel utilisateur peut se connecter en SSH avant d’effectuer l’étape suivante!**
 
     groups tim
 
