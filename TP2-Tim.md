@@ -148,7 +148,8 @@ C'est une mauvaise idée, car utilisez ce réseau par défaut à plusieurs probl
 
 
 
-**2.2 Réseau défini par l'utilisateur :**
+## **2.2 Réseau défini par l'utilisateur :**
+
 **Pour éviter les limitations du réseau par défaut, docker permet la création des réseaux dédiés configurables et avec un système de résolution de noms.**
 **-	Créer un nouveau réseau my-net avec la commande docker network create my-net.**
 
@@ -212,7 +213,7 @@ Les inconvénient sont que cela demande une étape manuel supplémentaire à la 
 **Notez que vous pouvez également définir vous-même les adresses IP des réseaux de cœur, lors de leur création docker network,create—subnet=10.10 .10  .0 /24 custom network. De même, il est possible d'assigner une adresse IP spécifique à un container lors de sa création. L'option « IP2 » : docker run – net my- net-- name web- my- net-- IP « 10.10.10.10 »  custom- ngnix**
 
 
-**3.  Docker compose.**
+## **3.  Docker compose.**
 
 **Un fichier docker compose permet de réunir dans un fichier unique tous les paramètres d'une infrastructure docker comportant plusieurs objets : conteneur, volume, réseau. **
 **Le format de ce fichier, le format YAML.**
@@ -268,6 +269,7 @@ docker inspect tp2-web1-1 | findstr "IPAddress"
 
  
 docker inspect tp2-web2-1 | findstr "IPAddress"
+
 <img width="539" height="142" alt="image" src="https://github.com/user-attachments/assets/3974ce1e-2396-40d1-b29e-9bcd06746a2e" />
 
  
@@ -293,37 +295,37 @@ Mon bilan est que docker-compose permet de gagner du temps car monte tt d’un c
 
 
 
-**4. Exercices récapitulatifs**
+## **4. Exercices récapitulatifs**
 
-**4.1. Mise en application simple**
+## **4.1. Mise en application simple**
 
 **Créez un docker-compose pour l’infrastructure suivante :**
 
-**	Deux volumes sont créés : Volume1 et Volume2**
+	**Deux volumes sont créés : Volume1 et Volume2**
 
-**	Deux réseaux sont utilisés : Réseau1 et Réseau2**
+	**Deux réseaux sont utilisés : Réseau1 et Réseau2**
 
-**	Trois containers sont définis :**
+	**Trois containers sont définis **
 
-**	ContainerA :**
+	**ContainerA :**
 
-**	accède à Volume1 sur le chemin /app**
+	**accède à Volume1 sur le chemin /app**
 
-**	a besoin d’accéder à un répertoire partagé sur l’hôte, sur le chemin /src**
+	**a besoin d’accéder à un répertoire partagé sur l’hôte, sur le chemin /src**
 
-**	appartient au Réseau1**
+	**appartient au Réseau1**
 
-**	ContainerB :**
+	**ContainerB **
 
-**	Accède à Volume1 sur /app1 et Volume2 sur /app2**
+	**Accède à Volume1 sur /app1 et Volume2 sur /app2**
 
-**	Appartient à Réseau1 et Réseau2**
+	**Appartient à Réseau1 et Réseau2**
 
-**	ContainerC :**
+	**ContainerC :**
 
-**	Accède à Volume2 sur /app**
+	**Accède à Volume2 sur /app**
 
-**	Appartient à Réseau2**
+	**Appartient à Réseau2**
 
 **Votre infrastructure est-elle conforme à ce qui était attendu? Comment avez-vous pu la valider? Donnez les commandes utilisées et illustrez le résultat par des screenshots.**
 
@@ -331,6 +333,7 @@ Crée un fichier :  docker-compose.yaml
 
 <img width="355" height="427" alt="image" src="https://github.com/user-attachments/assets/bd675a98-bc90-408f-b0a3-07d70b40c339" />
 
+.
 
 <img width="178" height="258" alt="image" src="https://github.com/user-attachments/assets/3f7c2cd9-22a9-4b49-84ed-0d0fcec6ed30" />
 
@@ -354,7 +357,7 @@ Pour vérifier le container A bien accès au dossier  : docker inspect exercice-
 
 
 
-**4.2. Exemple du cours théorique**
+## **4.2. Exemple du cours théorique**
 
 <img width="789" height="551" alt="image" src="https://github.com/user-attachments/assets/8be7f42a-d0be-4d04-b69c-f4e084bd6de3" />
 
