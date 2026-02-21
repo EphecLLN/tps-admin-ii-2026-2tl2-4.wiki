@@ -21,17 +21,8 @@ Pour me connecter j'ai utilisé PUTTY
 
 <img width="758" height="138" alt="image" src="https://github.com/user-attachments/assets/fd5f929c-a152-4a59-88e1-74acbbbd2395" />
 
-       ssh-keygen -t ed25519 -C "ovh-key"
+<img width="418" height="305" alt="image" src="https://github.com/user-attachments/assets/993dd4ff-7ff5-4560-95f3-bd860560a241" />
 
-       ssh-copy-id debian@91.134.138.162
-
-       sudo nano /etc/etc/ssh/sshd_config
-
-       port 55555
-
-       sudo ufw allow 55555/tcp
-
-       sudo ufw enable
 
 <img width="926" height="156" alt="image" src="https://github.com/user-attachments/assets/be566bba-d625-4626-86ab-0593b50b2c3c" />
 
