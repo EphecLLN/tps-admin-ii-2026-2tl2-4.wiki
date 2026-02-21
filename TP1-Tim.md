@@ -335,7 +335,6 @@ docker run -d –name mon-apache-8080 -p 8080 :80 httpd
 
        docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/httdocs/index.html"
 
-<img width="583" height="75" alt="image" src="https://github.com/user-attachments/assets/63610992-9ed3-4e47-ae7c-efcc1a6eaf00" />
 
 
 **Cree un Dockerfile qui permet d’avoir une image avec votre configuration Apache**
