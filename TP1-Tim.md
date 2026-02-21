@@ -253,7 +253,7 @@ L’image existe bien
 docker stop mon-serveur-web
 
 
-•	**Démarrez un nouveau container sur base de votre image personnelle, et vérifiez qu’elle fonctionne comme prévu.**
+•**Démarrez un nouveau container sur base de votre image personnelle, et vérifiez qu’elle fonctionne comme prévu.**
 
 docker run -p 80:80 --name mon-serveur-web-perso mon-nginx-personalise
 Ca a bien gardé ma motification
