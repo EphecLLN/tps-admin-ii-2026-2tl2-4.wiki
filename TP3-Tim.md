@@ -126,7 +126,7 @@ Pour me connecter j'ai utilisé PUTTY
 
 **Mise en place de l'authentification par clé Ssh et désactivation de l'authentification par mot de passe.**
 
-**C'est une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh. **
+**C'est une technique qui est importante de maîtriser. A nouveau, nous nous basons sur la documentation OVH, en suivant du tutoriel, créer et utiliser des clés ssh.**
 
 
 
@@ -206,7 +206,7 @@ Permission denied (publickey).
 
 L’authentification par mot de passe est bien désactivée.
 
-**## Configuration **PuTTYGEN **(clé au format .ppk)**
+**### Configuration **PuTTYGEN **(clé au format .ppk)**
 
 Génération d’une clé PuTTY :
 
