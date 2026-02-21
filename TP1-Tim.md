@@ -13,7 +13,7 @@ Au démarrage, cela a vérifié si l’image hello world existait déjà sur la 
 <img width="1090" height="598" alt="image" src="https://github.com/user-attachments/assets/c371f6cf-6181-4416-b493-98c41d68852a" />
 
 ** **
-**1.2. Observer un container**
+## **1.2. Observer un container**
 **Exécutez à présent la commande **: docker container ls -a
 
 Cette commande permet de d’afficher tous les historiques de container utilisé ou arrêter avec tt les détails.
@@ -55,7 +55,8 @@ Oui, elles sont ds la section container de l’app Docker.
 
 
 
-**1.3. Les images**
+## **1.3. Les images**
+
 **Tapez à présent la commande suivante : docker image ls**
 **1.	Quelles informations voyez-vous ? Quel est le lien avec ce que vous avez observé auparavant ?**
 
@@ -78,7 +79,8 @@ docker image rm hello-world
 
 **2. Utiliser un container**
 **Nous allons à présent voir comment il est possible d’interagir avec un container. Pour cela, nous allons prendre un simple container basé sur une distribution Linux Ubuntu, et interagir avec lui comme nous le ferions dans le cas d’une machine “normale” ou d’une machine virtuelle, via un shell interactif.**
-**2.1. Interagir avec un container**
+
+## **2.1. Interagir avec un container**
 
 Lancez un container Ubuntu avec la commande suivante : docker run -it ubuntu bash
 Normalement, après téléchargement de l’image Ubuntu, le container se lance et vous obtenez un “prompt” dans votre console indiquant que vous pouvez interagir avec ce container.
@@ -114,7 +116,7 @@ Par défaut le container à accès a internet.
 Le résolveur est un DNS qui est celui dans Docker
 
 
-**2.2. Inspecter un container**
+## **2.2. Inspecter un container**
 **Dans un autre terminal et la commande docker inspect ou via l’interface graphique, essayez d’obtenir des informations sur ce container. Conseil : la commande grep peut vous être d’une grande aide!**
 
 
@@ -147,7 +149,8 @@ Docker stop 976226a52c64
 **•	Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
 
 
-**2.3. Faire tourner un service dans un container**
+## **2.3. Faire tourner un service dans un container**
+
 **Les containers sont utiles pour faire tourner des services de manière isolée, tout en permettant beaucoup de souplesse pour la migration ou la mise à jour : les containers peuvent être détruits et redémarrés très facilement, simplement sur base d’une image. Nous allons ici lancer un petit serveur web et voir comment le rendre accessible.**
 **Nous allons commencer par exécuter un container sur base de l’image officielle “nginx” (serveur web concurrent d’Apache). Cette image est disponible sur le Docker Hub, et sera automatiquement téléchargée lorsque vous tenterez de l’utiliser. Il s’agit d’une image sur laquelle nginx et ses dépendances ont été installée, et qui peut donc être utilisée telle quelle.**
 **•	Exécutez la commande docker run --name=mon-serveur-web nginx dans un terminal.**
@@ -195,7 +198,8 @@ http://localhost/
 
 **Pour la suite de ce TP, référez-vous à [cette section](https://epheclln.github.io/admin-II/th%C3%A9orie/3.3.%20Gestion%20des%20images.html) du support théorique.**
 
-**3.1. Figer un container**
+## **3.1. Figer un container**
+
 **Imaginons que nous souhaitions configurer un service conformément à nos besoins. Par exemple, dans le cas de notre petit serveur web, nous souhaitons modifier la page d’accueil pour la personnaliser.**
 **Nous pouvons lancer un container sur base d’une image de base, ouvrir un shell interactif et aller éditer nos configurations.**
 **•	Vérifiez que votre serveur web tourne toujours. Son processus principal (“commande”) est normalement le processus nginx.**
@@ -259,7 +263,8 @@ Ca a bien gardé ma motification
 
 
 
-**3.2. Créer une image sur base d’un Dockerfile**
+## **3.2. Créer une image sur base d’un Dockerfile**
+
 **La technique du snapshot est pratique, mais l’image ainsi générée doit alors être soigneusement documentée pour comprendre sa configuration. De plus, toute modification ultérieure (par exemple pour des mises à jour, ou simplement pour modifier la page d’accueil) nécessite également des interventions manuelles sur l’image, complexifiant ainsi son historique.**
 **Une seconde technique, plus propre, consiste à écrire dans un fichier les instructions qui permettront de construire le container souhaité. Docker peut alors créer lui-même l’image sur base de ces instructions. Ce fichier s’appelle un “Dockerfile”.**
 **•	Créez un Dockerfile réalisant les mêmes opérations que celles que vous avez effectuées plus tôt, sur base de cet exemple. Enregistrez-le dans un répertoire de travail, en l’appelant Dockerfile.**
@@ -304,7 +309,8 @@ http://localhost/
 <img width="337" height="171" alt="image" src="https://github.com/user-attachments/assets/a84c6281-42f8-44b2-b15d-f2a66a63acd6" />
 
  
-**4.1. Démarrer un serveur Web Apache**
+## **4.1. Démarrer un serveur Web Apache**
+
 **Effectuez les mêmes opérations que plus haut, mais cette fois en utilisant Apache au lieu de nginx.**
 **•	Trouvez une image Apache sur le Docker Hub**
 Docker pull httpd
@@ -342,7 +348,8 @@ docker exec mon-apache sh -c"echo'<h1>Apache -Port80</h1>'>/usr/local/apache2/ht
 
 
 
-**4.2. Lancer un résolveur Bind dans un container Docker**
+## **4.2. Lancer un résolveur Bind dans un container Docker**
+
 **•	Allez sur le Docker Hub, et voyez s’il existe une image Docker avec bind pré-installé. Téléchargez-la.**
 
 docker pull internetsystemsconsortium/bind9 :9.21
@@ -417,7 +424,8 @@ UDB et TCP sont sur le port 53 qui amène vers le port 1053 de l’hôte
 Je n’est pas pu utiliser Wireshark car je n’ai pas encore de VM linux Docker.
 
 
-**4.3. Container avec script Python**
+## **4.3. Container avec script Python**
+
 **Créez un Dockerfile définissant une image permettant d’exécuter un container dont le rôle est d’afficher l’heure sur stdout au démarrage. C’est la seule opération que ce container effectuera avant de s’arrêter.Voici un exemple de code Python permettant d'obtenir ce resulat **
 
 from datetime import datetime
