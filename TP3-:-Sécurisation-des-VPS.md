@@ -15,6 +15,8 @@ Après avoir sécurisé le VPS, nous pourrons aussi le prendre en main et y mett
 - Tester l’exemple “Hello World” du TP1,
 - Déployer un site web statique dans un container Docker.
 
+***
+
 ## Mettre à jour le système d’exploitation :  
 Pour faire cela, il suffit juste de faire la commande : `sudo apt upgrade` et `sudo apt update` pour mettre à jour Debian et les app installées.
 
@@ -24,6 +26,8 @@ Mise à jours de Debian :
 Mise à jours des app : 
 <img width="1478" height="382" alt="image" src="https://github.com/user-attachments/assets/22024ee8-1c19-426b-8f50-efff052d0e8e" />
 
+***
+
 ## Modifier le port d’écoute SSH par défaut : 
 Il est tres important pour la sécurité de notre VPS de changer le port par défaut de SSH car pour s'y connecter il faut donc connaître le bon port ce qui reduit le risque de se faire piraté.
 
@@ -31,3 +35,11 @@ Pour le changé, il faut se rendre dans le fichier de configuration du SSH `sudo
 <img width="1477" height="712" alt="image" src="https://github.com/user-attachments/assets/faa6f7e5-9dae-4ea1-8efb-09ccc16d4b6e" />
 
 apres avoir changé le port, vous devez redémarrer SSH en utilisant la commande `sudo systemctl restart sshd`. essayez de vous connecter en utilisant un autre terminal, sans fermer l'ancien pour s'assurer que tout fonctionne bien.  Maintenant pour se connecter nous devons préciser le port que nous utilisons en ajoutant ` -p le_nouveau_port` (Ex : `ssh moi@1.1.1.1 -p 5678`).
+
+***
+
+## Créer un utilisateur avec des droits restreints : 
+Pour des raisons de sécurité, il faut éviter d'utiliser des utilisateurs avec des droits administrateur si nous n'en n'avons pas besoin, car utiliser l'utilisateur **Root** ou un equivalant au quotidien peux être très dangereux en cas de piratage. C'est pour cela que nous allons créé un utilisateur avec des droits restreints.
+
+Pour faire cela, il faut faire `sudo adduser Nom_de_l_utilisateur`, ensuite, entré le mot de passe. apres cela, il demandera plein d'informations qu'on peut passer en appuyant sur **Enter** plusieurs fois.
+<img width="891" height="473" alt="image" src="https://github.com/user-attachments/assets/8bd1283e-3468-4f88-b3fe-31e7e2a7aa4d" />
