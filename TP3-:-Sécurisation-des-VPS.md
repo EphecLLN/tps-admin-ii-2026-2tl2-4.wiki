@@ -42,7 +42,27 @@ apres avoir changé le port, vous devez redémarrer SSH en utilisant la commande
 Pour des raisons de sécurité, il faut éviter d'utiliser des utilisateurs avec des droits administrateur si nous n'en n'avons pas besoin, car utiliser l'utilisateur **Root** ou un equivalant au quotidien peux être très dangereux en cas de piratage. C'est pour cela que nous allons créé un utilisateur avec des droits restreints.
 
 Pour faire cela, il faut faire `sudo adduser Nom_de_l_utilisateur`, ensuite, entré le mot de passe. apres cela, il demandera plein d'informations qu'on peut passer en appuyant sur **Enter** plusieurs fois.
-<img width="891" height="473" alt="image" src="https://github.com/user-attachments/assets/8bd1283e-3468-4f88-b3fe-31e7e2a7aa4d" />
+```
+debian@vps-12de907d:~$ sudo adduser userexemple
+Adding user `userexemple' ...
+Adding new group `userexemple' (1002) ...
+Adding new user `userexemple' (1002) with group `userexemple (1002)' ...
+Creating home directory `/home/userexemple' ...
+Copying files from `/etc/skel' ...
+New password:
+Retype new password:
+passwd: password updated successfully
+Changing the user information for userexemple
+Enter the new value, or press ENTER for the default
+        Full Name []:
+        Room Number []:
+        Work Phone []:
+        Home Phone []:
+        Other []:
+Is the information correct? [Y/n]
+Adding new user `userexemple' to supplemental / extra groups `users' ...
+Adding user `userexemple' to group `users' ...
+```
 
 Apres l'avoir créé, on peut l'ajouter au groupe docker avec : `sudo usermod -aG docker userexemple`. maintenant, il faut vérifier si on a bien été rajouté au groupe grâce à la commande `groups userexemple` et les différents groupes devraient s'afficher (`userexemple : userexemple docker`).
 
