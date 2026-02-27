@@ -21,10 +21,44 @@ Après avoir sécurisé le VPS, nous pourrons aussi le prendre en main et y mett
 Pour faire cela, il suffit juste de faire la commande : `sudo apt upgrade` et `sudo apt update` pour mettre à jour Debian et les app installées.
 
 Mise à jours de Debian : 
-<img width="1456" height="475" alt="image" src="https://github.com/user-attachments/assets/9497a52b-e38e-4bb5-82e6-21fa98d8faaf" />
+```
+debian@vps-12de907d:/home/william$ sudo apt upgrade
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+Calculating upgrade... Done
+The following packages will be upgraded:
+  docker-compose-plugin
+1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Need to get 7847 kB of archives.
+After this operation, 217 kB of additional disk space will be used.
+Do you want to continue? [Y/n]
+Get:1 https://download.docker.com/linux/debian bookworm/stable amd64 docker-compose-plugin amd64 5.1.0-1~debian.12~bookworm [7847 kB]
+Fetched 7847 kB in 0s (33.4 MB/s)
+Reading changelogs... Done
+(Reading database ... 28632 files and directories currently installed.)
+Preparing to unpack .../docker-compose-plugin_5.1.0-1~debian.12~bookworm_amd64.deb ...
+Unpacking docker-compose-plugin (5.1.0-1~debian.12~bookworm) over (5.0.2-1~debian.12~bookworm) ...
+Setting up docker-compose-plugin (5.1.0-1~debian.12~bookworm) ...
+```
 
 Mise à jours des app : 
-<img width="1478" height="382" alt="image" src="https://github.com/user-attachments/assets/22024ee8-1c19-426b-8f50-efff052d0e8e" />
+```
+debian@vps-12de907d:/home/william$ sudo apt update
+Get:1 file:/etc/apt/mirrors/debian.list Mirrorlist [30 B]
+Get:5 file:/etc/apt/mirrors/debian-security.list Mirrorlist [39 B]
+Hit:7 https://download.docker.com/linux/debian bookworm InRelease
+Hit:2 https://deb.debian.org/debian bookworm InRelease
+Get:3 https://deb.debian.org/debian bookworm-updates InRelease [55.4 kB]
+Get:4 https://deb.debian.org/debian bookworm-backports InRelease [59.4 kB]
+Hit:6 https://deb.debian.org/debian-security bookworm-security InRelease
+Fetched 115 kB in 1s (211 kB/s)
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+1 package can be upgraded. Run 'apt list --upgradable' to see it.
+W: https://download.docker.com/linux/debian/dists/bookworm/InRelease: Key is stored in legacy trusted.gpg keyring (/etc/apt/trusted.gpg), see the DEPRECATION section in apt-key(8) for details.
+```
 
 ***
 
