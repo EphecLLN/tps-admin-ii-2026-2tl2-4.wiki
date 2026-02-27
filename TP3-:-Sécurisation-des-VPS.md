@@ -99,7 +99,7 @@ Adding user `userexemple' to group `users' ...
 ```
 
 Apres l'avoir créé, on peut l'ajouter au groupe docker avec : `sudo usermod -aG docker userexemple`. maintenant, il faut vérifier si on a bien été rajouté au groupe grâce à la commande `groups userexemple` et les différents groupes devraient s'afficher.
-```
+```sh
 debian@vps-12de907d:~$ groups william
 william : william sudo users docker
 ```
