@@ -21,7 +21,7 @@ Après avoir sécurisé le VPS, nous pourrons aussi le prendre en main et y mett
 Pour faire cela, il suffit juste de faire la commande : `sudo apt upgrade` et `sudo apt update` pour mettre à jour Debian et les app installées.
 
 Mise à jours de Debian : 
-```
+```sh
 debian@vps-12de907d:/home/william$ sudo apt upgrade
 Reading package lists... Done
 Building dependency tree... Done
@@ -43,7 +43,7 @@ Setting up docker-compose-plugin (5.1.0-1~debian.12~bookworm) ...
 ```
 
 Mise à jours des app : 
-```
+```sh
 debian@vps-12de907d:/home/william$ sudo apt update
 Get:1 file:/etc/apt/mirrors/debian.list Mirrorlist [30 B]
 Get:5 file:/etc/apt/mirrors/debian-security.list Mirrorlist [39 B]
@@ -76,7 +76,7 @@ apres avoir changé le port, vous devez redémarrer SSH en utilisant la commande
 Pour des raisons de sécurité, il faut éviter d'utiliser des utilisateurs avec des droits administrateur si nous n'en n'avons pas besoin, car utiliser l'utilisateur **Root** ou un equivalant au quotidien peux être très dangereux en cas de piratage. C'est pour cela que nous allons créé un utilisateur avec des droits restreints.
 
 Pour faire cela, il faut faire `sudo adduser Nom_de_l_utilisateur`, ensuite, entré le mot de passe. apres cela, il demandera plein d'informations qu'on peut passer en appuyant sur **Enter** plusieurs fois.
-```
+```sh
 debian@vps-12de907d:~$ sudo adduser userexemple
 Adding user `userexemple' ...
 Adding new group `userexemple' (1002) ...
