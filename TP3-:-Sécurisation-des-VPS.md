@@ -29,3 +29,5 @@ Il est tres important pour la sécurité de notre VPS de changer le port par dé
 
 Pour le changé, il faut se rendre dans le fichier de configuration du SSH `sudo nano /etc/ssh/sshd_config`, et modifier la ligne avec `#Port 22` en retirant le commentaire et en mettant un numéro de port disponible (Ex : `Port 5678`)
 <img width="1477" height="712" alt="image" src="https://github.com/user-attachments/assets/faa6f7e5-9dae-4ea1-8efb-09ccc16d4b6e" />
+
+apres avoir changé le port, vous devez redémarrer SSH en utilisant la commande `sudo systemctl restart sshd`. essayez de vous connecter en utilisant un autre terminal, sans fermer l'ancien pour s'assurer que tout fonctionne bien.  Maintenant pour se connecter nous devons préciser le port que nous utilisons en ajoutant ` -p le_nouveau_port` (Ex : `ssh moi@1.1.1.1 -p 5678`).
