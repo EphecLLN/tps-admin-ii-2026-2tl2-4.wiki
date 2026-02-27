@@ -16,13 +16,16 @@ Après avoir sécurisé le VPS, nous pourrons aussi le prendre en main et y mett
 - Déployer un site web statique dans un container Docker.
 
 ## Mettre à jour le système d’exploitation :  
-Pour faire cela, il suffit juste de faire la commande : `sudo apt upgrade` et `sudo apt update` pour mettre à jour Debian et les app installées.  
+Pour faire cela, il suffit juste de faire la commande : `sudo apt upgrade` et `sudo apt update` pour mettre à jour Debian et les app installées.
+
 Mise à jours de Debian : 
 <img width="1456" height="475" alt="image" src="https://github.com/user-attachments/assets/9497a52b-e38e-4bb5-82e6-21fa98d8faaf" />
+
 Mise à jours des app : 
 <img width="1478" height="382" alt="image" src="https://github.com/user-attachments/assets/22024ee8-1c19-426b-8f50-efff052d0e8e" />
 
 ## Modifier le port d’écoute SSH par défaut : 
 Il est tres important pour la sécurité de notre VPS de changer le port par défaut de SSH car pour s'y connecter il faut donc connaître le bon port ce qui reduit le risque de se faire piraté.
 
-Pour le changé, il faut se rendre dans le fichier de configuration du SSH
+Pour le changé, il faut se rendre dans le fichier de configuration du SSH `sudo nano /etc/ssh/sshd_config`, et modifier la ligne avec `#Port 22` en retirant le commentaire et en mettant un numéro de port disponible (Ex : `Port 5678`)
+<img width="1477" height="712" alt="image" src="https://github.com/user-attachments/assets/faa6f7e5-9dae-4ea1-8efb-09ccc16d4b6e" />
