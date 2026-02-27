@@ -43,3 +43,37 @@ Pour des raisons de sécurité, il faut éviter d'utiliser des utilisateurs avec
 
 Pour faire cela, il faut faire `sudo adduser Nom_de_l_utilisateur`, ensuite, entré le mot de passe. apres cela, il demandera plein d'informations qu'on peut passer en appuyant sur **Enter** plusieurs fois.
 <img width="891" height="473" alt="image" src="https://github.com/user-attachments/assets/8bd1283e-3468-4f88-b3fe-31e7e2a7aa4d" />
+
+Apres l'avoir créé, on peut l'ajouter au groupe docker avec : `sudo usermod -aG docker userexemple`. maintenant, il faut vérifier si on a bien été rajouté au groupe grâce à la commande `groups userexemple` et les différents groupes devraient s'afficher (`userexemple : userexemple docker`).
+
+une fois fait, il faut tester que la connection SSH avec le nouvelle user fonctionne bien.
+
+***
+
+## Désactiver l’accès SSH de l’utilisateur root : 
+Pour s'assurer qu'on ne puisse pas se connecter en tant que root sur notre VPS, il est important d'empêché la connection de l'utilisateur **Root** par SSH pour qu'on puisse devenir Root seulement si l'on est deja connecté sous un autres utilisateur.
+
+Pour ce faire, nous allons retourné dans le fichier de configuration du SSH `sudo nano /etc/ssh/sshd_config` et mettre le `PermitRootLogin` sur **no**.
+<img width="1472" height="704" alt="image" src="https://github.com/user-attachments/assets/1d2af990-74a1-4a3c-9890-31e9831753dd" />
+
+Puis on redémarrer SSH avec `sudo systemctl restart ssh`. Pensez bien à testé que tout fonctionne avant de vous déconnectés.
+
+***
+
+## Configurer le pare-feu : 
+
+***
+
+## Installer Fail2ban et le configurer : 
+
+***
+
+## Mise en place de l’authentification SSH par clé : 
+
+***
+
+## Tester l’exemple “Hello World” du TP1 : 
+
+***
+
+## Déployer un site web statique dans un container Docker : 
