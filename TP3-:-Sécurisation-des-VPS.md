@@ -132,7 +132,7 @@ sudo ufw allow 5678/tcp
 sudo ufw allow 53
 ```
 Et pour finir, `sudo ufw enable` et `sudo ufw status verbose` pour activer le pare-feu et vérifier qu'il fonctionne bien.
-<img width="704" height="352" alt="image" src="https://github.com/user-attachments/assets/94481b8d-fa2a-4628-8a2b-e1834b427e16" />  
+<img width="713" height="320" alt="image" src="https://github.com/user-attachments/assets/30d090e5-95e3-4a93-aaef-7b1ebc6b5128" />  
 **Attention**, essayez de vous connecter avec un nouveau terminal avant de quitter votre session. Si vous n'avez pas bien accepté votre port SSH, vous ne pourrez plus vous connecter.
 
 ***
