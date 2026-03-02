@@ -194,3 +194,33 @@ sudo ufw status verbose
 ```
 et on verifie bien que le port 80 soit en **ALLOW IN** et que le status soit **active**.  
 <img width="711" height="453" alt="image" src="https://github.com/user-attachments/assets/3e29fac9-e751-491b-b801-742bf9faeb8a" />
+
+Ensuite, nous allons créé un **index.html** dans le dossier on nous compterons mettre tout les fichier du site. nous pouvons mettre sa dans le site.
+```html
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mon Site Ultra Basic</title>
+</head>
+
+<body>
+
+    <h1>Bienvenue</h1>
+
+    <p>Ceci est un site HTML très simple.</p>
+
+    <h2>Une liste</h2>
+    <ul>
+        <li>HTML</li>
+        <li>Rien d'autre</li>
+        <li>Vraiment rien</li>
+    </ul>
+
+    <h2>Un bouton</h2>
+    <button>Je ne fais rien</button>
+
+</body>
+</html>
+```
+et maintenant, nous pouvons lancer le docker dans le dossier avec un volume (`-v $(pwd):/usr/share/nginx/html`) le dossier local devient le dossier nginix.
+```docker run -d -p 80:80 \ -v $(pwd):/usr/share/nginx/html \ --name monsite nginx```
