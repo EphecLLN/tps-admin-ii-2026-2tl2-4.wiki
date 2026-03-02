@@ -155,15 +155,27 @@ port    = 5678
 ```
 Il est bien sûr important de changer le port par le nouveau port SSH. Nous pouvons aussi changer le temps de bannissement avec **bantime** et le nombre d'essais avec **maxretry**.
 
-Une fois la configuration terminée, nous pouvons redémarrer fail2ban avec `sudo systemctl restart fail2ban`.
+Une fois la configuration terminée, nous pouvons redémarrer fail2ban avec `sudo systemctl restart fail2ban` et verifier si il fonctionne bien avec `sudo systemctl status fail2ban`.  
+<img width="1437" height="378" alt="image" src="https://github.com/user-attachments/assets/872f7369-52b3-4688-9345-14ed30242a3d" />
 
 ***
 
 ## Mise en place de l’authentification SSH par clé : 
+Pour garder la clef sur Windows, un tutoriel très complet est disponible sur le site d'[OVH] (https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385). et pour lier cette clef à votre VPS, il vous suffit juste de coller cette ligne super compliquée après la ligne qui vous permet de vous connecter à votre VPS :
+`type <le chemin d'acces vers votre fichier .pub> | <votre connection SSH> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`  
+Ex : 
+```sh
+type "C:\Users\wills\.ssh\id_ed25519.pub" | ssh -p 5678 debian@1.1.1.1 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+```
+
+Après cela, nous pouvons désactiver le mdp en nous rendant dans le fichier de configuration de SSH (ENCORE) `sudo nano /etc/ssh/sshd_config` et mettre le `PasswordAuthentication` sur **no**. On redémarre `sudo systemctl restart ssh` tout ça sans oublier de tester avant de se déconnecter.
 
 ***
 
 ## Tester l’exemple “Hello World” du TP1 : 
+pour faire cela, c'est tres symple, nous devons juste faire un run de l'image **hello-world** (`docker run hello-world`).  
+<img width="968" height="673" alt="image" src="https://github.com/user-attachments/assets/9ab1c741-ea60-4514-a7c7-067323d6b1a4" />
+
 
 ***
 
