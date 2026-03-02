@@ -186,3 +186,11 @@ CONTAINER ID   IMAGE         COMMAND    CREATED         STATUS                  
 ***
 
 ## Déployer un site web statique dans un container Docker : 
+La premiere chose a faire est d'autoriser le port 80 au niveau du fire-wall pour que le site soit publique.
+```sh
+sudo sfw allow 80/tcp
+sudo ufw reload
+sudo ufw status verbose
+```
+et on verifie bien que le port 80 soit en **ALLOW IN** et que le status soit **active**.  
+<img width="711" height="453" alt="image" src="https://github.com/user-attachments/assets/00aba8be-3871-4f42-a9ac-be116ce1080f" />
