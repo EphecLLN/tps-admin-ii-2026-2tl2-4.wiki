@@ -193,4 +193,4 @@ sudo ufw reload
 sudo ufw status verbose
 ```
 et on verifie bien que le port 80 soit en **ALLOW IN** et que le status soit **active**.  
-<img width="711" height="453" alt="image" src="https://github.com/user-attachments/assets/00aba8be-3871-4f42-a9ac-be116ce1080f" />
+<img width="711" height="453" alt="image" src="https://github.com/user-attachments/assets/3e29fac9-e751-491b-b801-742bf9faeb8a" />
