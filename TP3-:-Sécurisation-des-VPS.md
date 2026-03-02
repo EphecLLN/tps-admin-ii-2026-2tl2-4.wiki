@@ -176,6 +176,12 @@ Après cela, nous pouvons désactiver le mdp en nous rendant dans le fichier de 
 pour faire cela, c'est tres symple, nous devons juste faire un run de l'image **hello-world** (`docker run hello-world`).  
 <img width="968" height="673" alt="image" src="https://github.com/user-attachments/assets/9ab1c741-ea60-4514-a7c7-067323d6b1a4" />
 
+et en faisant un `docker container ls -a` on voit bien qu'un container a été construit sur base de l'images **hello-world**.
+```sh
+william@vps-12de907d:~$ docker container ls -a
+CONTAINER ID   IMAGE         COMMAND    CREATED         STATUS                     PORTS     NAMES
+91107af17d60   hello-world   "/hello"   4 minutes ago   Exited (0) 4 minutes ago             youthful_joliot
+```
 
 ***
 
