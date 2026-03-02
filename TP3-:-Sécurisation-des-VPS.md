@@ -119,10 +119,43 @@ Puis on redémarrer SSH avec `sudo systemctl restart ssh`. Pensez bien à testé
 ***
 
 ## Configurer le pare-feu : 
+Pour le pare-feu, nous allons utiliser **ufw**. Donc la première étape est de l'installer avec `sudo apt install ufw`.  
+ensuite, nous devons configurer les différentes choses à laisser passer : 
+- le port SSH utilisé,
+- le port DNS
+- et bloquer l'écoute des autres ports vers l'extérieur
+
+```sh
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow 5678/tcp
+sudo ufw allow 53
+```
+Et pour finir, `sudo ufw enable` et `sudo ufw status verbose` pour activer le pare-feu et vérifier qu'il fonctionne bien.
+<img width="704" height="352" alt="image" src="https://github.com/user-attachments/assets/94481b8d-fa2a-4628-8a2b-e1834b427e16" />
+**Attention**, essayez de vous connecter avec un nouveau terminal avant de quitter votre session. Si vous n'avez pas bien accepté votre port SSH, vous ne pourrez plus vous connecter.
 
 ***
 
 ## Installer Fail2ban et le configurer : 
+Fail2ban va nous servir à renforcer la sécurité de notre VPS en le protégeant du **brute force**.  
+Dans ma configuration, après 3 tentatives de connexion, nous sommes bannis du VPS pendant 10 min.
+
+Pour commencer, il faut installer Fail2Ban (`sudo apt install fail2ban`). Ensuite, on va créer un nouveau fichier de configurations, car c'est plus facile que de modifier celui déjà proposé -> `sudo nano /etc/fail2ban/jail.local`. Dedans, nous pouvons mettre ceci :
+```sh
+[DEFAULT]
+bantime  = 10m
+findtime = 10m
+maxretry = 3
+backend  = systemd
+
+[sshd]
+enabled = true
+port    = 5678
+```
+Il est bien sûr important de changer le port par le nouveau port SSH. Nous pouvons aussi changer le temps de bannissement avec **bantime** et le nombre d'essais avec **maxretry**.
+
+Une fois la configuration terminée, nous pouvons redémarrer fail2ban avec `sudo systemctl restart fail2ban`.
 
 ***
 
