@@ -161,7 +161,7 @@ Une fois la configuration terminée, nous pouvons redémarrer fail2ban avec `sud
 ***
 
 ## Mise en place de l’authentification SSH par clé : 
-Pour garder la clef sur Windows, un tutoriel très complet est disponible sur le site d'[OVH] (https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385). et pour lier cette clef à votre VPS, il vous suffit juste de coller cette ligne super compliquée après la ligne qui vous permet de vous connecter à votre VPS :
+Pour garder la clef sur Windows, un tutoriel très complet est disponible sur le site d'[OVH](https://help.ovhcloud.com/csm/fr-dedicated-servers-creating-ssh-keys?id=kb_article_view&sysparm_article=KB0043385). et pour lier cette clef à votre VPS, il vous suffit juste de coller cette ligne super compliquée après la ligne qui vous permet de vous connecter à votre VPS :
 `type <le chemin d'acces vers votre fichier .pub> | <votre connection SSH> "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"`  
 Ex : 
 ```sh
