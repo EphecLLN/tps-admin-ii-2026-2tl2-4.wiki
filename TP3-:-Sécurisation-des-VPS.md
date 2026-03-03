@@ -226,4 +226,4 @@ et maintenant, nous pouvons lancer le docker dans le dossier avec un volume (`-v
 ```docker run -d -p 80:80 \ -v $(pwd):/usr/share/nginx/html \ --name monsite nginx```
 
 Une fois cela fait, il ne nous reste plus qu'a aller sur l'ip de notre VPS pour voir notre site.
-<img width="1919" height="1089" alt="image" src="https://github.com/user-attachments/assets/f4f9c6ce-729c-4b68-a589-02c5b19889eb" />
+<img width="1919" height="500" alt="image" src="https://github.com/user-attachments/assets/f4f9c6ce-729c-4b68-a589-02c5b19889eb" />
