@@ -268,7 +268,8 @@ Testez-le pour en valider le bon fonctionnement.
 
      nano Dockerfile
 
-<img width="637" height="259" alt="image" src="https://github.com/user-attachments/assets/1e71fee6-882f-45ee-9e4a-bfc103eb4f69" />
+<img width="698" height="217" alt="image" src="https://github.com/user-attachments/assets/c5d1f033-2472-4fba-977c-33a67a0d3951" />
+
 
 **Construction de l'image**
 
@@ -284,6 +285,8 @@ Testez-le pour en valider le bon fonctionnement.
 
       docker run -d --name=dns -p 53:53/udp -p 53:53/tcp dns-l2-4
 
+      dig @localhost www.l2-4.ephec-ti.be
+
+<img width="981" height="486" alt="image" src="https://github.com/user-attachments/assets/b03be622-7e4f-48ea-9dbc-92c71ae435d3" />
 
 
-dig @localhost www.12-4.ephec-ti.be
