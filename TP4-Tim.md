@@ -111,6 +111,36 @@ Puis on commit :
 
 
 
+## **1.2. Mise en place du serveur autoritaire**
 
+## **1.2.1 Premier test du container**
+
+Voici la commande Docker à utiliser pour démarrer un container Bind destiné à devenir serveur autoritaire.
+
+     docker run \
+		-d \
+        --name=dns \
+        -p 53:53/udp \
+        -p 53:53/tcp \
+        internetsystemsconsortium/bind9:9.18
+
+**Cette commande va mapper les ports DNS du container sur les ports 53 du VPS.**
+
+**Testez-le depuis votre VPS :**
+
+Ca ne marche pas, il faut ajouter cette commande
+
+      sudo apt update && sudo apt install dnsutils -y
+
+On teste avec :
+
+      dig @localhost www.google.com
+
+<img width="836" height="433" alt="image" src="https://github.com/user-attachments/assets/65ac5d3e-3400-4267-bbb1-80b9d9250593" />
+
+
+**Qu’observez-vous comme comportement pré-défini dans ce serveur Bind? Indiquez vos observations et vos conclusions.**
+
+J'observe que le statut est serfail et answer et vide. Dons le serveur est installé mais sécurisé part défaut. Le serveur est bien joignable par le port 53 mais n'a aucune donnée.
 
 
