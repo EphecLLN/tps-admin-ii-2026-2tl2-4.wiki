@@ -11,8 +11,6 @@ On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
 
 Mise en place du vps sur le PC DES AUTRES PB 
 
-
-
 user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
 
 Changer utilisateur su - user
@@ -67,10 +65,43 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
 **Quelle structure allez-vous donner au repository et au wiki ?**
 
+Dans ce dossier tps-admin-ii-2026-2tl2-4, avec le compte user, je crée un dossier dns avec dedans un dossier conf et zones
+
+     mkdir -p dns/conf dns/zones
 
 
 
 
+## **Méthode de configuration**
+
+**Quelle procédure de gestion des configurations votre groupe a-t’il choisi ?**
+
+
+J'ai choisit d'utiliser pour la mise en place, des Bind Mount car cette méthode permet aprés un redémarage du conteneur de voir les modofications sur le VPS
+
+Pour la mise en production nous allons utiliser un Dockerfile
+
+Pour la maintenance nous allons utilisez un Bind Mount
+
+
+## **Nom de domaine**
+
+Pour pouvoir disposer d’un DNS public, il faut avant tout disposer d’un nom de domaine. Nous utiliserons comme domaine parent le domaine ephec-ti.be, et chacun de votre groupe disposera de son propre sous-domaine, nommé selon le pattern suivant : [l|m][1|2]-[#groupe].ephec-ti.be. Par exemple, le groupe 2TL1-1 disposera du nom de domaine l1-1.ephec-ti.be.
+
+
+     touch dns/conf/named.conf
+
+     touch dns/zones/db.l2-4.ephec-ti.be
+
+Puis on commit :
+
+     git add .
+
+     git commit -m "Creation de fichers"
+
+     git push
+
+     git pull
 
 
 
