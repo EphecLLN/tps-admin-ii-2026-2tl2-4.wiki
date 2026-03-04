@@ -268,7 +268,8 @@ Testez-le pour en valider le bon fonctionnement.
 
      nano Dockerfile
 
-<img width="698" height="217" alt="image" src="https://github.com/user-attachments/assets/c5d1f033-2472-4fba-977c-33a67a0d3951" />
+<img width="667" height="94" alt="image" src="https://github.com/user-attachments/assets/91400928-1a99-4682-86e4-f12e6daa8676" />
+
 
 
 **Construction de l'image**
@@ -287,6 +288,33 @@ Testez-le pour en valider le bon fonctionnement.
 
       dig @localhost www.l2-4.ephec-ti.be
 
-<img width="981" height="486" alt="image" src="https://github.com/user-attachments/assets/b03be622-7e4f-48ea-9dbc-92c71ae435d3" />
+<img width="841" height="465" alt="image" src="https://github.com/user-attachments/assets/a83b3ffb-1314-41bd-9b06-56133e4f9c38" />
+
+
+
+
+
+
+1.3. Délégation de la zone
+Pour le moment, votre serveur de noms peut fournir les ressources records de la zone à condition de le consulter directement. Cela signifie qu’il faut connaitre l’adresse IP du serveur de nom pour pouvoir l’interroger. Pour rendre cette information publique, il faut se baser sur la structure du DNS, et demander à la zone parente de rediriger les requêtes vers notre serveur. Il s’agit d’une délégation de zone.
+
+Pour effectuer cela, il faut envoyer deux Resource Records au domaine parent :
+
+Le Resource Record de type NS pour indiquer le nom du serveur responsable de votre zone.
+Le Resource Record de type A pour donner l’IP de votre serveur de nom (ce RR s’appelle le Glue Record)
+Dans notre cas, le domaine parent est le domaine ephec-ti.be, dont la zone est gérée par l’équipe enseignante.
+
+Voici à quoi devrait ressembler les ressources records que vous devrez envoyer pour la délégation :
+
+lx-y    IN    NS    ns.lx-y.ephec-ti.be. 
+ns.lx-y IN    A     1.2.3.4
+
+Attention à la notation utilisée : si vous utilisez des noms relatifs (comme ci-dessous), rappelez-vous que, dans ce cas, il s’agit de ressource records destinés à la zone parente et nom à votre zone. En cas de doute, utilisez plutôt les noms absolus (FQDN).
+
+Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
+Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.
+Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine :
+
+ping www.lx-y.ephec-ti.be
 
 
