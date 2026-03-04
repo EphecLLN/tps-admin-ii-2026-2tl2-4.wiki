@@ -208,11 +208,11 @@ zone "l2-4.ephec-ti.be" {
 
 **Pour tester :**
 
-dig @localhost www.12-4.ephec-ti.be
+dig @localhost www.l2-4.ephec-ti.be
 
 <img width="1172" height="491" alt="image" src="https://github.com/user-attachments/assets/bc73bce6-b89a-4727-ad32-18a639ea9a27" />
 
-**Ensuoite dans le fichier dans /zones/db.12-4.ephec-ti.be ont met l'IP :**
+**Ensuoite dans le fichier dans /zones/db.l2-4.ephec-ti.be ont met l'IP :**
 
 Voici le code :
 
@@ -235,7 +235,7 @@ docker rm -f dns :
 **Validation**
 **Pour vérifier si votre container fonctionne, testez-le avec dig :**
 
-      dig @localhost www.12-4.ephec-ti.be
+      dig @localhost www.l2-4.ephec-ti.be
 
 <img width="885" height="521" alt="image" src="https://github.com/user-attachments/assets/7c364525-de35-478b-a3f0-704915a10943" />
 
