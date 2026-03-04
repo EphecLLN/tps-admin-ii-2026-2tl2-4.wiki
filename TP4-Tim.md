@@ -36,3 +36,7 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
 
 **Quelle structure allez-vous donner au repository et au wiki ?**
+
+
+<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
+
