@@ -295,7 +295,8 @@ Testez-le pour en valider le bon fonctionnement.
 
 
 
-1.3. Délégation de la zone
+## **1.3. Délégation de la zone**
+
 Pour le moment, votre serveur de noms peut fournir les ressources records de la zone à condition de le consulter directement. Cela signifie qu’il faut connaitre l’adresse IP du serveur de nom pour pouvoir l’interroger. Pour rendre cette information publique, il faut se baser sur la structure du DNS, et demander à la zone parente de rediriger les requêtes vers notre serveur. Il s’agit d’une délégation de zone.
 
 Pour effectuer cela, il faut envoyer deux Resource Records au domaine parent :
@@ -317,4 +318,25 @@ Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos
 
 ping www.lx-y.ephec-ti.be
 
+
+
+
+
+
+Le NS permet d'indiquer le nom du serveur responsable de la zone
+
+Le A donne l'adresse IP
+
+Puis dans ce fichier dans le dossier zones on remplace par ça dans ce fichiers db.l2-4.ephec-ti.be
+
+<img width="555" height="222" alt="image" src="https://github.com/user-attachments/assets/143ed90f-d032-47f8-b716-33e2afa253c2" />
+
+On teste
+
+     dig @ns110.ovh.net l2-4.ephec-ti.be 
+
+
+<img width="1232" height="464" alt="image" src="https://github.com/user-attachments/assets/a6065f0b-6d52-4e75-b342-26d430563c80" />
+
+ce ne st pas bon 
 
