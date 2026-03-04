@@ -54,3 +54,8 @@ git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
 On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
 
 Mise en place du vps sur le PC DES AUTRES PB 
+
+
+
+user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
+
