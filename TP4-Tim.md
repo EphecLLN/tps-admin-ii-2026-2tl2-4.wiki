@@ -1,3 +1,33 @@
+Arboressence des fochiers
+<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
+
+commande pour cloner git commit tt le monde
+ssh-keygen
+cat /home/debian/.ssh/id_rsa.pub
+-> on copie et colle dans git ds setting
+git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
+
+On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
+
+Mise en place du vps sur le PC DES AUTRES PB 
+
+
+
+user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
+
+Changer utilisateur su - user
+
+
+
+
+
+
+
+
+
+
+
+
 # **TP4 : Mise en place et sécurisation du DNS public**
 
 ## **Introduction**
@@ -42,20 +72,14 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
 
 
-Arboressence des fochiers
-<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
-
-commande pour cloner git commit tt le monde
-ssh-keygen
-cat /home/debian/.ssh/id_rsa.pub
--> on copie et colle dans git ds setting
-git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
-
-On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
-
-Mise en place du vps sur le PC DES AUTRES PB 
 
 
 
-user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
+
+
+
+
+
+
+
 
