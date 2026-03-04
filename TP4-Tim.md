@@ -104,13 +104,6 @@ Puis on commit :
      git pull
 
 
-
-
-
-
-
-
-
 ## **1.2. Mise en place du serveur autoritaire**
 
 ## **1.2.1 Premier test du container**
@@ -144,3 +137,114 @@ On teste avec :
 J'observe que le statut est serfail et answer et vide. Dons le serveur est installé mais sécurisé part défaut. Le serveur est bien joignable par le port 53 mais n'a aucune donnée.
 
 
+
+
+
+
+
+
+## **1.2.2. Configuration du mode autoritaire**
+
+La résolution de noms n’est pas le mode souhaité pour notre container, puisque nous voulons un serveur de noms pour notre zone. Notre serveur DNS doit plutôt être configuré avec les fonctionnalités suivantes :
+
+Interdiction de la récursion et de la mise en cache
+Requêtes acceptées depuis tout l’Internet (nous souhaitons définir une zone publique)
+Définition du serveur en tant que maître de la zone, en lui indiquant le fichier de zone à utiliser.
+Nous n’avons actuellement qu’un seul serveur autoritaire (serveur primaire). Il faut donc désactiver le transfert de zone puisqu’il n’y a pas de serveur secondaire.
+Voici un exemple de fichier named.confqui remplit ce cahier des charges :
+
+options {
+  directory "/var/cache/bind";
+  // version statement for security to avoid hacking known weaknesses
+  // if the real version number is revealed
+  version "not currently available";
+  allow-query { any; };
+  allow-query-cache { none; };
+  recursion no;
+};
+
+zone "<your-zone>.ephec-ti.be." {
+  type master;
+  file "/etc/bind/<yourzone>.zone";
+  allow-transfer {
+    none;
+  };
+};
+
+**Pour chacune des trois fonctionnalités listées plus haut, quelle(s) instruction(s) permet sa mise en oeuvre?**
+
+Nous pouvons bloqué les recgerhces sur internet avec le phénoméne de récursion : recursion no
+
+Accepter les qyestions : allow-querry
+
+Le serveur est le chef de la zone : type master
+
+**Pourquoi interdit-on la récursion ?**
+
+On l'interdit pour la sécurité pour pas que le serveur cerhce des sites qui pourrait attaquer le réseau.
+
+**Devez-vous configurer une zone inverse pour votre sous-domaine ? Pourquoi ?**
+
+Nous ne devons pas configurer une zone inverse car l'IP appartient à OVH, donc c'est eux qui gére.
+
+**Fichier du VPS : dans dns/conf/named.conf**
+
+options {
+  directory "/var/cache/bind";
+  // version statement for security to avoid hacking known weaknesses
+  // if the real version number is revealed
+  version "not currently available";
+  allow-query { any; };
+  allow-query-cache { none; };
+  recursion no;
+};
+
+zone "l2-4.ephec-ti.be" {
+  type master;
+  file "/etc/bind/db.l2-4.ephec-ti.be";
+  allow-transfer {
+    none;
+  };
+};
+
+
+**Pour tester :**
+
+dig @localhost www.12-4.ephec-ti.be
+
+<img width="1172" height="491" alt="image" src="https://github.com/user-attachments/assets/bc73bce6-b89a-4727-ad32-18a639ea9a27" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+docker run \
+		-d \
+        --name=dns \
+        -p 53:53/udp \
+        -p 53:53/tcp \
+        --mount type=bind,source=<host directory>/named.conf,target=/etc/bind/named.conf \
+        --mount type=bind,source=<hostdirectory>/<zonefile>.zone,target=/etc/bind/<zonefile>.zone \
+        internetsystemsconsortium/bind9:9.18
+
+Validation
+Pour vérifier si votre container fonctionne, testez-le avec dig :
+
+dig @localhost www.google.com ne devrait plus donner la même réponse qu’à l’étape précédente.
+dig@localhost www.\<your-zone>.ephec-ti.bedevrait vous donner une réponse correcte.
+Si ce n’est pas le cas :
+
+Utilisez netstat pour vérifier si le mapping des ports a été effectué.
+Pour obtenir plus d’informations sur l’état de Bind, vous pouvez vous connecter sur le container (docker exec -it dns /bin/bash).
+Vous pouvez vérifier les fichiers de config et de zone avec named-checkconfet named-checkzone.
+Si le processus Bind n’a pas démarré, vous pouvez le faire manuellement : bind -g -u bindvous permettra de visualiser les logs directement dans le terminal grâce à l’option -g.
+Notez qu’actuellement, docker logs dnsne nous fournit aucune information sur l’état de Bind dans le container. C’est parce que dans l’image de base, Bind est lancé en arrière plan alors que Docker collecte les logs envoyés sur stdout/stderr. Il est possible de contourner cela en modifiant la commande de lancement de Bind dans le docker run. Vous pourrez alors consulter les logs depuis docker logs dns.
