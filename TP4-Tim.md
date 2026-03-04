@@ -38,5 +38,17 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 **Quelle structure allez-vous donner au repository et au wiki ?**
 
 
+
+
+
+
+Arboressence des fochiers
 <img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
 
+commande pour cloner git commit tt le monde
+ssh-keygen
+cat /home/debian/.ssh/id_rsa.pub
+-> on copie et colle dans git ds setting
+git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
+
+On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
