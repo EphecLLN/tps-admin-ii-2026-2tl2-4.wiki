@@ -70,8 +70,6 @@ Dans ce dossier tps-admin-ii-2026-2tl2-4, avec le compte user, je crée un dossi
      mkdir -p dns/conf dns/zones
 
 
-
-
 ## **Méthode de configuration**
 
 **Quelle procédure de gestion des configurations votre groupe a-t’il choisi ?**
@@ -214,20 +212,17 @@ dig @localhost www.12-4.ephec-ti.be
 
 <img width="1172" height="491" alt="image" src="https://github.com/user-attachments/assets/bc73bce6-b89a-4727-ad32-18a639ea9a27" />
 
+**Ensuoite dans le fichier dans /zones/db.12-4.ephec-ti.be ont met l'IP :**
 
+Voici le code :
 
+<img width="578" height="257" alt="image" src="https://github.com/user-attachments/assets/c2d3d37e-c529-44d8-94f3-a1f1bab35063" />
 
+On supprimee l'ancien container :
 
+docker rm -f dns :
 
-
-
-
-
-
-
-
-
-docker run \
+     docker run \
 		-d \
         --name=dns \
         -p 53:53/udp \
@@ -236,8 +231,8 @@ docker run \
         --mount type=bind,source=<hostdirectory>/<zonefile>.zone,target=/etc/bind/<zonefile>.zone \
         internetsystemsconsortium/bind9:9.18
 
-Validation
-Pour vérifier si votre container fonctionne, testez-le avec dig :
+**Validation**
+**Pour vérifier si votre container fonctionne, testez-le avec dig :**
 
 dig @localhost www.google.com ne devrait plus donner la même réponse qu’à l’étape précédente.
 dig@localhost www.\<your-zone>.ephec-ti.bedevrait vous donner une réponse correcte.
