@@ -216,7 +216,8 @@ dig @localhost www.12-4.ephec-ti.be
 
 Voici le code :
 
-<img width="578" height="257" alt="image" src="https://github.com/user-attachments/assets/c2d3d37e-c529-44d8-94f3-a1f1bab35063" />
+<img width="592" height="263" alt="image" src="https://github.com/user-attachments/assets/161e4442-10f6-4980-a291-d3231ab31bc5" />
+
 
 On supprimee l'ancien container :
 
@@ -234,12 +235,10 @@ docker rm -f dns :
 **Validation**
 **Pour vérifier si votre container fonctionne, testez-le avec dig :**
 
-dig @localhost www.google.com ne devrait plus donner la même réponse qu’à l’étape précédente.
-dig@localhost www.\<your-zone>.ephec-ti.bedevrait vous donner une réponse correcte.
-Si ce n’est pas le cas :
+      dig @localhost www.12-4.ephec-ti.be
 
-Utilisez netstat pour vérifier si le mapping des ports a été effectué.
-Pour obtenir plus d’informations sur l’état de Bind, vous pouvez vous connecter sur le container (docker exec -it dns /bin/bash).
-Vous pouvez vérifier les fichiers de config et de zone avec named-checkconfet named-checkzone.
-Si le processus Bind n’a pas démarré, vous pouvez le faire manuellement : bind -g -u bindvous permettra de visualiser les logs directement dans le terminal grâce à l’option -g.
-Notez qu’actuellement, docker logs dnsne nous fournit aucune information sur l’état de Bind dans le container. C’est parce que dans l’image de base, Bind est lancé en arrière plan alors que Docker collecte les logs envoyés sur stdout/stderr. Il est possible de contourner cela en modifiant la commande de lancement de Bind dans le docker run. Vous pourrez alors consulter les logs depuis docker logs dns.
+<img width="885" height="521" alt="image" src="https://github.com/user-attachments/assets/7c364525-de35-478b-a3f0-704915a10943" />
+
+
+
+
