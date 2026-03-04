@@ -242,3 +242,48 @@ docker rm -f dns :
 
 
 
+
+
+
+
+## **1.2.3. Construction d’une image pour votre serveur autoritaire**
+
+Une fois que votre serveur autoritaire a l’air de fonctionner comme attendu, vous pouvez “figer” la configuration dans une image dédiée.
+
+Voici une proposition de Dockerfile qui peut réaliser cela. Notez qu’on a écrasé la commande CMD disponible dans l’[image de départ](https://hub.docker.com/layers/internetsystemsconsortium/bind9/9.18/images/sha256-c08a28db9ce5302157bf76e14e5bb0f696bc6b092cba3eaacdb220dec128b00b?context=explore) en changeant le -fen -g, afin de rediriger les logs sur stderr et ainsi permettre à Docker de collecter les logs.
+
+FROM internetsystemsconsortium/bind9:9.18
+
+ADD named.conf /etc/bind/named.conf
+ADD <your-zone>.zone /etc/bind/<your-zone>.zone
+RUN chown -R bind:bind /etc/bind/
+
+CMD ["/usr/sbin/named", "-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
+
+Créez votre Dockerfile
+Testez-le pour en valider le bon fonctionnement.
+
+
+**Dans le dossier dns je crée le Dockedrfile **
+
+     nano Dockerfile
+
+<img width="637" height="259" alt="image" src="https://github.com/user-attachments/assets/1e71fee6-882f-45ee-9e4a-bfc103eb4f69" />
+
+**Construction de l'image**
+
+     docker build -t dns-l2-4 .
+
+<img width="938" height="342" alt="image" src="https://github.com/user-attachments/assets/74afb12b-ed7d-4688-bf1c-1ffdc741dc8b" />
+
+**On supprime l'ancien conteneur**
+
+      docker rm -f dns 
+
+**On lance le conteneur**
+
+      docker run -d --name=dns -p 53:53/udp -p 53:53/tcp dns-l2-4
+
+
+
+dig @localhost www.12-4.ephec-ti.be
