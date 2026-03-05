@@ -291,10 +291,6 @@ Testez-le pour en valider le bon fonctionnement.
 <img width="841" height="465" alt="image" src="https://github.com/user-attachments/assets/a83b3ffb-1314-41bd-9b06-56133e4f9c38" />
 
 
-
-
-
-
 ## **1.3. Délégation de la zone**
 
 Pour le moment, votre serveur de noms peut fournir les ressources records de la zone à condition de le consulter directement. Cela signifie qu’il faut connaitre l’adresse IP du serveur de nom pour pouvoir l’interroger. Pour rendre cette information publique, il faut se baser sur la structure du DNS, et demander à la zone parente de rediriger les requêtes vers notre serveur. Il s’agit d’une délégation de zone.
@@ -359,5 +355,23 @@ NS Record : l2-4.ephec-ti.be. IN NS ns.l2-4.ephec-ti.be.
 Glue Record (A) : ns.l2-4.ephec-ti.be. IN A 51.178.40.134
 Mon serveur est actuellement configuré pour répondre à ces requêtes.
 Merci d'avance,
+
+
+
+
+
+
+
+
+## **1.4. Validation du serveur autoritaire**
+
+Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster. .
+
+Indiquez le screenshot avec l’état de validation de votre zone sur Zonemaster.
+
+Expliquez avec vos mots ce que signifie chaque test
+Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.
+
+Pour le moment je ne peut pas le faire car j'aatend a réponsse par mail du prof pour tester https://www.zonemaster.net/
 
 
