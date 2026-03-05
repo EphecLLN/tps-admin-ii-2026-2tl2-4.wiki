@@ -329,14 +329,13 @@ Le A donne l'adresse IP
 
 Puis dans ce fichier dans le dossier zones on remplace par ça dans ce fichiers db.l2-4.ephec-ti.be
 
-<img width="555" height="222" alt="image" src="https://github.com/user-attachments/assets/143ed90f-d032-47f8-b716-33e2afa253c2" />
+<img width="551" height="268" alt="image" src="https://github.com/user-attachments/assets/82636ce5-01ed-4908-ac36-d02666431e64" />
+
 
 On teste
 
      dig @ns110.ovh.net l2-4.ephec-ti.be 
 
 
-<img width="1232" height="464" alt="image" src="https://github.com/user-attachments/assets/a6065f0b-6d52-4e75-b342-26d430563c80" />
-
-ce ne st pas bon 
+<img width="798" height="467" alt="image" src="https://github.com/user-attachments/assets/2f5eb2ef-2257-4d60-bea0-340af8568b73" />
 
