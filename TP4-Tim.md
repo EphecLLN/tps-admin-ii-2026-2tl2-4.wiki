@@ -293,7 +293,6 @@ On teste
 
 Pour le momment la commande dig @ns110.ovh.net l2-4.ephec-ti.be renvoie un NSDOMAIN car le serveur n'est pas relié au domaine principal.
 
-
 ### **EN ATTENTE DU MAIL DE LA PROF**
 
 Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
@@ -374,6 +373,21 @@ Analysez les résultats de cette configuration.
 **Dans le dossier dns/conf, on modifie le fichier named.conf, on modifie la partie zones par celle-ci. Cela permet de créer un fichier séparer pour ne pas polluer le fichier zones**
 
 <img width="416" height="206" alt="image" src="https://github.com/user-attachments/assets/472918d3-7161-41db-8ef0-d8994108a91d" />
+
+**La gestion des permissions **
+
+     sudo chown -R 104:105 ~/tps-admin-ii-2026-2tl2-4/dns/zones
+
+     sudo chmod -R 775 ~/tps-admin-ii-2026-2tl2-4/dns/zones
+
+     docker restart dns
+
+     ls -l ~/tps-admin-ii-2026-2tl2-4/dns/zones
+
+
+
+
+
 
 
 
