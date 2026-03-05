@@ -318,11 +318,6 @@ Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos
 
 ping www.lx-y.ephec-ti.be
 
-
-
-
-
-
 Le NS permet d'indiquer le nom du serveur responsable de la zone
 
 Le A donne l'adresse IP
@@ -331,11 +326,38 @@ Puis dans ce fichier dans le dossier zones on remplace par ça dans ce fichiers 
 
 <img width="551" height="268" alt="image" src="https://github.com/user-attachments/assets/82636ce5-01ed-4908-ac36-d02666431e64" />
 
+On relance le serveur
+
+      docker restart dns
 
 On teste
 
      dig @ns110.ovh.net l2-4.ephec-ti.be 
 
-
 <img width="798" height="467" alt="image" src="https://github.com/user-attachments/assets/2f5eb2ef-2257-4d60-bea0-340af8568b73" />
+
+Pour le momment la commande dig @ns110.ovh.net l2-4.ephec-ti.be renvoie un NSDOMAIN car le serveur n'est pas relié au domaine principal.
+
+
+### **EN ATTENTE DU MAIL DE LA PROF**
+
+Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
+Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.
+
+     dig @ns110.ovh.net lx-y.ephec-ti.be
+
+<img width="975" height="542" alt="image" src="https://github.com/user-attachments/assets/ae6622f8-e370-4b96-8d44-4bb4900ebbfa" />
+
+Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine 
+
+     ping www.lx-y.ephec-ti.be
+
+Bonjour,
+Pour le TP4 d'Admin, j'ai terminé la configuration de mon serveur DNS.
+Pourriez-vous reliez mon serveur au domaine ephec-ti.be pour mon groupe (L2-4) ?
+NS Record : l2-4.ephec-ti.be. IN NS ns.l2-4.ephec-ti.be.
+Glue Record (A) : ns.l2-4.ephec-ti.be. IN A 51.178.40.134
+Mon serveur est actuellement configuré pour répondre à ces requêtes.
+Merci d'avance,
+
 
