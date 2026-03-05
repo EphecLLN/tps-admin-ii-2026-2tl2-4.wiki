@@ -325,6 +325,28 @@ Merci d'avance,
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ## **1.4. Validation du serveur autoritaire**
 
 Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster. .
@@ -334,9 +356,9 @@ Indiquez le screenshot avec l’état de validation de votre zone sur Zonemaster
 Expliquez avec vos mots ce que signifie chaque test
 Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.
 
+
+
 **Pour le moment je ne peut pas le faire car j'aatend a réponsse par mail du prof pour tester https://www.zonemaster.net/**
-
-
 
 
 
@@ -346,33 +368,13 @@ Faites le bilan de cette validation sur votre zone : quels sont les points d’a
 
 **2.1. Génération des clés et signature de la zone**
 
-La sécurisation DNSSEC a été présentée lors du cours théorique. Le DNSSEC consiste, en résumé, à fournir, pour chaque Resource Record de la zone, une signature cryptographique (RRSIG) pour s’assurer :
-
-Que le ressource record n’a pas été modifié (grâce le hash fourni dans la signature),
-Qu’il est bien issu de la zone indiquée, grâce au chiffrement du hash avec la clé privée de la zone. Le hash peut être déchiffré avec la clé publique, accessible via le record DNSKEY. Notez qu’une chaîne de confiance est nécessaire pour authentifier cette clé publique : la validation de cette dernière s’effectue avec un record DS inséré dans la zone parente.
-Bind9 peut se charger de la génération de clés pour la zone, et de la signature des Resources Records.
-Pour cela, il suffit d’indiquer les deux lignes suivantes dans votre zone :
-
-     inline-signing yes;
-     dnssec-policy default;
-
-La première ligne indique que les signatures seront stockées dans un fichier séparé du fichier de zone original, sous le nom <filezone>.signed. Notez qu’il faut donc que le répertoire de la zone doit être accessible en écriture au processus Bind!
-
-La seconde ligne indique que Bind va utiliser la politique par défaut pour le DNSSEC. Une politique DNSSEC consiste en l’ensemble de paramètres utilisés (ex : algorithme cryptographique, type de clés, durée de vie de la clé, …). La politique par défaut convient dans la plupart des cas. Notez que la durée de vie de la clé principale est illimitée. Si une autre valeur est indiquée, Bind génère alors une autre clé au bout du temps imparti, et se charge de tous les changements associés (à l’exception du DS record dans la zone parente).
-
-Nous ne nous pencherons pas ici sur cette problématique de changement des clés, mais sachez que c’est une procédure non triviale pour laquelle il vaut mieux être bien formé. Cela sort du cadre de ce cours.
-
-Pour en savoir plus sur la politique DNSSEC par défaut de Bind: https://kb.isc.org/docs/dnssec-key-and-signing-policy
-
-Configurez le DNSSEC dans votre zone. N’oubliez pas de redémarrez votre serveur DNS.
-Analysez les résultats de cette configuration.
-
-
-
+**La sécurisation DNSSEC a été présentée lors du cours théorique. Le DNSSEC consiste, en résumé, à fournir, pour chaque Resource Record de la zone, une signature cryptographique (RRSIG).**
 
 **Dans le dossier dns/conf, on modifie le fichier named.conf, on modifie la partie zones par celle-ci. Cela permet de créer un fichier séparer pour ne pas polluer le fichier zones**
 
-<img width="416" height="206" alt="image" src="https://github.com/user-attachments/assets/472918d3-7161-41db-8ef0-d8994108a91d" />
+Modification de la partie zones dans ce code
+
+<img width="413" height="121" alt="image" src="https://github.com/user-attachments/assets/c897505b-4041-4f28-a97c-163f6a5737fe" />
 
 **La gestion des permissions **
 
@@ -384,16 +386,12 @@ Analysez les résultats de cette configuration.
 
      ls -l ~/tps-admin-ii-2026-2tl2-4/dns/zones
 
+<img width="993" height="66" alt="image" src="https://github.com/user-attachments/assets/caf2ae5f-7779-4fbc-930d-8023211d8acd" />
 
 
 
 
-
-
-
-
-
-
+**MON SERVEUR EST MAINTENAT PRET MAIS IL MANQUE LA PARTIE DS DU PROF POUR QUE LA CHAINE DE CONFIANCE SOIT OK**
 
 
 
