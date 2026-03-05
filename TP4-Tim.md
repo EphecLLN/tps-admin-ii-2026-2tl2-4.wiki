@@ -1,37 +1,8 @@
-Arboressence des fochiers
-<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
-
-commande pour cloner git commit tt le monde
-ssh-keygen
-cat /home/debian/.ssh/id_rsa.pub
--> on copie et colle dans git ds setting
-git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
-
-On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4
-
-Mise en place du vps sur le PC DES AUTRES PB 
-
-user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
-
-Changer utilisateur su - user
-
-
-
-
-
-
-
-
-
-
-
-
 # **TP4 : Mise en place et sécurisation du DNS public**
 
 ## **Introduction**
 
 A présent que vous disposez de ressources matérielles permettant l’hébergement de services publics, nous allons pouvoir commencer la mise en place de ces derniers au bénéfice de l’entreprise fictive WoodyToys. Nous allons démarrer par un service essentiel : un serveur de nom pour la zone DNS publique de l’entreprise. En effet, c’est grâce à lui que les autres services pourront être rendus disponibles aux utilisateurs. Nous verrons également comment le sécuriser, et mettrons notamment en place le DNSSEC pour authentifier les ressources records
-
 
 ## **1. Installation et configuration de Bind en tant que serveur autoritaire sur un VPS**
 
@@ -42,7 +13,6 @@ Pour commencer, définissez ensemble votre cadre de travail sur vos VPS :
 **Quelle sera votre hiérarchie de répertoires?**
 
 Nous vous conseillons de vous définir un utilisateur unix non privilégié avec lequel tout le groupe pourra travailler (vous pouvez l’associer à plusieurs clés publiques pour l’accès). Pour vous faciliter la vie et éviter de taper un mot de passe root à chaque commande docker, ajoutez cet utilisateur au groupe docker.
-
 
 **Creation de l'utilisateur user et des fichiers**
 
@@ -62,13 +32,11 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
 <img width="379" height="105" alt="image" src="https://github.com/user-attachments/assets/816fd862-0366-45d8-97fb-0bd61c019df8" />
 
-
 **Quelle structure allez-vous donner au repository et au wiki ?**
 
 Dans ce dossier tps-admin-ii-2026-2tl2-4, avec le compte user, je crée un dossier dns avec dedans un dossier conf et zones
 
      mkdir -p dns/conf dns/zones
-
 
 ## **Méthode de configuration**
 
@@ -81,11 +49,9 @@ Pour la mise en production nous allons utiliser un Dockerfile
 
 Pour la maintenance nous allons utilisez un Bind Mount
 
-
 ## **Nom de domaine**
 
 Pour pouvoir disposer d’un DNS public, il faut avant tout disposer d’un nom de domaine. Nous utiliserons comme domaine parent le domaine ephec-ti.be, et chacun de votre groupe disposera de son propre sous-domaine, nommé selon le pattern suivant : [l|m][1|2]-[#groupe].ephec-ti.be. Par exemple, le groupe 2TL1-1 disposera du nom de domaine l1-1.ephec-ti.be.
-
 
      touch dns/conf/named.conf
 
@@ -102,11 +68,14 @@ Puis on commit :
      git pull
 
 
+
+
+
 ## **1.2. Mise en place du serveur autoritaire**
 
 ## **1.2.1 Premier test du container**
 
-Voici la commande Docker à utiliser pour démarrer un container Bind destiné à devenir serveur autoritaire.
+Voici la commande Docker à utiliser pour démarer un container Bind destiné à devenir serveur autoritaire.
 
      docker run \
 		-d \
@@ -129,13 +98,9 @@ On teste avec :
 
 <img width="836" height="433" alt="image" src="https://github.com/user-attachments/assets/65ac5d3e-3400-4267-bbb1-80b9d9250593" />
 
-
 **Qu’observez-vous comme comportement pré-défini dans ce serveur Bind? Indiquez vos observations et vos conclusions.**
 
-J'observe que le statut est serfail et answer et vide. Dons le serveur est installé mais sécurisé part défaut. Le serveur est bien joignable par le port 53 mais n'a aucune donnée.
-
-
-
+J'observe que le statut est serfail et answer et vide. Donc le serveur est installé mais sécurisé part défaut. Le serveur est bien joignable par le port 53 mais n'a aucune donnée.
 
 
 
@@ -149,6 +114,7 @@ Interdiction de la récursion et de la mise en cache
 Requêtes acceptées depuis tout l’Internet (nous souhaitons définir une zone publique)
 Définition du serveur en tant que maître de la zone, en lui indiquant le fichier de zone à utiliser.
 Nous n’avons actuellement qu’un seul serveur autoritaire (serveur primaire). Il faut donc désactiver le transfert de zone puisqu’il n’y a pas de serveur secondaire.
+
 Voici un exemple de fichier named.confqui remplit ce cahier des charges :
 
 options {
@@ -205,7 +171,6 @@ zone "l2-4.ephec-ti.be" {
   };
 };
 
-
 **Pour tester :**
 
 dig @localhost www.l2-4.ephec-ti.be
@@ -214,12 +179,11 @@ dig @localhost www.l2-4.ephec-ti.be
 
 **Ensuoite dans le fichier dans /zones/db.l2-4.ephec-ti.be ont met l'IP :**
 
-Voici le code :
+**Voici le code :**
 
 <img width="592" height="263" alt="image" src="https://github.com/user-attachments/assets/161e4442-10f6-4980-a291-d3231ab31bc5" />
 
-
-On supprimee l'ancien container :
+**On supprimee l'ancien container :**
 
 docker rm -f dns :
 
@@ -238,13 +202,6 @@ docker rm -f dns :
       dig @localhost www.l2-4.ephec-ti.be
 
 <img width="885" height="521" alt="image" src="https://github.com/user-attachments/assets/7c364525-de35-478b-a3f0-704915a10943" />
-
-
-
-
-
-
-
 
 ## **1.2.3. Construction d’une image pour votre serveur autoritaire**
 
@@ -270,8 +227,6 @@ Testez-le pour en valider le bon fonctionnement.
 
 <img width="667" height="94" alt="image" src="https://github.com/user-attachments/assets/91400928-1a99-4682-86e4-f12e6daa8676" />
 
-
-
 **Construction de l'image**
 
      docker build -t dns-l2-4 .
@@ -291,6 +246,9 @@ Testez-le pour en valider le bon fonctionnement.
 <img width="841" height="465" alt="image" src="https://github.com/user-attachments/assets/a83b3ffb-1314-41bd-9b06-56133e4f9c38" />
 
 
+
+
+
 ## **1.3. Délégation de la zone**
 
 Pour le moment, votre serveur de noms peut fournir les ressources records de la zone à condition de le consulter directement. Cela signifie qu’il faut connaitre l’adresse IP du serveur de nom pour pouvoir l’interroger. Pour rendre cette information publique, il faut se baser sur la structure du DNS, et demander à la zone parente de rediriger les requêtes vers notre serveur. Il s’agit d’une délégation de zone.
@@ -306,11 +264,11 @@ Voici à quoi devrait ressembler les ressources records que vous devrez envoyer 
 lx-y    IN    NS    ns.lx-y.ephec-ti.be. 
 ns.lx-y IN    A     1.2.3.4
 
-Attention à la notation utilisée : si vous utilisez des noms relatifs (comme ci-dessous), rappelez-vous que, dans ce cas, il s’agit de ressource records destinés à la zone parente et nom à votre zone. En cas de doute, utilisez plutôt les noms absolus (FQDN).
+**Attention à la notation utilisée : si vous utilisez des noms relatifs (comme ci-dessous), rappelez-vous que, dans ce cas, il s’agit de ressource records destinés à la zone parente et nom à votre zone. En cas de doute, utilisez plutôt les noms absolus (FQDN).**
 
-Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
-Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.
-Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine :
+**Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.**
+**Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.**
+**Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine :**
 
 ping www.lx-y.ephec-ti.be
 
@@ -372,6 +330,39 @@ Indiquez le screenshot avec l’état de validation de votre zone sur Zonemaster
 Expliquez avec vos mots ce que signifie chaque test
 Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.
 
-Pour le moment je ne peut pas le faire car j'aatend a réponsse par mail du prof pour tester https://www.zonemaster.net/
+**Pour le moment je ne peut pas le faire car j'aatend a réponsse par mail du prof pour tester https://www.zonemaster.net/**
 
 
+
+
+
+
+
+
+
+
+# **Guide et info pour le groupe**
+
+_Arboressence des fochiers_
+
+<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
+
+**Commande pour cloner git commit tt le monde (au debut d projet)**
+
+     ssh-keygen
+
+     cat /home/debian/.ssh/id_rsa.pub
+
+**-> on copie et colle dans git ds setting**
+
+     git clone git@github.com:EphecLLN/tps-admin-ii-2026-2tl2-4.git
+
+**On travaille toujours avec user pour moi dans le vps tps-admin-ii-2026-2tl2-4**
+
+**Mise en place du vps sur le PC DES AUTRES PB **
+
+     user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
+
+**Changer utilisateur **
+
+      su - user
