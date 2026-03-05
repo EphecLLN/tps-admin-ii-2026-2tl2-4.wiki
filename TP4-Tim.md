@@ -217,7 +217,8 @@ RUN chown -R bind:bind /etc/bind/
 
 CMD ["/usr/sbin/named", "-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
 
-Créez votre Dockerfile
+**Créez votre Dockerfile**
+
 Testez-le pour en valider le bon fonctionnement.
 
 
@@ -321,6 +322,10 @@ Merci d'avance,
 
 
 
+
+
+
+
 ## **1.4. Validation du serveur autoritaire**
 
 Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster. .
@@ -338,12 +343,53 @@ Faites le bilan de cette validation sur votre zone : quels sont les points d’a
 
 
 
+## **2. Sécurisation DNSSEC**
+
+**2.1. Génération des clés et signature de la zone**
+
+La sécurisation DNSSEC a été présentée lors du cours théorique. Le DNSSEC consiste, en résumé, à fournir, pour chaque Resource Record de la zone, une signature cryptographique (RRSIG) pour s’assurer :
+
+Que le ressource record n’a pas été modifié (grâce le hash fourni dans la signature),
+Qu’il est bien issu de la zone indiquée, grâce au chiffrement du hash avec la clé privée de la zone. Le hash peut être déchiffré avec la clé publique, accessible via le record DNSKEY. Notez qu’une chaîne de confiance est nécessaire pour authentifier cette clé publique : la validation de cette dernière s’effectue avec un record DS inséré dans la zone parente.
+Bind9 peut se charger de la génération de clés pour la zone, et de la signature des Resources Records.
+Pour cela, il suffit d’indiquer les deux lignes suivantes dans votre zone :
+
+     inline-signing yes;
+     dnssec-policy default;
+
+La première ligne indique que les signatures seront stockées dans un fichier séparé du fichier de zone original, sous le nom <filezone>.signed. Notez qu’il faut donc que le répertoire de la zone doit être accessible en écriture au processus Bind!
+
+La seconde ligne indique que Bind va utiliser la politique par défaut pour le DNSSEC. Une politique DNSSEC consiste en l’ensemble de paramètres utilisés (ex : algorithme cryptographique, type de clés, durée de vie de la clé, …). La politique par défaut convient dans la plupart des cas. Notez que la durée de vie de la clé principale est illimitée. Si une autre valeur est indiquée, Bind génère alors une autre clé au bout du temps imparti, et se charge de tous les changements associés (à l’exception du DS record dans la zone parente).
+
+Nous ne nous pencherons pas ici sur cette problématique de changement des clés, mais sachez que c’est une procédure non triviale pour laquelle il vaut mieux être bien formé. Cela sort du cadre de ce cours.
+
+Pour en savoir plus sur la politique DNSSEC par défaut de Bind: https://kb.isc.org/docs/dnssec-key-and-signing-policy
+
+Configurez le DNSSEC dans votre zone. N’oubliez pas de redémarrez votre serveur DNS.
+Analysez les résultats de cette configuration.
+
+
+
+
+**Dans le dossier dns/conf, on modifie le fichier named.conf, on modifie la partie zones par celle-ci. Cela permet de créer un fichier séparer pour ne pas polluer le fichier zones**
+
+<img width="416" height="206" alt="image" src="https://github.com/user-attachments/assets/472918d3-7161-41db-8ef0-d8994108a91d" />
+
+
+
+
+
+
+
+
+
+
 
 
 
 # **Guide et info pour le groupe**
 
-_Arboressence des fochiers_
+**Arboressence des fochiers**
 
 <img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
 
@@ -363,6 +409,6 @@ _Arboressence des fochiers_
 
      user@vps-fae4cc15:~/tps-admin-ii-2026-2tl2-4$
 
-**Changer utilisateur **
+**Changer utilisateur**
 
       su - user
