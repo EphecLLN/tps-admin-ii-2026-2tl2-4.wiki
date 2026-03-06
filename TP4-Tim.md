@@ -458,7 +458,7 @@ jUu7QEBb/7Z/aNUNFaB56gNDk2RsUO2s638xP1R+tEGFxlUIMiV/iCBm 8KEl0Sft8omY4CKgut1fkVR
 Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, documentez et commentez les résultats obtenus.
 
 
-Ces commandes permet de faire que le serveur DNS focntione partout
+**Ces commandes permet de faire que le serveur DNS focntione partout**
 
      sudo chmod -R 777 $(pwd)/zones 
 
@@ -472,28 +472,64 @@ Ces commandes permet de faire que le serveur DNS focntione partout
 
 
 
-J'ai utiliser DIG pour valider le DNSEEC, le screen ontient bien le rrsig = A
+**J'ai utiliser DIG pour valider le DNSEEC, le screen ontient bien le rrsig = A**
 
      dig @localhost www.l2-4.ephec-ti.be +dnssec
 
 <img width="853" height="512" alt="image" src="https://github.com/user-attachments/assets/bfa4c1c8-148e-4c4b-bbb2-f0012a3da3bc" />
 
-J'ai utilisé cette commade pour récupérer la clé publique avec le DNSKEY
+**J'ai utilisé cette commade pour récupérer la clé publique avec le DNSKEY**
 
      dig @localhost l2-4.ephec-ti.be DNSKEY
 
 <img width="870" height="466" alt="image" src="https://github.com/user-attachments/assets/3b52bb98-16f4-4610-9ee8-9abdca320c17" />
 
-Test sur le site https://dnssec-analyzer.verisignlabs.com/ mais le DS est rouge car ma clé n'est pas encore déclaré
+**Test sur le site https://dnssec-analyzer.verisignlabs.com/ mais le DS est rouge car ma clé n'est pas encore déclaré**
 
 <img width="696" height="256" alt="image" src="https://github.com/user-attachments/assets/240c4546-f136-4334-b069-61a53a44cb08" />
 
 
-J'ai utilisé l'outil delv pour testé la validité 
+**J'ai utilisé l'outil delv pour testé la validité **
 
      delv @91.134.138.162 www.l2-4.ephec-ti.be
 
 <img width="999" height="171" alt="image" src="https://github.com/user-attachments/assets/419975e6-dafb-48bc-abcf-b05b0e1648c8" />
+
+
+
+
+
+
+
+## **2.4. Configurer un résolveur pour valider le DNSSEC**
+
+Fournir des signatures DNSSEC dans les serveurs autoritaires est essentiel, mais si personne ne prend la peine de les vérifier, le mécanisme n’apportera pas la sécurisation espérée.
+
+Si, ultérieurement, vous êtes amenés à mettre en place un résolveur DNS, il faudra le configurer de manière à ce qu’il effectue de la validation DNSSEC. Notez que, dans ses versions les plus récentes, Bind9 active la validation DNSSEC par défaut. De la sorte, lorsqu’il reçoit une réponse DNSSEC non valide lors d’une résolution, il répondra au client par un message d’erreur “SERVFAIL” plutôt que de lui transmettre des informations DNS malicieuses.
+
+Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?
+
+
+
+
+
+fichier nbamed conf ds conf
+
+<img width="584" height="249" alt="image" src="https://github.com/user-attachments/assets/c2e9c8d0-9d69-4489-a9fe-e071f7ae3c11" />
+<img width="468" height="179" alt="image" src="https://github.com/user-attachments/assets/ab7b214b-ccb6-45d0-8ad3-4ec4ee166c1b" />
+
+
+docker stop dns && docker rm dns
+
+docker run -d --name=dns --network=host
+
+
+
+
+
+
+
+
 
 
 
