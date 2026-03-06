@@ -271,7 +271,8 @@ ns.lx-y IN    A     1.2.3.4
 **Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.**
 **Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine :**
 
-ping www.lx-y.ephec-ti.be
+**NS Record : l2-4.ephec-ti.be. IN NS ns.l2-4.ephec-ti.be.**
+**Glue Record (A) : ns.l2-4.ephec-ti.be. IN A 91.134.138.162**
 
 Le NS permet d'indiquer le nom du serveur responsable de la zone
 
@@ -298,68 +299,42 @@ Pour le momment la commande dig @ns110.ovh.net l2-4.ephec-ti.be renvoie un NSDOM
 Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
 Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.
 
-     dig @ns110.ovh.net lx-y.ephec-ti.be
+     dig @ns110.ovh.net l2-4.ephec-ti.be
 
-<img width="975" height="542" alt="image" src="https://github.com/user-attachments/assets/ae6622f8-e370-4b96-8d44-4bb4900ebbfa" />
+<img width="775" height="520" alt="image" src="https://github.com/user-attachments/assets/1192898e-17a1-4629-a9df-dd0c78aa4203" />
 
 Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine 
 
-     ping www.lx-y.ephec-ti.be
+     ping www.l2-4.ephec-ti.be
 
-Bonjour,
-Pour le TP4 d'Admin, j'ai terminé la configuration de mon serveur DNS.
-Pourriez-vous reliez mon serveur au domaine ephec-ti.be pour mon groupe (L2-4) ?
-NS Record : l2-4.ephec-ti.be. IN NS ns.l2-4.ephec-ti.be.
-Glue Record (A) : ns.l2-4.ephec-ti.be. IN A 51.178.40.134
-Mon serveur est actuellement configuré pour répondre à ces requêtes.
-Merci d'avance,
-
-
-
-
-
-
-
-
-
-
-
-modofcaion du fichier name dans zonerz
-
-
-<img width="945" height="757" alt="image" src="https://github.com/user-attachments/assets/fb8fb385-b164-4928-8f06-910e99f3f3ab" />
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+<img width="839" height="325" alt="image" src="https://github.com/user-attachments/assets/6462009e-38f7-4608-b9aa-58f7be162e49" />
 
 
 ## **1.4. Validation du serveur autoritaire**
 
 Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster. .
 
-Indiquez le screenshot avec l’état de validation de votre zone sur Zonemaster.
-
-Expliquez avec vos mots ce que signifie chaque test
-Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.
+<img width="722" height="675" alt="image" src="https://github.com/user-attachments/assets/f0f6ef8f-c4cb-485e-8aad-66bc5a0212e3" />
 
 
+**Expliquez avec vos mots ce que signifie chaque test**
+**Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.**
 
-**Pour le moment je ne peut pas le faire car j'aatend a réponsse par mail du prof pour tester https://www.zonemaster.net/**
+**Signification des test **
+
+_System et Basic_ permetent de confirmer que le DNS est en ligne
+
+_Adress et Connectivity_ sert à valider les adresses ipv4 et ipv6
+
+_Dnssec _sert à analyser la présence de la sécurite DnSSEC
+
+_Consstency _et Syntax servent à s'assurer que les fichiers de zones sont sans faute et cohérent
+
+**Bilan**
+
+Maintenant, le serveur est opérationel mais il y a qq point rouge comme par exemple la chaine de confiance DNSSEC est rompue car le DS RECCORD  n'est pas publié chez le parent. Et le point orange montre les optimisations manquantes sur l'IPV6.
+
+
 
 
 
