@@ -439,7 +439,17 @@ www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220233505 20240220213504 47309 nixcra
 Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, documentez et commentez les résultats obtenus.
 
 
+Ces commandes permet de faire que le serveur DNS focntione partout
 
+     sudo chmod -R 777 $(pwd)/zones 
+
+     docker run -d --name=dns --network=host
+
+     -v $(pwd)/conf/named.conf:/etc/bind/named.conf
+
+     -v $(pwd)/zones:/var/cache/bind
+
+     internetsystemsconsortium/bind9:9.18 
 
 
 
@@ -447,11 +457,18 @@ Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, do
 
      dig @localhost www.l2-4.ephec-ti.be +dnssec
 
-<img width="917" height="476" alt="image" src="https://github.com/user-attachments/assets/8cdbc90a-ae91-49ab-90d9-f7ac90b5e75e" />
+<img width="853" height="512" alt="image" src="https://github.com/user-attachments/assets/bfa4c1c8-148e-4c4b-bbb2-f0012a3da3bc" />
+
 
      dig @localhost l2-4.ephec-ti.be DNSKEY
 
-<img width="1328" height="475" alt="image" src="https://github.com/user-attachments/assets/55c0fba7-a533-495f-88eb-457ba021f0f4" />
+<img width="870" height="466" alt="image" src="https://github.com/user-attachments/assets/3b52bb98-16f4-4610-9ee8-9abdca320c17" />
+
+
+Test sur le site https://dnssec-analyzer.verisignlabs.com/
+
+<img width="696" height="256" alt="image" src="https://github.com/user-attachments/assets/240c4546-f136-4334-b069-61a53a44cb08" />
+
 
 
 
