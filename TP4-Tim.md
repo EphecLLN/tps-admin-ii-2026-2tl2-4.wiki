@@ -354,9 +354,25 @@ Modification de la partie zones dans ce code dns/conf/named.conf
 
      docker restart dns
 
-     ls -l ~/tps-admin-ii-2026-2tl2-4/dns/zones
 
 <img width="993" height="66" alt="image" src="https://github.com/user-attachments/assets/caf2ae5f-7779-4fbc-930d-8023211d8acd" />
+
+      docker run -d --name=dns --network=host 
+
+     --mount type=bind,source=$(pwd)/dns/conf/named.conf,target=/etc/bind/named.conf 
+
+     --mount type=bind,source=$(pwd)/dns/zones/db.l2-4.ephec-ti.be,target=/etc/bind/db.l2-4.ephec-ti.be  
+
+      internetsystemsconsortium/bind9:9.18
+
+      sudo chown -R 104:105 $(pwd)/dns/zones
+
+     docker exec dns /bin/sh -c "dnssec-dsfromkey /var/cache/bind/K*.key"
+
+<img width="1014" height="91" alt="image" src="https://github.com/user-attachments/assets/91d05260-17a3-471d-a519-42b2d9c3ead0" />
+
+
+Donc, pour l'analyse de resulat de focntionment, la commande docker exec dns /bin/sh -c "dnssec-dsfromkey /var/cache/bind/K*.key" montre que le BIND9 est actifs et que les clés ont été généré avec succés. 
 
 
 
