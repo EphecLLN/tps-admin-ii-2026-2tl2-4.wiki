@@ -445,7 +445,7 @@ JS2HP/njLvZt4j2wkjS96PMRE4NkHrckHe6sBI1kM/heuMzCBkM+vbIp 6+09J2BKnQ06Hjq0Yy4MzXF
 
 ;; MSG SIZE  rcvd: 169
 
-# ~$ delv www.nixcraft.com
+ delv www.nixcraft.com
 
 ; fully validated
 
