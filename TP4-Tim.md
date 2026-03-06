@@ -324,9 +324,10 @@ Merci d'avance,
 
 
 
+modofcaion du fichier name dans zonerz
 
 
-
+<img width="945" height="757" alt="image" src="https://github.com/user-attachments/assets/fb8fb385-b164-4928-8f06-910e99f3f3ab" />
 
 
 
