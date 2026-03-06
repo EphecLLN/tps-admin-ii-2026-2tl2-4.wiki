@@ -378,8 +378,6 @@ Donc, pour l'analyse de resulat de focntionment, la commande docker exec dns /bi
 
 
 
-
-
 ## **2.2. Validation de la clé publique via la zone parente**
 
 **Pour garantir la validité de la clé publique, il faut, comme déjà mentionné plus haut, utiliser une chaîne de confiance. Le DNSSEC se base sur la structure hiérarchique du DNS pour cela : la racine du DNS sera la racine de la chaîne de confiance. La racine se portera garante des TLDs en fournissant une signature validant leurs clés publiques dans un RR de type DS. Les TLDs, quant à eux, contiendront, dans leur fichier de zone, des records DS pour leurs sous-domaines, et ainsi de suite.**
@@ -393,6 +391,67 @@ J'ai remis la même captire que précedenmenty car j'ai répond plus tôt dans l
 <img width="1014" height="91" alt="image" src="https://github.com/user-attachments/assets/91d05260-17a3-471d-a519-42b2d9c3ead0" />
 
 
+
+
+
+
+
+## **2.3. Tester la sécurisation d’une zone DNS**
+
+Pour tester la sécurisation DNSSEC d’une zone DNS, plusieurs options existent :
+
+Ces outils en ligne (https://dnssec-analyzer.verisignlabs.com/ et https://dnsviz.net) vous permettront de vérifier la configuration DNSSEC de votre zone. Normalement, tout devrait être “OK”, à l’exception du RR DS dans la zone parente, pour les raisons mentionnées ci-dessus.
+Vous pouvez également utiliser Dig pour valider le DNSSEC (voir par exemple [ce tuto](https://developers.cloudflare.com/dns/dnssec/troubleshooting/)):
+Vérifiez avec dig si votre RR pour www est signé en récupérant son RRSIG en même temps que son record A. Vérifiez les flags de la réponses : la présence de ad indique que la validation dnssec a réussi. Son absence montre qu’il y a eu un souci de validation. La requête ci-dessous vous montre une requête DNSSEC validée.
+Récupérez avec dig la clé publique de votre zone (Record DNSKEY)
+Vérifiez la chaîne de confiance : Depuis la racine jusqu’à votre parent, pouvez-vous trouver les records DS?
+Enfin, notez que l’outil delv permet de rapidement vérifier la validité d’un record ou d’un domaine.
+# ~$ dig @1.1.1.1 +dnssec www.nixcraft.com
+
+; <<>> DiG 9.11.5-P4-5.1+deb10u10-Debian <<>> @1.1.1.1 +dnssec www.nixcraft.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48221
+;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags: do; udp: 1232
+
+;; QUESTION SECTION:
+;www.nixcraft.com. IN A
+
+;; ANSWER SECTION:
+
+www.nixcraft.com. 1 IN A 54.184.50.208
+www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220232858 20240220212857 47309 nixcraft.com. JS2HP/njLvZt4j2wkjS96PMRE4NkHrckHe6sBI1kM/heuMzCBkM+vbIp 6+09J2BKnQ06Hjq0Yy4MzXFBRlwdaw==
+
+;; Query time: 17 msec
+;; SERVER: 1.1.1.1#53(1.1.1.1)
+;; WHEN: Tue Feb 20 22:28:57 UTC 2024
+;; MSG SIZE  rcvd: 169
+
+# ~$ delv www.nixcraft.com
+
+; fully validated
+www.nixcraft.com. 1 IN A 54.184.50.208
+www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220233505 20240220213504 47309 nixcraft.com. jUu7QEBb/7Z/aNUNFaB56gNDk2RsUO2s638xP1R+tEGFxlUIMiV/iCBm 8KEl0Sft8omY4CKgut1fkVR8EC6jNQ==
+
+Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, documentez et commentez les résultats obtenus.
+
+
+
+
+
+
+
+
+     dig @localhost www.l2-4.ephec-ti.be +dnssec
+
+<img width="917" height="476" alt="image" src="https://github.com/user-attachments/assets/8cdbc90a-ae91-49ab-90d9-f7ac90b5e75e" />
+
+     dig @localhost l2-4.ephec-ti.be DNSKEY
+
+<img width="1328" height="475" alt="image" src="https://github.com/user-attachments/assets/55c0fba7-a533-495f-88eb-457ba021f0f4" />
 
 
 
