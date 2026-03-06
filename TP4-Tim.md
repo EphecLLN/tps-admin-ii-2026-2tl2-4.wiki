@@ -378,6 +378,30 @@ Donc, pour l'analyse de resulat de focntionment, la commande docker exec dns /bi
 
 
 
+
+
+## **2.2. Validation de la clé publique via la zone parente**
+
+**Pour garantir la validité de la clé publique, il faut, comme déjà mentionné plus haut, utiliser une chaîne de confiance. Le DNSSEC se base sur la structure hiérarchique du DNS pour cela : la racine du DNS sera la racine de la chaîne de confiance. La racine se portera garante des TLDs en fournissant une signature validant leurs clés publiques dans un RR de type DS. Les TLDs, quant à eux, contiendront, dans leur fichier de zone, des records DS pour leurs sous-domaines, et ainsi de suite.**
+
+**Dans le cadre de votre projet, vous devez donc fournir un RR DS à votre domaine parent.**
+
+J'ai remis la même captire que précedenmenty car j'ai répond plus tôt dans la question précednte
+
+     docker exec dns /bin/sh -c "dnssec-dsfromkey /var/cache/bind/K*.key"
+
+<img width="1014" height="91" alt="image" src="https://github.com/user-attachments/assets/91d05260-17a3-471d-a519-42b2d9c3ead0" />
+
+
+
+
+
+
+
+
+
+
+
 # **Guide et info pour le groupe**
 
 **Arboressence des fochiers**
