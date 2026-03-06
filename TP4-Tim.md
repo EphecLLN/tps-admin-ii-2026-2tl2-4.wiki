@@ -272,6 +272,7 @@ ns.lx-y IN    A     1.2.3.4
 **Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos noms de domaines. Vous pouvez alors tester depuis n’importe quelle machine :**
 
 **NS Record : l2-4.ephec-ti.be. IN NS ns.l2-4.ephec-ti.be.**
+
 **Glue Record (A) : ns.l2-4.ephec-ti.be. IN A 91.134.138.162**
 
 Le NS permet d'indiquer le nom du serveur responsable de la zone
@@ -326,9 +327,9 @@ _System et Basic_ permetent de confirmer que le DNS est en ligne
 
 _Adress et Connectivity_ sert à valider les adresses ipv4 et ipv6
 
-_Dnssec _sert à analyser la présence de la sécurite DnSSEC
+_Dnssec_ sert à analyser la présence de la sécurite DnSSEC
 
-_Consstency _et Syntax servent à s'assurer que les fichiers de zones sont sans faute et cohérent
+_Consstency_ et Syntax servent à s'assurer que les fichiers de zones sont sans faute et cohérent
 
 **Bilan**
 
