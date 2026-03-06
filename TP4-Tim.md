@@ -260,12 +260,6 @@ Le Resource Record de type NS pour indiquer le nom du serveur responsable de vot
 Le Resource Record de type A pour donner l’IP de votre serveur de nom (ce RR s’appelle le Glue Record)
 Dans notre cas, le domaine parent est le domaine ephec-ti.be, dont la zone est gérée par l’équipe enseignante.
 
-Voici à quoi devrait ressembler les ressources records que vous devrez envoyer pour la délégation :
-
-lx-y    IN    NS    ns.lx-y.ephec-ti.be. 
-ns.lx-y IN    A     1.2.3.4
-
-**Attention à la notation utilisée : si vous utilisez des noms relatifs (comme ci-dessous), rappelez-vous que, dans ce cas, il s’agit de ressource records destinés à la zone parente et nom à votre zone. En cas de doute, utilisez plutôt les noms absolus (FQDN).**
 
 **Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.**
 **Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.**
@@ -283,11 +277,11 @@ Puis dans ce fichier dans le dossier zones on remplace par ça dans ce fichiers 
 
 <img width="551" height="268" alt="image" src="https://github.com/user-attachments/assets/82636ce5-01ed-4908-ac36-d02666431e64" />
 
-On relance le serveur
+**On relance le serveur**
 
       docker restart dns
 
-On teste
+**On teste**
 
      dig @ns110.ovh.net l2-4.ephec-ti.be 
 
@@ -295,7 +289,6 @@ On teste
 
 Pour le momment la commande dig @ns110.ovh.net l2-4.ephec-ti.be renvoie un NSDOMAIN car le serveur n'est pas relié au domaine principal.
 
-### **EN ATTENTE DU MAIL DE LA PROF**
 
 Envoyez vos Resource Records par mail à votre professeur de TP. Comptez quelques jours de délai pour que ce soit réalisé.
 Vérifiez que l’encodage a été correctement réalisé en interrogeant le serveur OVH sur laquelle la zone parente est hébergée : dig @ns110.ovh.net lx-y.ephec-ti.be devrait vous donner le RR NS et le Glue Record.
@@ -349,9 +342,9 @@ Maintenant, le serveur est opérationel mais il y a qq point rouge comme par exe
 
 **Dans le dossier dns/conf, on modifie le fichier named.conf, on modifie la partie zones par celle-ci. Cela permet de créer un fichier séparer pour ne pas polluer le fichier zones**
 
-Modification de la partie zones dans ce code
+Modification de la partie zones dans ce code dns/conf/named.conf
 
-<img width="413" height="121" alt="image" src="https://github.com/user-attachments/assets/c897505b-4041-4f28-a97c-163f6a5737fe" />
+<img width="408" height="145" alt="image" src="https://github.com/user-attachments/assets/1d66277f-9998-4333-9f9f-8fc729670251" />
 
 **La gestion des permissions **
 
@@ -364,13 +357,6 @@ Modification de la partie zones dans ce code
      ls -l ~/tps-admin-ii-2026-2tl2-4/dns/zones
 
 <img width="993" height="66" alt="image" src="https://github.com/user-attachments/assets/caf2ae5f-7779-4fbc-930d-8023211d8acd" />
-
-
-
-
-**MON SERVEUR EST MAINTENAT PRET MAIS IL MANQUE LA PARTIE DS DU PROF POUR QUE LA CHAINE DE CONFIANCE SOIT OK**
-
-
 
 
 
