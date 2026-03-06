@@ -406,35 +406,54 @@ Vérifiez avec dig si votre RR pour www est signé en récupérant son RRSIG en 
 Récupérez avec dig la clé publique de votre zone (Record DNSKEY)
 Vérifiez la chaîne de confiance : Depuis la racine jusqu’à votre parent, pouvez-vous trouver les records DS?
 Enfin, notez que l’outil delv permet de rapidement vérifier la validité d’un record ou d’un domaine.
-# ~$ dig @1.1.1.1 +dnssec www.nixcraft.com
+
+ dig @1.1.1.1 +dnssec www.nixcraft.com
 
 ; <<>> DiG 9.11.5-P4-5.1+deb10u10-Debian <<>> @1.1.1.1 +dnssec www.nixcraft.com
+
 ; (1 server found)
+
 ;; global options: +cmd
+
 ;; Got answer:
+
 ;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 48221
+
 ;; flags: qr rd ra ad; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+
 ;; OPT PSEUDOSECTION:
+
 ; EDNS: version: 0, flags: do; udp: 1232
 
 ;; QUESTION SECTION:
+
 ;www.nixcraft.com. IN A
 
 ;; ANSWER SECTION:
 
 www.nixcraft.com. 1 IN A 54.184.50.208
-www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220232858 20240220212857 47309 nixcraft.com. JS2HP/njLvZt4j2wkjS96PMRE4NkHrckHe6sBI1kM/heuMzCBkM+vbIp 6+09J2BKnQ06Hjq0Yy4MzXFBRlwdaw==
+
+www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220232858 20240220212857 47309 nixcraft.com. 
+
+JS2HP/njLvZt4j2wkjS96PMRE4NkHrckHe6sBI1kM/heuMzCBkM+vbIp 6+09J2BKnQ06Hjq0Yy4MzXFBRlwdaw==
 
 ;; Query time: 17 msec
+
 ;; SERVER: 1.1.1.1#53(1.1.1.1)
+
 ;; WHEN: Tue Feb 20 22:28:57 UTC 2024
+
 ;; MSG SIZE  rcvd: 169
 
 # ~$ delv www.nixcraft.com
 
 ; fully validated
+
 www.nixcraft.com. 1 IN A 54.184.50.208
-www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220233505 20240220213504 47309 nixcraft.com. jUu7QEBb/7Z/aNUNFaB56gNDk2RsUO2s638xP1R+tEGFxlUIMiV/iCBm 8KEl0Sft8omY4CKgut1fkVR8EC6jNQ==
+
+www.nixcraft.com. 1 IN RRSIG A 13 3 1 20240220233505 20240220213504 47309 nixcraft.com. 
+
+jUu7QEBb/7Z/aNUNFaB56gNDk2RsUO2s638xP1R+tEGFxlUIMiV/iCBm 8KEl0Sft8omY4CKgut1fkVR8EC6jNQ==
 
 Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, documentez et commentez les résultats obtenus.
 
