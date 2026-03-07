@@ -351,7 +351,7 @@ Modification de la partie zones dans ce code dns/conf/named.conf
 
 <img width="408" height="145" alt="image" src="https://github.com/user-attachments/assets/1d66277f-9998-4333-9f9f-8fc729670251" />
 
-**La gestion des permissions **
+**La gestion des permissions**
 
      sudo chown -R 104:105 ~/tps-admin-ii-2026-2tl2-4/dns/zones
 
