@@ -61,7 +61,7 @@ Pour pouvoir disposer d’un DNS public, il faut avant tout disposer d’un nom 
 
      touch dns/zones/db.l2-4.ephec-ti.be
 
-Puis on commit :
+**Puis on commit :**
 
      git add .
 
@@ -92,13 +92,14 @@ Voici la commande Docker à utiliser pour démarer un container Bind destiné à
 
 **Testez-le depuis votre VPS :**
 
-Ca ne marche pas, il faut ajouter cette commande
+**Ca ne marche pas, il faut ajouter cette commande**
 
       sudo apt update && sudo apt install dnsutils -y
 
-On teste avec :
+**On teste avec :**
 
-      dig @localhost www.google.com
+       dig @localhost www.google.com
+
 
 <img width="836" height="433" alt="image" src="https://github.com/user-attachments/assets/65ac5d3e-3400-4267-bbb1-80b9d9250593" />
 
