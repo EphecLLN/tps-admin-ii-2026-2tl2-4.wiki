@@ -139,7 +139,7 @@ zone "<your-zone>.ephec-ti.be." {
 
 Nous pouvons bloqué les recgerhces sur internet avec le phénoméne de récursion : recursion no
 
-Accepter les qyestions : allow-querry
+Accepter les qyestions : allow-query
 
 Le serveur est le chef de la zone : type master
 
@@ -514,15 +514,19 @@ Si, ultérieurement, vous êtes amenés à mettre en place un résolveur DNS, il
 
 **Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?**
 
-Modif du fichier named.conf dans dns/conf/named.conf pour ajouter dnssec -validation auto;
+Pour cela, on modifi le fichier named.conf dans dns/conf/named.conf pour ajouter dnssec-validation auto; et dnssec-validation yes; et dnssec-validation no;
 
 <img width="374" height="214" alt="image" src="https://github.com/user-attachments/assets/3ea2ac45-a37b-4b00-9dc9-22023aa53ed8" />
 
-     docker retstart dns
+     docker restart dns
+
+**Cette commande permet de verifier la présence de la clé**
 
      dig @localhost l2-4.ephec-ti.be DNSKEY
 
 <img width="1049" height="499" alt="image" src="https://github.com/user-attachments/assets/bd3b3b0e-68ae-42bd-897b-b75497345822" />
+
+Permet de verifier la présence du dnssec
 
      dig @localhost www.l2-4.ephec-ti.be +dnssec
 
