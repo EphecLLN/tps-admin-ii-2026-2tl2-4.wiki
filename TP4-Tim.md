@@ -514,7 +514,7 @@ Si, ultérieurement, vous êtes amenés à mettre en place un résolveur DNS, il
 
 **Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?**
 
-Modif du fichier named.conf dans dns/conf/named.conf
+Modif du fichier named.conf dans dns/conf/named.conf pour ajouter dnssec -validation auto;
 
 <img width="374" height="214" alt="image" src="https://github.com/user-attachments/assets/3ea2ac45-a37b-4b00-9dc9-22023aa53ed8" />
 
@@ -526,6 +526,7 @@ Modif du fichier named.conf dans dns/conf/named.conf
 
      dig @localhost www.l2-4.ephec-ti.be +dnssec
 
+<img width="991" height="537" alt="image" src="https://github.com/user-attachments/assets/a236c9d7-802c-49e9-b982-cef0d8e7326a" />
 
 
 
