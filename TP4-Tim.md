@@ -8,7 +8,9 @@ A présent que vous disposez de ressources matérielles permettant l’hébergem
 
 **1.1. Préparation**
 
-Pour commencer, définissez ensemble votre cadre de travail sur vos VPS :
+**Pour commencer, définissez ensemble votre cadre de travail sur vos VPS :**
+
+J'ai choisit de crée dans mon vps de crée un dossier dns avec un dossier zones qui sera composé des fichiers de zones dns et un dossier conf qui contient les fochiers de configuration BIND
 
 **Quelle sera votre hiérarchie de répertoires?**
 
