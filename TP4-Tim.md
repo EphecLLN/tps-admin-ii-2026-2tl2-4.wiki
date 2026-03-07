@@ -26,6 +26,8 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
      mkdir -p ~/dns/conf ~/dns/zones
 
+     AVEC MDP 1234
+
 **Voir les utilisateurs**
 
 <img width="330" height="41" alt="image" src="https://github.com/user-attachments/assets/246e882d-8703-4308-84a7-c9c251b47e0b" />
