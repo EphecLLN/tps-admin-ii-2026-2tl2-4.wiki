@@ -507,26 +507,24 @@ Fournir des signatures DNSSEC dans les serveurs autoritaires est essentiel, mais
 
 Si, ultérieurement, vous êtes amenés à mettre en place un résolveur DNS, il faudra le configurer de manière à ce qu’il effectue de la validation DNSSEC. Notez que, dans ses versions les plus récentes, Bind9 active la validation DNSSEC par défaut. De la sorte, lorsqu’il reçoit une réponse DNSSEC non valide lors d’une résolution, il répondra au client par un message d’erreur “SERVFAIL” plutôt que de lui transmettre des informations DNS malicieuses.
 
-Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?
 
 
 
 
 
-fichier nbamed conf ds conf
+**Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?**
 
-<img width="584" height="249" alt="image" src="https://github.com/user-attachments/assets/c2e9c8d0-9d69-4489-a9fe-e071f7ae3c11" />
-<img width="468" height="179" alt="image" src="https://github.com/user-attachments/assets/ab7b214b-ccb6-45d0-8ad3-4ec4ee166c1b" />
+Modif du fichier named.conf dans dns/conf/named.conf
 
+<img width="374" height="214" alt="image" src="https://github.com/user-attachments/assets/3ea2ac45-a37b-4b00-9dc9-22023aa53ed8" />
 
-docker stop dns && docker rm dns
+     docker retstart dns
 
-docker run -d --name=dns --network=host
+     dig @localhost l2-4.ephec-ti.be DNSKEY
 
+<img width="1049" height="499" alt="image" src="https://github.com/user-attachments/assets/bd3b3b0e-68ae-42bd-897b-b75497345822" />
 
-
-
-
+     dig @localhost www.l2-4.ephec-ti.be +dnssec
 
 
 
