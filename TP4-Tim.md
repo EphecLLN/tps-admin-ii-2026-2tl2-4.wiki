@@ -178,7 +178,7 @@ zone "l2-4.ephec-ti.be" {
 
 **Pour tester :**
 
-dig @localhost www.l2-4.ephec-ti.be
+      dig @localhost www.l2-4.ephec-ti.be
 
 <img width="1172" height="491" alt="image" src="https://github.com/user-attachments/assets/bc73bce6-b89a-4727-ad32-18a639ea9a27" />
 
