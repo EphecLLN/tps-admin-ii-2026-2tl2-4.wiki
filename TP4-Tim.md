@@ -570,3 +570,14 @@ Permet de verifier la présence du dnssec
 **Changer utilisateur**
 
       su - user
+
+
+
+
+
+
+**## Recuperer image wiki**
+
+mkdir images
+
+curl -L "https://github.com/user-attachments/assets/65ac5d3e-3400-4267-bbb1-80b9d9250593" -o images/schema.png
