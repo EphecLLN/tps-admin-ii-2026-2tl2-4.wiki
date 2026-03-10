@@ -26,13 +26,17 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
      mkdir -p ~/dns/conf ~/dns/zones
 
-    **AVEC MDP 1234**
+**AVEC MDP 1234**
 
 **Voir les utilisateurs**
+
+     ls /home
 
 <img width="330" height="41" alt="image" src="https://github.com/user-attachments/assets/246e882d-8703-4308-84a7-c9c251b47e0b" />
 
 **Voir les fichiers crée**
+ 
+     ls
 
 <img width="379" height="105" alt="image" src="https://github.com/user-attachments/assets/816fd862-0366-45d8-97fb-0bd61c019df8" />
 
@@ -41,6 +45,9 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 Dans ce dossier tps-admin-ii-2026-2tl2-4, avec le compte user, je crée un dossier dns avec dedans un dossier conf et zones
 
      mkdir -p dns/conf dns/zones
+
+
+
 
 ## **Méthode de configuration**
 
@@ -186,7 +193,22 @@ zone "l2-4.ephec-ti.be" {
 
 **Voici le code :**
 
-<img width="592" height="263" alt="image" src="https://github.com/user-attachments/assets/161e4442-10f6-4980-a291-d3231ab31bc5" />
+
+
+     $TTL 86400
+     @   IN  SOA ns.12-4.ephec-ti.be. admin.12-4.ephec-ti.be. (
+                2026030401 ; Serial
+                3600       ; Refresh
+                1800       ; Retry
+                604800     ; Expire
+                86400)     ; Minimum TTL
+     @   IN  NS  ns.12-4.ephec-ti.be.
+
+     ns IN A     91.134.138.162
+     www IN A    91.134.138.162
+
+
+
 
 **On supprimee l'ancien container :**
 
@@ -227,7 +249,7 @@ CMD ["/usr/sbin/named", "-g", "-c", "/etc/bind/named.conf", "-u", "bind"]
 Testez-le pour en valider le bon fonctionnement.
 
 
-**Dans le dossier dns je crée le Dockedrfile **
+**Dans le dossier dns je crée le Dockedrfile**
 
      nano Dockerfile
 
@@ -280,7 +302,23 @@ Le A donne l'adresse IP
 
 Puis dans ce fichier dans le dossier zones on remplace par ça dans ce fichiers db.l2-4.ephec-ti.be
 
-<img width="551" height="268" alt="image" src="https://github.com/user-attachments/assets/82636ce5-01ed-4908-ac36-d02666431e64" />
+
+     $TTL 86400
+     @   IN  SOA ns.12-4.ephec-ti.be. admin.12-4.ephec-ti.be. (
+                2026030401 ; Serial
+                3600       ; Refresh
+                1800       ; Retry
+                604800     ; Expire
+                86400)     ; Minimum TTL
+
+     ; Reccord NS
+     @   IN  NS  ns.12-4.ephec-ti.be.
+     
+     ;Reccord A
+     ns IN A     91.134.138.162
+     www IN A    91.134.138.162
+
+
 
 **On relance le serveur**
 
