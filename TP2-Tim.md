@@ -8,7 +8,7 @@
 
 **•	Créez dans votre répertoire de travail un sous-répertoire htmldans lequel se trouve un fichier index.html dans lequel vous ajoutez un contenu html quelconque.**
 
-Depuis fichier document cmd
+**Depuis fichier document cmd**
 
      mkdir tp_docker_2
 
@@ -386,14 +386,14 @@ Pour voir que les container tourne : docker ps
 <img width="799" height="160" alt="image" src="https://github.com/user-attachments/assets/0b43f9d6-bd07-4bf4-92b7-745f28d90f9d" />
 
  
-**Pour vérifier que les container sont dans le bon réseau  B C  **
+**Pour vérifier que les container sont dans le bon réseau  B C**
 
      docker network inspect exercice-recap_reseau1 exercice-recap_reseau2
 
 <img width="789" height="231" alt="image" src="https://github.com/user-attachments/assets/bf9f0771-8f10-4a55-be23-dc066e7cffe9" />
 
  
-**Pour vérifier le container A bien accès au dossier  **
+**Pour vérifier le container A bien accès au dossier**
 
      docker inspect exercice-recap-container-a-1
  
@@ -469,7 +469,7 @@ Notez qu’ici, le lien entre le serveur web et sa DB est possible via le subnet
 <img width="713" height="213" alt="image" src="https://github.com/user-attachments/assets/a149b022-dabb-49dd-98c7-00721361c094" />
 
  
-**Valider le stockage : **
+**Valider le stockage :**
 
      docker volume ls
  
