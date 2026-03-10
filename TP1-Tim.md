@@ -338,7 +338,6 @@ Ca a bien gardé ma motification
 
 **Notepad Dockerfile**
 
-<img width="347" height="100" alt="image" src="https://github.com/user-attachments/assets/89ce06eb-375f-4fb9-8f2b-8bdbb6e1088c" />
 
      FROM nginx:latest
      RUN apt update
@@ -374,9 +373,11 @@ http://localhost/
 
 •	**Créez un second virtualhost sur le port 8080.**
 
-docker stop mon-apache
-docker rm mon-apache
-docker run -d –name mon-apache-8080 -p 8080 :80 httpd
+     docker stop mon-apache
+
+     docker rm mon-apache
+
+     docker run -d –name mon-apache-8080 -p 8080 :80 httpd
 
 
 **Personnalisez la page d’accueil des deux virtual hosts.**
@@ -399,20 +400,21 @@ docker run -d –name mon-apache-8080 -p 8080 :80 httpd
 
 **•	Allez sur le Docker Hub, et voyez s’il existe une image Docker avec bind pré-installé. Téléchargez-la.**
 
-docker pull internetsystemsconsortium/bind9 :9.21
+     docker pull internetsystemsconsortium/bind9 :9.21
 
-	**Démarrez un container sur base de cette image, et faites en sorte de pouvoir l’interroger via le port 53 de l’interface localhost de votre hôte. Attention : rappelez-vous le protocole transport utilisé par le DNS!**
+**Démarrez un container sur base de cette image, et faites en sorte de pouvoir l’interroger via le port 53 de l’interface localhost de votre hôte. Attention : rappelez-vous le protocole transport utilisé par le DNS!**
 
-docker run -d –name mon-bind -p 53 :53/udp -p 53 :53/tcp ubuntu/bind9
+     docker run -d –name mon-bind -p 53 :53/udp -p 53 :53/tcp ubuntu/bind9
 
 **Testez votre container avec l'outil ad-hoc.**
 
-nslookup google.com 127.0.0.1
+     nslookup google.com 127.0.0.1
 
 
 **Modifier la configuration de bind pour transformer votre resolveur forwarder DNS vers 8.8.8.8 Validez son comportement en utilisant wireshark.**
 
-docker exec -it mon-bind bash
+     docker exec -it mon-bind bash
+
 cat > /etc/bind/named.conf.options <<'EOF'
 options {
   directory "/var/cache/bind";
