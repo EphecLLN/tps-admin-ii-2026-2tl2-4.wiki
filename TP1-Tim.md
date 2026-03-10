@@ -414,18 +414,26 @@ http://localhost/
 **Modifier la configuration de bind pour transformer votre resolveur forwarder DNS vers 8.8.8.8 Validez son comportement en utilisant wireshark.**
 
      docker exec -it mon-bind bash
+     
+     cat > /etc/bind/named.conf.options <<'EOF'
+     options {
+       directory "/var/cache/bind";
+       recursion yes;
 
-cat > /etc/bind/named.conf.options <<'EOF'
-options {
-  directory "/var/cache/bind";
-  recursion yes;
+       forwarders { 8.8.8.8; };
+       forward only;
+     };
+     EOF
 
-  forwarders { 8.8.8.8; };
-  forward only;
-};
-EOF
 
-<img width="324" height="387" alt="image" src="https://github.com/user-attachments/assets/93382cb7-4895-4625-aa67-116119045d95" />
+
+
+
+
+
+
+
+
 
 
 
