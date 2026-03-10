@@ -321,7 +321,7 @@ Ca a bien gardé ma motification
 
 **Cree le fichier html : notepad index.html**
 
-Contenu HTML
+**Contenu HTML**
 
      <!DOCTYPE html>
      <html>
@@ -336,22 +336,14 @@ Contenu HTML
      </html>
 
 
-
-
-
-
-
-
-
-Notepad Dockerfile
+**Notepad Dockerfile**
 
 <img width="347" height="100" alt="image" src="https://github.com/user-attachments/assets/89ce06eb-375f-4fb9-8f2b-8bdbb6e1088c" />
 
-
-
-
-
-
+     FROM nginx:latest
+     RUN apt update
+     RUN apt install -y nano net-tools
+     COPY index.html /usr/share/ngnix/html
 
 
 Mettre docker file dans le .txt (je suis allé trop vitre précedement)
