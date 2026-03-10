@@ -84,7 +84,7 @@ Avec la commande nous avons la réponse sous forme de la ligne de code alors que
 
 **3.	Essayez de trouver la commande qui vous permettra de supprimer cette image. C’est une bonne idée de ne pas conserver les images non utilisées sur votre système de fichiers : même avec la mutualisation de couches, elles prennent de l’espace sur le disque!**
 
-docker image rm hello-world
+     docker image rm hello-world
 
 **2. Utiliser un container**
 **Nous allons à présent voir comment il est possible d’interagir avec un container. Pour cela, nous allons prendre un simple container basé sur une distribution Linux Ubuntu, et interagir avec lui comme nous le ferions dans le cas d’une machine “normale” ou d’une machine virtuelle, via un shell interactif.**
@@ -94,13 +94,13 @@ docker image rm hello-world
 Lancez un container Ubuntu avec la commande suivante : docker run -it ubuntu bash
 Normalement, après téléchargement de l’image Ubuntu, le container se lance et vous obtenez un “prompt” dans votre console indiquant que vous pouvez interagir avec ce container.
 
-
+     docker run -it ubuntu bash
 
 **1.	A quoi servent les options i et t dans la commande ci-dessus ?**
 
 Le -i permet de garder l’entrée ouverte pour les containers
-Le -t permet de de garder un terminal ouvert, et d’avoir un Shell qui est lisible.
 
+Le -t permet de de garder un terminal ouvert, et d’avoir un Shell qui est lisible.
 
 
 **2.	Chaque container Docker est destiné à exécuter une commande unique. Quelle est-elle dans ce cas-ci ?**
@@ -132,11 +132,22 @@ Le résolveur est un DNS qui est celui dans Docker
 **1.	Chaque container dispose d’une interface réseau. Quelle est l’adresse IP de l’interface de votre container ?**
 
 Le container utilise le réseaux bridge.
+
 L’adresse IP du container est 172.17.0.2
+
 Depuis un autre cmd
-docker inspect ID_DU_CONTAINER Pour inspecter le container et voir l’IP
-docker container ls -a Pour voir es container en route
-docker run -it ubuntu bash Pour lancer le container
+
+**Pour inspecter le container et voir l’IP**
+
+docker inspect ID_DU_CONTAINER 
+
+**Pour voir les container en route**
+
+docker container ls -a 
+
+**Pour lancer le container**
+
+docker run -it ubuntu bash 
  
 <img width="466" height="357" alt="image" src="https://github.com/user-attachments/assets/262d2dcd-fbd5-4229-b344-4796965d4439" />
 
@@ -152,10 +163,10 @@ Il n’a aucun port d’ouvert
 **Une fois que vous avez pu retrouver l’information demandée, vous pouvez à présent éteindre votre container ubuntu. Deux options sont possibles :**
 •	**Utiliser la commande docker stop depuis la GUI ou un autre terminal.**
 
-Docker stop 976226a52c64
+     Docker stop 976226a52c64
 
 
-**•	Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container. **
+**Taper exit dans le shell du container. Cela aura pour effet de quitter le processus bash, qui est le processus principal du container.**
 
 
 ## **2.3. Faire tourner un service dans un container**
@@ -164,13 +175,15 @@ Docker stop 976226a52c64
 **Nous allons commencer par exécuter un container sur base de l’image officielle “nginx” (serveur web concurrent d’Apache). Cette image est disponible sur le Docker Hub, et sera automatiquement téléchargée lorsque vous tenterez de l’utiliser. Il s’agit d’une image sur laquelle nginx et ses dépendances ont été installée, et qui peut donc être utilisée telle quelle.**
 **•	Exécutez la commande docker run --name=mon-serveur-web nginx dans un terminal.**
 
-docker run --name=mon-serveur-web nginx
+     docker run --name=mon-serveur-web nginx
 
 
 **•	Examinez à présent le container ainsi lancé, soit depuis l’interface graphique, soit depuis la console. Observez ce que vous voyez au niveau des “ports”.**
 
 Depuis un autre cmd
-docker inspect mon-serveur-web
+
+     docker inspect mon-serveur-web
+
 Il utilise le port 80 tcp du serveur nginx
 
 <img width="391" height="109" alt="image" src="https://github.com/user-attachments/assets/63e0bb23-47df-4f1b-93db-ab47b1022395" />
@@ -178,8 +191,10 @@ Il utilise le port 80 tcp du serveur nginx
  
 •	**Le serveur nginx tourne donc sur le port 80, sur l’interface du container. Cependant, ce serveur n’est pas accessible en dehors de l’environnement Docker. Pour solutionner ce problème, nous allons effectuer une redirection de port (aussi appelée [publication de port](https://epheclln.github.io/admin-II/th%C3%A9orie/3.2.%20Publication%20de%20ports.html) en terminologie Docker). Eteignez le container, puis relancez-en un nouveau, cette fois avec la commande docker run -p80:80 --name mon-serveur-web nginx.**
 
-docker stop mon-serveur-web
-docker rm mon-serveur-web	
+     docker stop mon-serveur-web
+
+     docker rm mon-serveur-web	
+
 Dans un autre terminal
 docker run -p 80:80 --name mon-serveur-web nginx
 docker inspect mon-serveur-web
@@ -211,29 +226,35 @@ http://localhost/
 
 **Imaginons que nous souhaitions configurer un service conformément à nos besoins. Par exemple, dans le cas de notre petit serveur web, nous souhaitons modifier la page d’accueil pour la personnaliser.**
 **Nous pouvons lancer un container sur base d’une image de base, ouvrir un shell interactif et aller éditer nos configurations.**
+
 **•	Vérifiez que votre serveur web tourne toujours. Son processus principal (“commande”) est normalement le processus nginx.**
 
-docker ps : Il est encore en route
+Il est encore en route
+
+     docker ps  
  
 <img width="971" height="53" alt="image" src="https://github.com/user-attachments/assets/7fedbedb-12bb-4359-826d-2c75b9e02b95" />
 
 
 •	**Démarrez terminal bash. Pour cela, nous allons lancer un second processus sur le container, en y attachant notre terminal afin de pouvoir interagir : docker exec -it \<nom-du-container> /bin/bash**
 
-docker exec -it mon-serveur-web /bin/bash
+     docker exec -it mon-serveur-web /bin/bash
 
 
 •	**Nous allons à présent commencer à personnaliser notre container. Nous pouvons installer des outils supplémentaires, via un apt update puis apt install. Installez ce que vous voulez, par exemple nano.**
 
-docker exec -it mon-serveur-web /bin/bash
-Apt update
-Apt install -y nano
+     docker exec -it mon-serveur-web /bin/bash
+
+     Apt update
+
+     Apt install -y nano
 
 
 •	**Pour personnaliser la page d’accueil, vous pouvez ensuite aller éditer le fichier /usr/share/nginx/html et le transformer à votre goût. Tester ensuite avec votre navigateur que les modifications ont bien eu lieu.**
 
-nano /usr/share/nginx/html/index.html
-Ajout dans le fichier html qui c’est ouvert de <h2>Test Ajout <h2>
+     nano /usr/share/nginx/html/index.html
+
+Ajout dans le fichier html qui c’est ouvert de <<h2>Test Ajout <h2>
  
 <img width="520" height="235" alt="image" src="https://github.com/user-attachments/assets/b0d00e8f-ca35-4188-a10a-334bd8b12cfb" />
 
@@ -242,7 +263,8 @@ Ajout dans le fichier html qui c’est ouvert de <h2>Test Ajout <h2>
 **Une première façon de rendre ces modifications persistantes consiste à créer un snapshot de ce container, et d’en faire une image.**
 **•	Utilisez la commande docker container commit \<nom-container> \<nom-image> pour créer une image sur base de votre serveur web.**
 
-docker container commit mon-serveur-web mon-nginx-personalise
+     docker container commit mon-serveur-web mon-nginx-personalise
+
 La sauvegarde a fonctionné
  
 <img width="995" height="60" alt="image" src="https://github.com/user-attachments/assets/d868753c-4215-48e6-a9a1-44027c2d3a7d" />
@@ -259,7 +281,7 @@ L’image existe bien
 
 **•	Arrêtez votre précédent container si ce n’est pas déjà fait, afin de libérer le port 80.**
 
-docker stop mon-serveur-web
+     docker stop mon-serveur-web
 
 
 •**Démarrez un nouveau container sur base de votre image personnelle, et vérifiez qu’elle fonctionne comme prévu.**
@@ -293,18 +315,43 @@ Ca a bien gardé ma motification
 
 **•	Vérifiez ensuite que cette image fonctionne comme prévu.**
 
-mkdir dockerfile-nginx
-cd dockerfile-nginx
-Cree le fichier html : notepad index.html
+     mkdir dockerfile-nginx
+
+     cd dockerfile-nginx
+
+**Cree le fichier html : notepad index.html**
 
 Contenu HTML
 
-<img width="340" height="242" alt="image" src="https://github.com/user-attachments/assets/b0364b86-419b-4af1-b5f3-c9dd3f1f2a9a" />
+     <!DOCTYPE html>
+     <html>
+     <head>
+     <meta charset="utf8">
+     <title>Mon ngnix Dockerfile</title>
+     </head>
+     <body>
+     <h1>Serveur web personalisé</h1>
+     <p>Image construite avec u Dockerfile<p>
+     </body>
+     </html>
+
+
+
+
+
+
+
 
 
 Notepad Dockerfile
 
 <img width="347" height="100" alt="image" src="https://github.com/user-attachments/assets/89ce06eb-375f-4fb9-8f2b-8bdbb6e1088c" />
+
+
+
+
+
+
 
 
 Mettre docker file dans le .txt (je suis allé trop vitre précedement)
