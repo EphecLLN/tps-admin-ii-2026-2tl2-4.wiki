@@ -253,13 +253,13 @@ Les inconvénient sont que cela demande une étape manuel supplémentaire à la 
 
 docker pull nginx
 
-docker tag nginx custom-nginx
+     docker tag nginx custom-nginx
 
-docker-compose up -d
+     docker-compose up -d
 
 **•	Observez tous les objets créés : containers, réseaux, volumes. Notez comme ils ont tous été préfixés par le nom de l’infrastructure créée.**
 
-docker ps
+     docker ps
 
 <img width="905" height="113" alt="image" src="https://github.com/user-attachments/assets/3afec944-5c41-405b-961b-1506ee73f236" />
 
@@ -268,36 +268,30 @@ docker ps
 
 J’ai du changer le port ds le fichier docker compose, par 82 sinon ça ne s’actualisai pas.
 
-<img width="821" height="112" alt="image" src="https://github.com/user-attachments/assets/77f35da5-1403-4b85-8970-693b1c095cc0" />
+     docker exec tp2-web1-1 sh -c "echo '<h1>TP Docker: Volume Partage Valide</h1>' > /usr/share/nginx/html/index.html"
 
+     
+     docker exec tp2-web2-1 cat /usr/share/nginx/html/index.html
 
-<img width="459" height="226" alt="image" src="https://github.com/user-attachments/assets/65ba5c16-6528-4b20-92e9-3ae07d0fb49c" />
-
-
-<img width="456" height="227" alt="image" src="https://github.com/user-attachments/assets/09c31318-736f-4259-a3ce-83d4b1850c07" />
-
-
-      
 
 
 **•	Trouvez quelles sont les adresses IP respectives des containers, et effectuez un ping entre eux sur base de leur nom de container (ex : ping tp2-web1-1)**
 
-docker inspect tp2-web1-1 | findstr "IPAddress"
+     docker inspect tp2-web1-1 | findstr "IPAddress"
 
 <img width="550" height="108" alt="image" src="https://github.com/user-attachments/assets/86775c51-f7bf-4ef0-94ab-c9ed6b729e38" />
 
  
-docker inspect tp2-web2-1 | findstr "IPAddress"
+     docker inspect tp2-web2-1 | findstr "IPAddress"
 
 <img width="539" height="142" alt="image" src="https://github.com/user-attachments/assets/3974ce1e-2396-40d1-b29e-9bcd06746a2e" />
 
- 
 
-docker exec -it tp2-web1-1 apt update
+     docker exec -it tp2-web1-1 apt update
 
-docker exec -it tp2-web1-1 apt install -y iputils-ping
+     docker exec -it tp2-web1-1 apt install -y iputils-ping
 
-docker exec tp2-web1-1 ping web2 -c 3
+     docker exec tp2-web1-1 ping web2 -c 3
  
 <img width="1090" height="202" alt="image" src="https://github.com/user-attachments/assets/e4643364-ddd1-42d3-b337-d010bc76af8d" />
 
@@ -305,12 +299,13 @@ docker exec tp2-web1-1 ping web2 -c 3
 **•	Pour éteindre les containers de cette infra, vous pouvez utiliser docker-compose down.**
 **Qu’avez-vous observé lors de cette manipulation ? Faites un court bilan sur base de Screenshot.**
 
-docker-compose down, cette commande permet d’arrêter les services et d’envoyer un signal d’arrêt à Docker.
+     docker-compose down
+
+Cette commande permet d’arrêter les services et d’envoyer un signal d’arrêt à Docker.
 
 Mon bilan est que docker-compose permet de gagner du temps car monte tt d’un coup sur tous les fichiers. Et l’on peut adresser son propre adressage
  
 <img width="891" height="174" alt="image" src="https://github.com/user-attachments/assets/e22472b3-fa88-4748-9fc2-f8fb9f7469e1" />
-
 
 
 
@@ -348,16 +343,43 @@ Mon bilan est que docker-compose permet de gagner du temps car monte tt d’un c
 
 **Votre infrastructure est-elle conforme à ce qui était attendu? Comment avez-vous pu la valider? Donnez les commandes utilisées et illustrez le résultat par des screenshots.**
 
-Crée un fichier :  docker-compose.yaml
-
-<img width="355" height="427" alt="image" src="https://github.com/user-attachments/assets/bd675a98-bc90-408f-b0a3-07d70b40c339" />
-
-.
-
-<img width="178" height="258" alt="image" src="https://github.com/user-attachments/assets/3f7c2cd9-22a9-4b49-84ed-0d0fcec6ed30" />
+**Crée un fichier :  docker-compose.yaml**
 
 
-Lancer : docker-compose up -d
+     version: "3.9"
+     name: exercice-recap
+     services: container-a:
+     image: nginx
+     volumes:
+     -volume1:/app
+     -/src:/src # Répertoire partagé sur l'hôte (Bind Mount)
+     networks:
+     - reseau1
+     container-b:
+     image: nginx
+     volumes:
+     -volume1:/app1
+     -volume2:/app2
+     networks:
+     - reseau1
+     - reseau2
+     container-c:
+     image: nginx
+     volumes:
+     -volume2:/app networks:
+     - reseau2
+     volumes:
+     volume1:
+     volume2:
+     networks:
+     reseau1:
+     driver: bridge
+     reseau2:
+     driver: bridge
+
+**Lancer : **
+
+     docker-compose up -d
 
 Pour voir que les container tourne : docker ps
 
