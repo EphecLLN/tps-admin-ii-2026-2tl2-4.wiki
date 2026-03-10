@@ -181,7 +181,7 @@ Oui, il à accès à internet car Docker configure automatiquement les règles d
 
 **•	Démarrez un second container sur le réseau my-net. Ouvrez un shell dessus, et effectuez un ping vers l’adresse de l’autre container sur le même subnet.**
 
-** On lance le second container :** 
+**On lance le second container :** 
 
      docker run -d --net=my-net --name=web-2 nginx.
 
@@ -189,11 +189,11 @@ Oui, il à accès à internet car Docker configure automatiquement les règles d
 
      docker exec -it web-2 bash.
 
-**On installe l'outil de test : **
+**On installe l'outil de test :**
 
      apt update && apt install -y iputils-ping.
 
-** On lance le ping : **
+** On lance le ping :**
 
      ping 172.18.0.2
 
@@ -377,7 +377,7 @@ Mon bilan est que docker-compose permet de gagner du temps car monte tt d’un c
      reseau2:
      driver: bridge
 
-**Lancer : **
+**Lancer :**
 
      docker-compose up -d
 
@@ -386,12 +386,16 @@ Pour voir que les container tourne : docker ps
 <img width="799" height="160" alt="image" src="https://github.com/user-attachments/assets/0b43f9d6-bd07-4bf4-92b7-745f28d90f9d" />
 
  
-Pour vérifier que les container sont dans le bon réseau  B C : docker network inspect exercice-recap_reseau1 exercice-recap_reseau2
+**Pour vérifier que les container sont dans le bon réseau  B C  **
+
+     docker network inspect exercice-recap_reseau1 exercice-recap_reseau2
 
 <img width="789" height="231" alt="image" src="https://github.com/user-attachments/assets/bf9f0771-8f10-4a55-be23-dc066e7cffe9" />
 
  
-Pour vérifier le container A bien accès au dossier  : docker inspect exercice-recap-container-a-1
+**Pour vérifier le container A bien accès au dossier  **
+
+     docker inspect exercice-recap-container-a-1
  
 <img width="776" height="228" alt="image" src="https://github.com/user-attachments/assets/a8a89eb1-e798-478f-b6a8-d45b6d0c74b6" />
 
@@ -404,6 +408,7 @@ Pour vérifier le container A bien accès au dossier  : docker inspect exercice-
 
  
 **Prenez connaissance de cette infrastructure et analysez les objets définis dans ce Docker-compose :**
+
 **•	Comment les données sont-elles partagées? Via des Bind Mounts ou des Volumes? Pourquoi ?**
 
 Dans cette structure, les deux méthodes sont utilisées, pour la partie web c’est le Bind Mount car il lie le dossier du pc au conteneur.
@@ -418,29 +423,55 @@ Le conteneur db est une variable d’environnement qui utilise mysqlrootpasword 
 
 Essayez de lancer l’infrastructure avec docker-compose up, observez ce qui se passe puis utilisez vos outils d’analyse habituels pour vous assurez que tout fonctionne comme attendu.
 
-<img width="183" height="223" alt="image" src="https://github.com/user-attachments/assets/79996f1d-8741-47fc-89ad-90d4e8aec776" />
 
 
-<img width="277" height="192" alt="image" src="https://github.com/user-attachments/assets/16ed485a-575a-4c83-be17-408dfa831195" />
+     version: "3"
+     name: app-web-exemple
+     services: web:
+     image: nginx
+     ports: -3000:80
+     networks:
+     - net
+     volumes:
+     - /src:/app
+     db:
 
+     image: mysql volumes:
+     -db-data:/var/lib/mysql
+     networks:
+     - net
+     environment:
+     -MYSQL_ROOT_PASSWORD=my-secure-pwd
+     volumes:
+     db-data:
+     networks:
+     net:
 
 Notez qu’ici, le lien entre le serveur web et sa DB est possible via le subnet IP, mais rien n’a été mis en place pour l’exploiter concrètement : création des tables en DB, création d’une application exploitant les données, …
 
 **Votre infrastructure est-elle conforme à ce qui était attendu? Comment avez-vous pu la valider? Donnez les commandes utilisées et illustrez le résultat par des screenshots.**
 
-Lancer : docker-compose up -d
+**Lancer**
 
-Valider service : docker ps
+     docker-compose up -d
+
+**Valider service :**
+
+     docker ps
 
 <img width="738" height="208" alt="image" src="https://github.com/user-attachments/assets/485a284c-53c2-4e2a-9d6b-625824f95ef2" />
 
- 
-Valider reeseau : docker network inspect app-web-exemple_net
+
+**Valider reeseau :**
+
+     docker network inspect app-web-exemple_net
 
 <img width="713" height="213" alt="image" src="https://github.com/user-attachments/assets/a149b022-dabb-49dd-98c7-00721361c094" />
 
  
-Valider le stockage : docker volume ls
+**Valider le stockage : **
+
+     docker volume ls
  
 <img width="715" height="193" alt="image" src="https://github.com/user-attachments/assets/02f504aa-3172-4d59-9ca5-ba2da53899f9" />
 
