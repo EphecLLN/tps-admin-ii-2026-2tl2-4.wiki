@@ -347,9 +347,14 @@ Si cette étape est fonctionnelle, vous devriez à présent pouvoir utiliser vos
 <img width="839" height="325" alt="image" src="https://github.com/user-attachments/assets/6462009e-38f7-4608-b9aa-58f7be162e49" />
 
 
+
+
+
 ## **1.4. Validation du serveur autoritaire**
 
-Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster. .
+Pour vérifier si votre zone est correctement configurée, il existe des outils en ligne qui vérifient plusieurs critères, comme par exemple [Zonemaster](https://www.zonemaster.net/). Testez votre domaine à l’aide de Zonemaster 
+
+l2-4.ephec-ti.be
 
 <img width="722" height="675" alt="image" src="https://github.com/user-attachments/assets/f0f6ef8f-c4cb-485e-8aad-66bc5a0212e3" />
 
@@ -357,7 +362,7 @@ Pour vérifier si votre zone est correctement configurée, il existe des outils 
 **Expliquez avec vos mots ce que signifie chaque test**
 **Faites le bilan de cette validation sur votre zone : quels sont les points d’amélioration ? Si vous pouvez les réaliser, documentez les changements réalisés et montrez bien les screenshots du test de validation avant et après les modifications.**
 
-**Signification des test **
+**Signification des test**
 
 _System et Basic_ permetent de confirmer que le DNS est en ligne
 
@@ -387,7 +392,17 @@ Maintenant, le serveur est opérationel mais il y a qq point rouge comme par exe
 
 Modification de la partie zones dans ce code dns/conf/named.conf
 
-<img width="408" height="145" alt="image" src="https://github.com/user-attachments/assets/1d66277f-9998-4333-9f9f-8fc729670251" />
+
+
+
+     zone "12-4.ephec-ti.be" {
+          type master;
+          file "/etc/bind/db.12-4.ephec-ti.be";
+          inline-signing yes;
+          dnssec-policy default;
+          allow-transfer { none; };
+     };
+
 
 **La gestion des permissions**
 
@@ -415,7 +430,11 @@ Modification de la partie zones dans ce code dns/conf/named.conf
 <img width="1014" height="91" alt="image" src="https://github.com/user-attachments/assets/91d05260-17a3-471d-a519-42b2d9c3ead0" />
 
 
-Donc, pour l'analyse de resulat de focntionment, la commande docker exec dns /bin/sh -c "dnssec-dsfromkey /var/cache/bind/K*.key" montre que le BIND9 est actifs et que les clés ont été généré avec succés. 
+Donc, pour l'analyse de resulat de focntionment, la commande docker 
+
+     exec dns /bin/sh -c "dnssec-dsfromkey /var/cache/bind/K*.key" 
+
+montre que le BIND9 est actifs et que les clés ont été généré avec succés. 
 
 
 
@@ -532,7 +551,7 @@ Utilisez les trois outils ci-dessous pour valider votre configuration DNSSEC, do
 <img width="696" height="256" alt="image" src="https://github.com/user-attachments/assets/240c4546-f136-4334-b069-61a53a44cb08" />
 
 
-**J'ai utilisé l'outil delv pour testé la validité **
+**J'ai utilisé l'outil delv pour testé la validité**
 
      delv @91.134.138.162 www.l2-4.ephec-ti.be
 
@@ -552,14 +571,28 @@ Si, ultérieurement, vous êtes amenés à mettre en place un résolveur DNS, il
 
 
 
-
-
-
 **Quelle(s) instruction(s) Bind permettent de contrôler si un résolveur effectue une validation DNSSEC ou non?**
 
 Pour cela, on modifi le fichier named.conf dans dns/conf/named.conf pour ajouter dnssec-validation auto; et dnssec-validation yes; et dnssec-validation no;
 
-<img width="374" height="214" alt="image" src="https://github.com/user-attachments/assets/3ea2ac45-a37b-4b00-9dc9-22023aa53ed8" />
+
+
+
+     options {
+          directory "/var/cache/bind";
+          version "not currently available";
+          allow-query any; };
+          allow-query-cache {none; }; recursion no;
+          dnssec-validation auto;
+     };
+     zone "12-4.ephec-ti.be" {
+          type master;
+          file "/var/cache/bind/db.12-4.ephec-ti.be"; 
+          allow-transfer { none; };
+          inline-signing yes;
+          auto-dnssec maintain;};
+     };
+
 
      docker restart dns
 
@@ -569,7 +602,7 @@ Pour cela, on modifi le fichier named.conf dans dns/conf/named.conf pour ajouter
 
 <img width="1049" height="499" alt="image" src="https://github.com/user-attachments/assets/bd3b3b0e-68ae-42bd-897b-b75497345822" />
 
-Permet de verifier la présence du dnssec
+**Permet de verifier la présence du dnssec**
 
      dig @localhost www.l2-4.ephec-ti.be +dnssec
 
@@ -587,7 +620,15 @@ Permet de verifier la présence du dnssec
 
 **Arboressence des fochiers**
 
-<img width="715" height="194" alt="image" src="https://github.com/user-attachments/assets/8821e763-2135-4791-8019-342a2b153b14" />
+docker-compose.yml Lance le serveur BIND  Étudiant A
+
+bind/conf/ Fichiers de configuration BIND Étudiant B
+
+bind/zones/ Fichiers de zones DNS Étudiant C
+
+README.md Guide d'installation rapide Tout le groupe
+
+
 
 **Commande pour cloner git commit tt le monde (au debut d projet)**
 
@@ -609,13 +650,3 @@ Permet de verifier la présence du dnssec
 
       su - user
 
-
-
-
-
-
-**## Recuperer image wiki**
-
-mkdir images
-
-curl -L "https://github.com/user-attachments/assets/65ac5d3e-3400-4267-bbb1-80b9d9250593" -o images/schema.png
