@@ -18,7 +18,9 @@ L'image ci dessous représente le résultat de la commande
 
 ** **
 ## **1.2. Observer un container**
-**Exécutez à présent la commande **: docker container ls -a
+**Exécutez à présent la commande**
+
+     docker container ls -a
 
 Cette commande permet de d’afficher tous les historiques de container utilisé ou arrêter avec tt les détails.
  
