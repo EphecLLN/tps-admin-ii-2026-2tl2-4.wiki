@@ -10,6 +10,10 @@
 
 Au démarrage, cela a vérifié si l’image hello world existait déjà sur la machine, comme il n’existait pas encore, il l’a créé. Une fois l’image disponible, docker à crée le container.
 
+     docker run hello-world
+
+L'image ci dessous représente le résultat de la commande 
+
 <img width="1090" height="598" alt="image" src="https://github.com/user-attachments/assets/c371f6cf-6181-4416-b493-98c41d68852a" />
 
 ** **
