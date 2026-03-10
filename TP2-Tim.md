@@ -10,29 +10,28 @@
 
 Depuis fichier document cmd
 
-mkdir tp_docker_2
+     mkdir tp_docker_2
 
-cd tp_docker_2
+     cd tp_docker_2
 
-mkdir html
+     mkdir html
 
-<img width="423" height="27" alt="image" src="https://github.com/user-attachments/assets/1fa0ee14-74c1-463e-b511-570a7146c17d" />
-
+     echo "<h1>Mon site</h1>" > html/index.html
 
 
 **•	Depuis votre répertoire de travail, lancez un container web écoutant sur le port 80 avec la commande suivante (remplacez custom-nginx par le nom de votre image personnelle). Notez l’utilisation obligatoire du chemin complet pour le répertoire source.**
 
-Pensez à démarrer Dosker
+**Pensez à démarrer Docker**
 
-docker run  -p 80:80 ^
+     docker run  -p 80:80 ^
 
---name web ^
+     --name web ^
 
---mount type=bind,source="%CD%\html",target=/usr/share/nginx/html ^
+     --mount type=bind,source="%CD%\html",target=/usr/share/nginx/html ^
 
-nginx
+     nginx
 
-•	Testez que votre container fonctionne via votre navigateur
+**•	Testez que votre container fonctionne via votre navigateur**
 
 http://localhost/
  
@@ -40,7 +39,7 @@ http://localhost/
 
 **•	Vérifiez ensuite que le Bind Mount fonctionne en modifiant le fichier index.html depuis l’hôte. Vérifiez sur votre navigateur que le changement a bien été pris en compte.**
 
-<img width="621" height="24" alt="image" src="https://github.com/user-attachments/assets/48bc4205-bf23-4348-9c2c-dcd5451e16e7" />
+     echo "<h1>Page modifie : Bindt MOUNT</h1>" > html/index.html
 
  
 <img width="443" height="234" alt="image" src="https://github.com/user-attachments/assets/c799a2c1-1e82-4f5c-a67d-ba08306195be" />
@@ -48,39 +47,38 @@ http://localhost/
 
 **•	Stoppez et supprimez ce container.**
 
-docker stop web
+     docker stop web
 
-docker rm web
+     docker rm web
 
 
 ## **1.2. Volume Docker**
 
 **•	Depuis votre répertoire de travail, lancez un container nginx écoutant sur le port 80 avec la commande ci-dessous. Notez cette fois que le paramètre source est le nom du volume et plus un chemin d’accès absolu, et qu’on n’a pas dû indiquer de type pour le mount.**
 
-docker run  -d -p 80:80 ^
+     docker run  -d -p 80:80 ^
 
---name web-volume ^
+     --name web-volume ^
 
---mount source=mon-volume,target=/usr/share/nginx/html/ ^
+     --mount source=mon-volume,target=/usr/share/nginx/html/ ^
 
-nginx
+     nginx
 
 
 **•	Observez que ce volume a bien été créé soit depuis Docker Desktop, soit depuis la ligne de commande avec docker volume inspect mon-volume. Note : le volume a été automatiquement créé lors du lancement du container, mais il aurait aussi pu être créé à la main avec docker volume create \<nom du container>.**
 
-docker volume inspect mon-volume
+     docker volume inspect mon-volume
  
 <img width="749" height="186" alt="image" src="https://github.com/user-attachments/assets/56f24bbe-29d4-4cf0-b315-aeca450c8e1e" />
 
 
 **•	Ouvrez un shell sur le container, et allez modifier le fichier index.html. Vérifiez que la modification est visible sur votre navigateur.**
 
-docker exec -it web-volume bash
+     docker exec -it web-volume bash
 
-<img width="712" height="35" alt="image" src="https://github.com/user-attachments/assets/ee0467d8-c5a8-4d2d-9c57-b18d9a328b63" />
+     echo "<h1>Fichier html modifie</h1>" > /usr/share/nginx/html/index.html
 
-
-exit
+     exit
 
 <img width="616" height="319" alt="image" src="https://github.com/user-attachments/assets/167b6ba1-01d4-4869-b51c-36e17b8a9478" />
 
