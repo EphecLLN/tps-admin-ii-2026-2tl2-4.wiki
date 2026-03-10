@@ -426,36 +426,29 @@ http://localhost/
      EOF
 
 
-
-
-
-
-
-
-
-
-
-
-
 Valider 
 service named restart
 
 _**JE NE SUIS PAS SUR LINUX JE NE PEUX PAS LANCER WIRESHARK**_
 
 
-
 **1.	Construisez le Dockerfile permettant d’obtenir une image intégrant cette configuration de Bind.**
 **Etape 1**
 
-mkdir bind-forwarder
-cd bind-forwarder
-notepad named.conf.options
-options {
-  directory "/var/cache/bind";
-  recursion yes;
-  forwarders { 8.8.8.8; };
-  forward only;
-};
+     mkdir bind-forwarder
+
+     cd bind-forwarder
+
+     notepad named.conf.options
+
+     options {
+       directory "/var/cache/bind";
+       recursion yes;
+       forwarders { 8.8.8.8; };
+       forward only;
+     };
+
+
 
 **Etape 2**
 
