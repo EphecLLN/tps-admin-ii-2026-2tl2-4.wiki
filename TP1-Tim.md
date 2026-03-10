@@ -452,21 +452,25 @@ _**JE NE SUIS PAS SUR LINUX JE NE PEUX PAS LANCER WIRESHARK**_
 
 **Etape 2**
 
-notepad Dockerfile
-FROM ubuntu/bind9
-COPY named.conf.options /etc/bind/named.conf.options
+     notepad Dockerfile
+
+     FROM ubuntu/bind9
+
+     COPY named.conf.options /etc/bind/named.conf.options
 
 
 **Etape 3**
 
-rename Dockerfile.txt Dockerfile
-docker build -t bind-forwarder .
-docker run -d –name mon-bind -p 1053 :53/udp -p 1053 :53/tcp bind-forwarder
+     rename Dockerfile.txt Dockerfile
+
+     docker build -t bind-forwarder .
+
+     docker run -d –name mon-bind -p 1053 :53/udp -p 1053 :53/tcp bind-forwarder
 
 
 **2.	Quelle configuration avez-vous effectuée au niveau des ports ?**
 
-UDB et TCP sont sur le port 53 qui amène vers le port 1053 de l’hôte
+UDP et TCP sont sur le port 53 qui amène vers le port 1053 de l’hôte
 
 
 **3.	Qu’avez-vous observé dans la trace Wireshark qui prouve que la configuration est correcte? Illustrez avec un screenshot de la capture.**
@@ -476,32 +480,37 @@ Je n’est pas pu utiliser Wireshark car je n’ai pas encore de VM linux Docker
 
 ## **4.3. Container avec script Python**
 
-**Créez un Dockerfile définissant une image permettant d’exécuter un container dont le rôle est d’afficher l’heure sur stdout au démarrage. C’est la seule opération que ce container effectuera avant de s’arrêter.Voici un exemple de code Python permettant d'obtenir ce resulat **
+**Créez un Dockerfile définissant une image permettant d’exécuter un container dont le rôle est d’afficher l’heure sur stdout au démarrage. C’est la seule opération que ce container effectuera avant de s’arrêter.Voici un exemple de code Python permettant d'obtenir ce resulat**
 
-from datetime import datetime
+     from datetime import datetime
 
-now = datetime.now()
+     now = datetime.now()
 
-print(f"Nous sommes le {now.date() à {now.time()}")
+     print(f"Nous sommes le {now.date() à {now.time()}")
 
-notepad time.py
+     notepad time.py
 
-from datetime import datetime
+     from datetime import datetime
 
-now =datetime.now()
+     now =datetime.now()
 
-print(f"Nous sommes le {now.date() à {now.time()}")
+     print(f"Nous sommes le {now.date() à {now.time()}")
 
 
-notepad Dockerfile
-FROM python:3
-COPY time.py /time.py
-CMD ["python", "/time.py"]
+     notepad Dockerfile
 
-docker build -t python-time .
-docker run python-time
+     FROM python:3
 
-Le container affiche la date et l’heur puis s’arrête
+     COPY time.py /time.py
+
+     CMD ["python", "/time.py"]
+
+
+     docker build -t python-time .
+
+     docker run python-time
+
+**Le container affiche la date et l’heur puis s’arrête cf image ci-dessous**
 
 
 <img width="1090" height="143" alt="image" src="https://github.com/user-attachments/assets/d6179c36-fcb8-4e79-a69f-d721f75f75d4" />
