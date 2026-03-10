@@ -21,7 +21,13 @@ Pour me connecter j'ai utilisé PUTTY
 
 <img width="758" height="138" alt="image" src="https://github.com/user-attachments/assets/fd5f929c-a152-4a59-88e1-74acbbbd2395" />
 
-<img width="418" height="305" alt="image" src="https://github.com/user-attachments/assets/993dd4ff-7ff5-4560-95f3-bd860560a241" />
+
+     ssh-keygen -t ed25519 -C "ovh-key"
+     ssh-copy-id debian@91.134.138.162
+     sudo nano /etc/etc/ssh/sshd_config
+     port 55555
+     sudo ufw allow 55555/tcp
+     sudo ufw enable
 
 
 <img width="926" height="156" alt="image" src="https://github.com/user-attachments/assets/be566bba-d625-4626-86ab-0593b50b2c3c" />
@@ -29,7 +35,7 @@ Pour me connecter j'ai utilisé PUTTY
 
 **•	Créer un utilisateur avec des droits restreints : vous travaillerez au quotidien de préférence à partir de cet utilisateur (principe du moindre privilège). Notes :**
 
-	**Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
+**Ajoutez ce nouvel utilisateur au groupe “docker” pour vous faciliter la vie par la suite.**
 
      sudo adduser tim
 
@@ -76,7 +82,7 @@ Pour me connecter j'ai utilisé PUTTY
 <img width="663" height="243" alt="image" src="https://github.com/user-attachments/assets/607e694e-80e4-4b51-b9c0-e1c03181fab2" />
 
 
-**netstat peut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
+**Netstat peut également vous être utile pour identifier des services qui tournent de manière superflues : une fois identifiés, si vous êtes sûr qu’ils sont inutiles, vous pouvez les éteindre.**
 
           sudo ss -tupan
 	
@@ -146,7 +152,9 @@ Pour me connecter j'ai utilisé PUTTY
 
 **Commande utilisée :**
 
-<img width="961" height="64" alt="image" src="https://github.com/user-attachments/assets/2cba185c-f319-44c3-8dc3-26f214b01dff" />
+
+
+     type C:\Users\Utilisateur\.ssh\id_ed25519.pub | ssh -p 55555 debian@91.134.138.162 "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >>~/.ssh/authorized_keys && chmod 600~/.ssh/authorized_keys"
 
 
 **La clé publique est ajoutée dans :**
@@ -169,7 +177,7 @@ Pour me connecter j'ai utilisé PUTTY
 
      ssh -p 55555 debian@91.134.138.162
 
-Connexion réussie sans mot de passe.
+**Connexion réussie sans mot de passe.**
 
 
 **Désactivation du mot de passe côté serveur**
@@ -206,9 +214,9 @@ Permission denied (publickey).
 
 L’authentification par mot de passe est bien désactivée.
 
-**### Configuration **PuTTYGEN **(clé au format .ppk)**
+## **Configuration PuTTYGEN (clé au format .ppk)**
 
-Génération d’une clé PuTTY :
+**Génération d’une clé PuTTY :**
 
 	Type : EdDSA
 
@@ -278,8 +286,10 @@ C'est la clé qui fait office de verouillage.
 
 **Ensuite, deployer un site web dans un container Docker,le site doit étre joignable avec l'IP du VPS.**
 
-<img width="454" height="82" alt="image" src="https://github.com/user-attachments/assets/156b7caf-7b8e-45a5-90fb-e9b5866ce5de" />
 
+     docker run -d --name web -p 80:80 nginx
+
+     sudo ufw allow 80/tcp
 
 **Test**
 
@@ -291,11 +301,11 @@ C'est la clé qui fait office de verouillage.
 
       http://91.134.138.162/
 
-Le serveur tourne sur localhost
+**Le serveur tourne sur localhost**
 
 <img width="550" height="206" alt="image" src="https://github.com/user-attachments/assets/1a572f0a-3783-4dd9-ac03-5feaa716c4a6" />
 
-Le site par dégfault focntionne
+**Le site par défault focntionne**
 
 <img width="533" height="184" alt="image" src="https://github.com/user-attachments/assets/abeb5d41-b977-4aec-8ae6-4c085cee912b" />
 
