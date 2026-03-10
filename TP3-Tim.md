@@ -86,7 +86,7 @@ Pour me connecter j'ai utilisé PUTTY
 
           sudo ss -tupan
 	
-	  Eteindre 
+**Eteindre**
 
 	  sudo systemctl stop apache2
   
