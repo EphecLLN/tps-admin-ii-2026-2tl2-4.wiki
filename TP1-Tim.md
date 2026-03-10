@@ -52,7 +52,7 @@ Elle vient de Docker Hub, Docker l’a téléchargé automatiquement.
 
 **5.	Quelle commande le container a-t-il exécuté ?**
 
-/hello
+     /hello
 
 **6.	Si vous avez installé Docker Desktop, pouvez-vous retrouver ces mêmes informations dans l’interface graphique ?**
 
@@ -63,7 +63,10 @@ Oui, elles sont ds la section container de l’app Docker.
 
 ## **1.3. Les images**
 
-**Tapez à présent la commande suivante : docker image ls**
+**Tapez à présent la commande suivante**
+
+     docker image ls
+
 **1.	Quelles informations voyez-vous ? Quel est le lien avec ce que vous avez observé auparavant ?**
 
 La commande nous montre toute les images docker présentes.
