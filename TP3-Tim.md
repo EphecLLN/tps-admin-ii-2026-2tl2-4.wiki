@@ -332,3 +332,6 @@ C'est la clé qui fait office de verouillage.
 
 
 <img width="1262" height="64" alt="image" src="https://github.com/user-attachments/assets/c02a6b0a-a271-45de-a155-fbf2dd08bd27" />
+
+
+Nous avons utilisé un petit peu l'IA dans le but de nous débloquer à certain moment dans le TP.
