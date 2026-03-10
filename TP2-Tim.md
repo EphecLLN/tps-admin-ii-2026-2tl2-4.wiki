@@ -116,13 +116,13 @@ http://localhost:81/
 
 Installer iproute2
 
-docker exec -it web-volume sh
+     docker exec -it web-volume sh
 
-apt update && apt install -y iproute2
+     apt update && apt install -y iproute2
 
-ip addr show
+     ip addr show
 
-127.17.0.2/16
+     127.17.0.2/16
  
 <img width="965" height="177" alt="image" src="https://github.com/user-attachments/assets/e8d97c93-873e-4824-a4fa-3f72722a2152" />
 
@@ -151,18 +151,18 @@ C'est une mauvaise idée, car utilisez ce réseau par défaut à plusieurs probl
 **Pour éviter les limitations du réseau par défaut, docker permet la création des réseaux dédiés configurables et avec un système de résolution de noms.**
 **-	Créer un nouveau réseau my-net avec la commande docker network create my-net.**
 
-docker network create my-net
+     docker network create my-net
 
 **-	 Vérifiez qu'il a bien été créé via un docker network ls**
 
-docker network ls
+     docker network ls
 
 <img width="671" height="35" alt="image" src="https://github.com/user-attachments/assets/ea4c49e3-cba0-47ae-9b23-081ae4c6813b" />
 
 
 **•	Trouvez le subnet IP qui lui a été attribué en utilisant la commande docker network inspect my-net**
 
-docker network inspect my-net
+     docker network inspect my-net
  
 <img width="652" height="265" alt="image" src="https://github.com/user-attachments/assets/59eed246-3567-414a-a8c0-a9f4c5c79e43" />
 
@@ -170,7 +170,7 @@ docker network inspect my-net
 **•	Démarrez un nouveau container et associez-le à ce réseau : docker run --net=my-net --name=web-my-net custom-nginx**
 **Ce nouveau container peut-il contacter les deux précédents? A-t-il accès à Internet?**
 
-docker run -d --net=my-net --name=web-my-net nginx 
+     docker run -d --net=my-net --name=web-my-net nginx 
 
 J’ai du utiliser une autre commande car pb sur mon pc
 
@@ -181,20 +181,25 @@ Oui, il à accès à internet car Docker configure automatiquement les règles d
 
 **•	Démarrez un second container sur le réseau my-net. Ouvrez un shell dessus, et effectuez un ping vers l’adresse de l’autre container sur le même subnet.**
 
- On lance le second container : docker run -d --net=my-net --name=web-2 nginx.
+** On lance le second container :** 
 
-On entre dedans : docker exec -it web-2 bash.
+     docker run -d --net=my-net --name=web-2 nginx.
 
-On installe l'outil de test : apt update && apt install -y iputils-ping.
+**On entre dedans :** 
 
- On lance le ping : ping 172.18.0.2
+     docker exec -it web-2 bash.
 
+**On installe l'outil de test : **
 
+     apt update && apt install -y iputils-ping.
 
+** On lance le ping : **
+
+     ping 172.18.0.2
 
 **•	Remarquez que, dans les réseaux définis par l’utilisateur (et contrairement au réseau par défaut), une résolution DNS est assurée par Docker. Vous pouvez le constater en faisant un ping sur base du nom du container : ping web-my-net**
 
-ping web-my-net
+     ping web-my-net
 
 Le système trouve tout seul l’IP correspondante, car Docker possédé un serveur DNS 
 
@@ -213,17 +218,33 @@ Les inconvénient sont que cela demande une étape manuel supplémentaire à la 
 
 ## **3.  Docker compose.**
 
-**Un fichier docker compose permet de réunir dans un fichier unique tous les paramètres d'une infrastructure docker comportant plusieurs objets : conteneur, volume, réseau. **
+**Un fichier docker compose permet de réunir dans un fichier unique tous les paramètres d'une infrastructure docker comportant plusieurs objets : conteneur, volume, réseau.**
 **Le format de ce fichier, le format YAML.**
  **Attention ce format utilise des inondations**
 
 
+     version: "3" name: tp2 services: web1:
+     image: custom-nginx
+     ports:
+     - 80:80
+     networks:
+     -my-net
+     volumes:
+     -web-volume:/usr/share/nginx/html/
+     web2:
+     image: custom-nginx
+     ports:
+     - 81:80
+     networks:
+     -my-net
+     volumes:
+     -web-volume:/usr/share/nginx/html/
+     volumes: web-volume:
+     networks:
+     my-net: driver: bridge
+     ipam: config:
+     -subnet: 10.0.1.0/24
 
-
-<img width="288" height="343" alt="image" src="https://github.com/user-attachments/assets/b5ef409d-e872-4bef-9f11-73ed90dbd290" />
-
-
-<img width="185" height="160" alt="image" src="https://github.com/user-attachments/assets/a3c47ab7-d75f-4372-81bb-8ce07cfc2315" />
 
 
 **Copier la configuration du dessous dans un fichier docker-compose.yaml**
