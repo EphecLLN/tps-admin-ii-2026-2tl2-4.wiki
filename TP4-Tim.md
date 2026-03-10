@@ -26,7 +26,7 @@ Nous vous conseillons de vous définir un utilisateur unix non privilégié avec
 
      mkdir -p ~/dns/conf ~/dns/zones
 
-     AVEC MDP 1234
+    **AVEC MDP 1234**
 
 **Voir les utilisateurs**
 
