@@ -48,7 +48,7 @@ Je crée un dossier projet-ngnix avec un fichier Dockerfile et un ngnix.conf et 
      <title>TP Nginx - Ephec</title>
      </head>
      <body>
-     <h1>Bienvenue sur le serveur de www.lx-y.ephec-ti.be</h1> <p>Ce site est servi par Nginx dans un container Docker.</p> <p><strong>Groupe [Ton numéro de groupe ici]</strong></p>
+     <h1>Bienvenue sur le serveur de www.l2-4.ephec-ti.be</h1> <p>Ce site est servi par Nginx dans un container Docker.</p> <p><strong>Groupe l2-4</strong></p>
      </body>
      </html>
 
@@ -93,9 +93,15 @@ http {
 
      docker ps
 
-     docker rm - f nom-container
+     docker rm -f nom-container
 
 **Maintenant on peut crée le container**
 
      docker run -d --name web-server-tp5 -p 80:80 -v $(pwd)/html:/var/www/html/www mon-site-ngnix
+
+     curl -H "Host: www.l2-4.ephec-ti.be" http://localhost
+
+<img width="1107" height="287" alt="image" src="https://github.com/user-attachments/assets/3503893a-b3b2-45bd-b4cb-835ddd674a6f" />
+
+
 
