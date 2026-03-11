@@ -503,17 +503,17 @@ Si tout va bien, en accédant à la page www.lx-y.ephec-ti.be/products.php, vous
           log_format log_per_virtualhost '[$host] $remote_addr [$time_local] $status "$request" $body_bytes_sent';
           access_log /dev/stdout log_per_virtualhost;
 
-server {
+     server {
 	listen 80;
 	server_name www.l2-4.ephec-ti.be;
 	index index.html index.php;
 	root /var/www/html/www/;
 	location ~* \.php$ {
-		fastcgi_pass 172.18.0.2:9000;
+		fastcgi_pass 172.18.0.3:9000;
 		include fastcgi_params;
 		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
 	}
-}
+     }
 
 
      # Deuxième site (blog)
@@ -524,3 +524,14 @@ server {
      }
      }
 
+
+
+
+
+
+
+
+http://www.l2-4.ephec-ti.be/products.php erreur 502 badwxay
+
+
+<img width="1052" height="404" alt="image" src="https://github.com/user-attachments/assets/8ea5c934-7bf7-442e-b5ed-724ab2251618" />
