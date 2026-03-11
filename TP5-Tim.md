@@ -445,17 +445,17 @@ Puisque nous avons besoin de deux processus/services différents, nous allons re
          die("Échec de la connexion : " . $conn->connect_error);
      }
 
-// Requête pour récupérer les jouets
-$result = $conn->query("SELECT * FROM products");
+     // Requête pour récupérer les jouets
+     $result = $conn->query("SELECT * FROM products");
 
-echo "<h1>Catalogue WoodyToys - Groupe L2-4</h1>";
-echo "<table border='1'><tr><th>ID</th><th>Nom</th><th>Prix</th></tr>";
+     echo "<h1>Catalogue WoodyToys - Groupe L2-4</h1>";
+     echo "<table border='1'><tr><th>ID</th><th>Nom</th><th>Prix</th></tr>";
 
-while($row = $result->fetch_assoc()) {
-    echo "<tr><td>" . $row['id'] . "</td><td>" . $row['product_name'] . "</td><td>" . $row['product_price'] . "€</td></tr>";
-}
-echo "</table>";
-?>
+     while($row = $result->fetch_assoc()) {
+         echo "<tr><td>" . $row['id'] . "</td><td>" . $row['product_name'] . "</td><td>" . $row['product_price'] . "€</td></tr>";
+     }
+     echo "</table>";
+     ?>
 
 
 
