@@ -201,4 +201,23 @@ blog.l2-4.ephec-ti.be
 
      curl -H "Host: www.l2-4.ephec-ti.be" http://localhost
 
+**Pour le site blog je dois faire qq manip en plus car pb**
+
+**Retour dans le dossier dns/zones**
+
+     nano db.l2-4.ephec-ti.be
+
+Ajouter cette ligne à la fin
+
+     blog    IN    CNAME    www
+
      curl -H "Host: blog.l2-4.ephec-ti.be" http://localhost
+
+
+
+
+
+
+LE SITE BLOG NE MARCHE TOUJOURS PAS RAPPELE MODF DANS CONF ZONE AVEC DERNEIR LIGNE DNS
+
+
