@@ -318,10 +318,29 @@ Nous allons ici mettre en place un site web dynamique basé sur PHP et MariaDB, 
 Pour commencer, nous allons simplement lancer un container MariaDB, puis nous y connecter depuis notre VPS, via le client MariaDB.
 
 Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’option -equi permet de définir des variables d’environnement, en l’occurrence ici le mot de passe de l’utilisateur rootde la DB.
-docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
+
+     docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
 
 Installez le client MariaDB sur votre VPS : sudo apt install mariadb-client
 Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis votre VPS. Le logiciel client va établir une connexion TCP au serveur MariaDB en utilisant le port 3306(port par défaut de MySQL/MariaDB) :
 mysql -h <IP du container mariaDB> -u root -p
 
-Vous êtes à présent connecté à votre DB via l’utilisateur root. Vous pouvez le constater par exemple grâce à la commande show databases;
+**Vous êtes à présent connecté à votre DB via l’utilisateur root. Vous pouvez le constater par exemple grâce à la commande show databases;**
+
+
+
+
+
+     docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
+
+<img width="889" height="346" alt="image" src="https://github.com/user-attachments/assets/85860377-d5f9-4641-ae53-256f3cb46e14" />
+
+     sudo apt update
+
+     sudo apt install -y mariadb-client
+ 
+     docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' mariadbtest
+
+<img width="981" height="63" alt="image" src="https://github.com/user-attachments/assets/15ced7fb-0513-4d6f-adc1-3ef782ac4a51" />
+
+
