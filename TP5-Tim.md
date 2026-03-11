@@ -89,3 +89,13 @@ http {
 
 <img width="1911" height="362" alt="image" src="https://github.com/user-attachments/assets/d76eecee-2016-4809-a619-702243be9e61" />
 
+**Je dois d'abord fermer un ancien container qui utilise déja le port 80**
+
+     docker ps
+
+     docker rm - f nom-container
+
+**Maintenant on peut crée le container**
+
+     docker run -d --name web-server-tp5 -p 80:80 -v $(pwd)/html:/var/www/html/www mon-site-ngnix
+
