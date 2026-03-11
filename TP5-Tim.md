@@ -1,1 +1,72 @@
-Welcome to the tps-admin-ii-2026-2tl2-4 wiki!
+# **TP5 : Configuration du service web public**
+
+**Introduction**
+
+Après la mise en place des domaines DNS, nous allons à présent mettre en place un service web public, composé dans un premier temps d’un serveur web, puis d’une base de données. Nous les sécuriserons entre autres via des certificats TLS lors d’un prochain labo.
+
+**A la fin de ce TP, vous devez être capable de :**
+
+configurer un ou plusieurs sites web sur un serveur (rappel du premier semestre),
+mettre en place une base de données pour un site web dynamique
+
+
+
+
+## **1. Configuration de base d’un serveur web**
+
+## **1.1. Site web statique**
+
+Pour étoffer vos compétences, nous vous proposons cette fois de travailler sur base d’un serveur nginx et non plus apache. Vous verrez que les principes de configuration sont très similaires. Vous pouvez lire une introduction à ces principes par exemple dans [cet article du fournisseur Digital Ocean](https://www.digitalocean.com/community/tutorials/understanding-the-nginx-configuration-file-structure-and-configuration-contexts).
+
+
+Lancer un container nginx sur un de vos VPS, puis, si ce n’est pas encore fait, définissez un record A dans votre zone DNS pour faire pointer le non www vers l’IP du VPS servant de serveur web. Vérifiez que vous avez bien accès au site web sur base du FQDN www.lx-y.ephec-ti.be..
+Créez un dockerfile dans lequel vous personnaliserez la configuration de votre serveur web (/etc/nginx/nginx.conf) :
+en indiquant que les fichiers html sont dans un volume mappé sur /var/www/html/ (définissez un sous-répertoire pour le virtualhost www)
+en définissant une page d’accueil autre que celle par défaut, mentionnant notamment votre numéro de groupe
+Vérifiez que votre site web est accessible et conforme à vos modifications.
+
+**Organisation des fichiers**
+
+Je crée un dossier projet-ngnix avec un fichier Dockerfile et un ngnix.conf et un dossier html avec dedans un fichier index.html
+
+**Création des dossiers**
+
+     mkdir projet-ngnix
+
+     cd projet-ngnix
+
+     mkdir html
+
+**Création de la page html**
+
+     nano html/index.html
+
+     <!DOCTYPE html>
+     <html>
+     <head>
+     <meta charset="UTF-8">
+     <title>TP Nginx - Ephec</title>
+     </head>
+     <body>
+     <h1>Bienvenue sur le serveur de www.lx-y.ephec-ti.be</h1> <p>Ce site est servi par Nginx dans un container Docker.</p> <p><strong>Groupe [Ton numéro de groupe ici]</strong></p>
+     </body>
+     </html>
+
+**Creation du fichier ngnix.conf**
+
+     nano ngnix.conf
+
+**Voici un exemple de fichier de configuration nginx simple pour notre premier site web :**
+
+     events {
+     }
+     http {
+	     server {
+	         listen          80;
+	         server_name     www.lx-y.ephec-ti.be;
+	         index           index.html;
+     	    root            /var/www/html/www/;
+     	}
+     }
+
+
