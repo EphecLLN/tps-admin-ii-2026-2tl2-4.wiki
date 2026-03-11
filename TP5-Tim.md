@@ -299,17 +299,7 @@ Dans le cas des serveurs Linux classiques, les logs sont généralement placés 
 
 
 
-
-
 ## **2. Site web dynamique**
-
-Jusqu’ici, les sites web que nous avons configurés étaient statiques : nos serveurs se contentaient de renvoyer des fichiers présents sur le système de fichiers en réponses aux requêtes reçues.
-
-Nous allons ici mettre en place un site web dynamique basé sur PHP et MariaDB, mais il existe de nombreuses autres configurations possibles. Ne vous attardez donc pas sur les détails spécifiques à PHP ou à MariaDB, mais essayez de comprendre la logique globale de la configuration des différents éléments.
-
-
-
-
 
 ## **2.1. Installation de la DB**
 
@@ -319,14 +309,7 @@ Pour commencer, nous allons simplement lancer un container MariaDB, puis nous y 
 
 Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’option -equi permet de définir des variables d’environnement, en l’occurrence ici le mot de passe de l’utilisateur rootde la DB.
 
-     docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
-
-Installez le client MariaDB sur votre VPS : sudo apt install mariadb-client
-Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis votre VPS. Le logiciel client va établir une connexion TCP au serveur MariaDB en utilisant le port 3306(port par défaut de MySQL/MariaDB) :
-
-     mysql -h <IP du container mariaDB> -u root -p
-
-**Vous êtes à présent connecté à votre DB via l’utilisateur root. Vous pouvez le constater par exemple grâce à la commande show databases;**
+**Instalation et utilisation de Maria DB**
 
 
 
@@ -366,42 +349,9 @@ Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis vo
 
 
 
-
-
 ## **2.1.2. Ajouter du contenu à la base de données**
 
 Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. Dans le cadre de nos tests, nous nous contenterons de définir un petit script qui créera une table Products et la remplira avec quelques items.
-
-Connectez-vous à nouveau à votre serveur MySQL depuis votre VPS, avec la commande donnée un peu plus haut.
-
-Depuis la ligne de commande MariaDB, créez la base de données pour le catalogue WoodyToys : 
-
-     CREATE DATABASE woodytoys;
-
-Retournez sur votre VPS, et créez un fichier woodytoys.sql. Dans ce dernier, nous allons mettre les commandes permettant l’ajout de produits dans le catalogue WoodyToys. Copiez-y les commandes SQL ci-dessous :
-
-     USE woodytoys;
-     CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default                          NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
-
-     INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
-
-Exécutez ensuite ces commandes SQL en envoyant le contenu du fichier sur le flux stdinde votre serveur MariaDB : mysql -h <IP du container MariaDB> -u root -pmypass < woodytoys.sql
-A nouveau depuis le client MariaDB, vérifiez que la base de données est à présent remplie :
-
-     MariaDB [(none)]> use woodytoys;
-     [...]
-     MariaDB [woodytoys]> show tables;
-     [...]
-     MariaDB [woodytoys]> select * from products
-     [...]
-
-Cela suffira pour le moment, mais notez cependant que nous avons adopté une configuration par défaut, non sécurisée : nous n’avons pas réfléchi encore aux utilisateurs de la DB et à leurs droits d’accès, ni à la manière dont les différents fichiers seront gérés / sauvegardés.
-
-Ceci n’est donc pas une configuration sécurisée, apte à être utilisée en production !
-
-
-
-
 
      docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
 
