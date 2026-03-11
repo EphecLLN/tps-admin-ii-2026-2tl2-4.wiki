@@ -330,8 +330,6 @@ Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis vo
 
 
 
-
-
      docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
 
 <img width="889" height="346" alt="image" src="https://github.com/user-attachments/assets/85860377-d5f9-4641-ae53-256f3cb46e14" />
@@ -368,27 +366,70 @@ Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis vo
 
 
 
-2.1.2. Ajouter du contenu à la base de données
+
+
+## **2.1.2. Ajouter du contenu à la base de données**
+
 Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. Dans le cadre de nos tests, nous nous contenterons de définir un petit script qui créera une table Products et la remplira avec quelques items.
 
 Connectez-vous à nouveau à votre serveur MySQL depuis votre VPS, avec la commande donnée un peu plus haut.
-Depuis la ligne de commande MariaDB, créez la base de données pour le catalogue WoodyToys : CREATE DATABASE woodytoys;
+
+Depuis la ligne de commande MariaDB, créez la base de données pour le catalogue WoodyToys : 
+
+     CREATE DATABASE woodytoys;
+
 Retournez sur votre VPS, et créez un fichier woodytoys.sql. Dans ce dernier, nous allons mettre les commandes permettant l’ajout de produits dans le catalogue WoodyToys. Copiez-y les commandes SQL ci-dessous :
 
-USE woodytoys;
-CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
+     USE woodytoys;
+     CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default                          NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
 
-INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
+     INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
 
 Exécutez ensuite ces commandes SQL en envoyant le contenu du fichier sur le flux stdinde votre serveur MariaDB : mysql -h <IP du container MariaDB> -u root -pmypass < woodytoys.sql
 A nouveau depuis le client MariaDB, vérifiez que la base de données est à présent remplie :
-MariaDB [(none)]> use woodytoys;
-[...]
-MariaDB [woodytoys]> show tables;
-[...]
-MariaDB [woodytoys]> select * from products
-[...]
+
+     MariaDB [(none)]> use woodytoys;
+     [...]
+     MariaDB [woodytoys]> show tables;
+     [...]
+     MariaDB [woodytoys]> select * from products
+     [...]
 
 Cela suffira pour le moment, mais notez cependant que nous avons adopté une configuration par défaut, non sécurisée : nous n’avons pas réfléchi encore aux utilisateurs de la DB et à leurs droits d’accès, ni à la manière dont les différents fichiers seront gérés / sauvegardés.
 
 Ceci n’est donc pas une configuration sécurisée, apte à être utilisée en production !
+
+
+
+
+
+     docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
+
+
+     mysql -h 172.17.0.4 -u root -p
+
+**MDP mypass**
+
+     CREATE DATABASE woodytoys;
+
+<img width="600" height="64" alt="image" src="https://github.com/user-attachments/assets/9da218d5-d335-4cb9-89dd-20f222699130" />
+
+     exit
+
+     nano woodytoys.sql
+
+
+     USE woodytoys;
+
+     CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
+
+     INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
+
+
+
+     mysql -h 172.17.0.4 -u root -pmypass < woodytoys.sql
+
+
+     mysql -h 172.17.0.4 -u root -p
+
+**MDP mypass**
