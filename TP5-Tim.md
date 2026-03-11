@@ -209,15 +209,9 @@ blog.l2-4.ephec-ti.be
 
 Ajouter cette ligne à la fin
 
-     blog    IN    CNAME    www
+     blog    IN    CNAME    www .
 
      curl -H "Host: blog.l2-4.ephec-ti.be" http://localhost
 
-
-
-
-
-
-LE SITE BLOG NE MARCHE TOUJOURS PAS RAPPELE MODF DANS CONF ZONE AVEC DERNEIR LIGNE DNS
-
+<img width="980" height="348" alt="image" src="https://github.com/user-attachments/assets/cc8a09a4-01f4-4246-8c2b-84942fc2bef8" />
 
