@@ -436,14 +436,14 @@ Puisque nous avons besoin de deux processus/services différents, nous allons re
 
 **Code dans le fichier php**
 
-<?php
-// Connexion au container MariaDB (db-server-tp5)
-$conn = new mysqli("db-server-tp5", "root", "mypass", "woodytoys");
+     <?php
+     // Connexion au container MariaDB (db-server-tp5)
+     $conn = new mysqli("db-server-tp5", "root", "mypass", "woodytoys");
 
-// Vérification
-if ($conn->connect_error) {
-    die("Échec de la connexion : " . $conn->connect_error);
-}
+     // Vérification
+     if ($conn->connect_error) {
+         die("Échec de la connexion : " . $conn->connect_error);
+     }
 
 // Requête pour récupérer les jouets
 $result = $conn->query("SELECT * FROM products");
@@ -651,7 +651,7 @@ Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre pro
 
      docker rm web-server-tp5 php-server-tp5 db-server-tp5
 
-**Dans le fichier ngnc.conf on supp l'ip et on remplace par **
+**Dans le fichier ngnc.conf on supp l'ip et on remplace par**
 
      fastcgi_pass php:9000;
 
