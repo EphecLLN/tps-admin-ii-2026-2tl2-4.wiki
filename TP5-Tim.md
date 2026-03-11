@@ -681,7 +681,7 @@ Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre pro
          environment:
            MYSQL_ROOT_PASSWORD: mypass
            MYSQL_DATABASE: woodytoys
-         networks:
+       networks:
            - net-tp5
 
        # Service PHP (Nom de service "php" pour nginx.conf)
