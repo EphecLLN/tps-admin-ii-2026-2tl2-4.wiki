@@ -323,7 +323,8 @@ Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’optio
 
 Installez le client MariaDB sur votre VPS : sudo apt install mariadb-client
 Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis votre VPS. Le logiciel client va établir une connexion TCP au serveur MariaDB en utilisant le port 3306(port par défaut de MySQL/MariaDB) :
-mysql -h <IP du container mariaDB> -u root -p
+
+     mysql -h <IP du container mariaDB> -u root -p
 
 **Vous êtes à présent connecté à votre DB via l’utilisateur root. Vous pouvez le constater par exemple grâce à la commande show databases;**
 
@@ -343,4 +344,17 @@ mysql -h <IP du container mariaDB> -u root -p
 
 <img width="981" height="63" alt="image" src="https://github.com/user-attachments/assets/15ced7fb-0513-4d6f-adc1-3ef782ac4a51" />
 
+**Sur l'image, ont voit que l'I est 127.17.0.4**
+
+     mysql -h 172.17.0.4 -u root -p
+
+**Le MDP est mypass**
+
+**Connexion réussis à Maria DB**
+
+<img width="977" height="221" alt="image" src="https://github.com/user-attachments/assets/a2ff2981-f058-41d1-8bc0-f038ae2e8ca0" />
+
+     show databases;
+
+<img width="460" height="211" alt="image" src="https://github.com/user-attachments/assets/597aa5a2-2afa-400a-87f9-97a42e649ea5" />
 
