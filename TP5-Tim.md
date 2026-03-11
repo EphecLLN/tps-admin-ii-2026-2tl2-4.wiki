@@ -256,8 +256,64 @@ Modifiez le format des logs de votre serveur, puis vérifiez via la commande doc
 
 
 
-     nano ~/tps-admin-ii-2026-2tl2-4/projet-nginx/nginx.conf
+     nano ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx.conf
 
 
 
+     events {}
+     http {
+          log_format log_per_virtualhost '[$host] $remote_addr [$time_local] $status "$request" $body_bytes_sent';
+          access_log /dev/stdout log_per_virtualhost;
+
+     # Premier site (www)
+     server {
+     listen 80;
+     server_name www.l2-4.ephec-ti.be;
+     index index.html;
+     root /var/www/html/www/;
+     }
+
+     # Deuxième site (blog)
+     server {
+     listen 80;
+     server_name blog.l2-4.ephec-ti.be; index index.html;
+     root /var/www/html/blog/;
+     }
+     }
+
+
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+
+     docker run -d \
+       --name web-server-tp5 \
+       -p 80:80 \
+       -v $(pwd)/html:/var/www/html/www \
+       -v $(pwd)/blog:/var/www/html/blog \
+       mon-site-nginx
+
+     docker build -t mon-site-ngnix .
+
+<img width="1268" height="387" alt="image" src="https://github.com/user-attachments/assets/444d7f55-10ff-4dfe-97e2-47418e03d262" />
+
+     docker rm -f web-server-tp5
+
+     docker run -d \
+       --name web-server-tp5 \
+       -p 80:80 \
+       -v $(pwd)/html:/var/www/html/www \
+       -v $(pwd)/blog:/var/www/html/blog \
+       mon-site-nginx
+
+     docker logs web-server-tp5
+
+<img width="1904" height="268" alt="image" src="https://github.com/user-attachments/assets/3190a88a-2a6a-4a6f-b1eb-ffc6becd5a6d" />
+
+**www.l2-4.ephec-ti.be**
+
+<img width="953" height="344" alt="image" src="https://github.com/user-attachments/assets/79773fa7-b3c8-44fb-a18e-34bbf8220eeb" />
+
+
+**blog.l2-4.ephec-ti.be**
+
+<img width="893" height="262" alt="image" src="https://github.com/user-attachments/assets/75f1ffb8-d324-48c1-990f-5895ec003b9b" />
 
