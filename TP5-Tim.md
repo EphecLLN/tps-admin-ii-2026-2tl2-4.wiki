@@ -344,7 +344,7 @@ Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis vo
 
 <img width="981" height="63" alt="image" src="https://github.com/user-attachments/assets/15ced7fb-0513-4d6f-adc1-3ef782ac4a51" />
 
-**Sur l'image, ont voit que l'I est 127.17.0.4**
+**Sur l'image, ont voit que l'I est 172.17.0.4**
 
      mysql -h 172.17.0.4 -u root -p
 
@@ -358,3 +358,37 @@ Récupérez l’adresse IP du container MariaDB, puis connectez-vous y depuis vo
 
 <img width="460" height="211" alt="image" src="https://github.com/user-attachments/assets/597aa5a2-2afa-400a-87f9-97a42e649ea5" />
 
+     exit
+
+     docker stop mariadbtest
+
+
+
+
+
+
+
+2.1.2. Ajouter du contenu à la base de données
+Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. Dans le cadre de nos tests, nous nous contenterons de définir un petit script qui créera une table Products et la remplira avec quelques items.
+
+Connectez-vous à nouveau à votre serveur MySQL depuis votre VPS, avec la commande donnée un peu plus haut.
+Depuis la ligne de commande MariaDB, créez la base de données pour le catalogue WoodyToys : CREATE DATABASE woodytoys;
+Retournez sur votre VPS, et créez un fichier woodytoys.sql. Dans ce dernier, nous allons mettre les commandes permettant l’ajout de produits dans le catalogue WoodyToys. Copiez-y les commandes SQL ci-dessous :
+
+USE woodytoys;
+CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
+
+INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
+
+Exécutez ensuite ces commandes SQL en envoyant le contenu du fichier sur le flux stdinde votre serveur MariaDB : mysql -h <IP du container MariaDB> -u root -pmypass < woodytoys.sql
+A nouveau depuis le client MariaDB, vérifiez que la base de données est à présent remplie :
+MariaDB [(none)]> use woodytoys;
+[...]
+MariaDB [woodytoys]> show tables;
+[...]
+MariaDB [woodytoys]> select * from products
+[...]
+
+Cela suffira pour le moment, mais notez cependant que nous avons adopté une configuration par défaut, non sécurisée : nous n’avons pas réfléchi encore aux utilisateurs de la DB et à leurs droits d’accès, ni à la manière dont les différents fichiers seront gérés / sauvegardés.
+
+Ceci n’est donc pas une configuration sécurisée, apte à être utilisée en production !
