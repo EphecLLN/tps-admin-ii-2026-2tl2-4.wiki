@@ -6,7 +6,7 @@ Après la mise en place des domaines DNS, nous allons à présent mettre en plac
 
 **A la fin de ce TP, vous devez être capable de :**
 
-configurer un ou plusieurs sites web sur un serveur (rappel du premier semestre),
+Configurer un ou plusieurs sites web sur un serveur (rappel du premier semestre),
 mettre en place une base de données pour un site web dynamique
 
 
@@ -101,7 +101,22 @@ http {
 
      curl -H "Host: www.l2-4.ephec-ti.be" http://localhost
 
+**Teste du site www.l2-4.ephec-ti.be**
+
 <img width="1107" height="287" alt="image" src="https://github.com/user-attachments/assets/3503893a-b3b2-45bd-b4cb-835ddd674a6f" />
 
 
+**J'ai fait le 1er commit de ce TP ;)**
 
+
+## **1.2. Virtual Hosting**
+
+**Pour définir un second site web, deux options sont possibles :**
+
+Utiliser deux containers, un pour chaque site. Dans ce cas, il faudra un reverse proxy pour orienter les requêtes vers l’un ou l’autre container, en fonction du champ Host de la requête.
+N’utiliser qu’un seul container, avec le principe du Virtual Hosting déjà vu au premier semestre. Dans le cadre de ce TP, nous resterons sur la seconde option, déjà connue. Nous explorerons le concept de reverse proxy ultérieurement.
+La configuration du Virtual Hosting dans nginxest similaire à ce qui a déjà été vu pour apache : il suffit de définir un second contexte server, dans lequel la directive server_namepermettra d’indiquer le champ hostà prendre en compte pour identifier le virtual host.
+
+Configurez un second Virtual Host sur votre serveur nginx (appelez-le blog), en indiquant dans la configuration le répertoire où se trouvent les fichiers html de ce virtual host (que vous aurez créé au préalable).
+Mettez votre zone DNS à jour pour que le nom DNS du Virtual Host pointe vers la bonne IP. Le Record CNAME est adéquat dans ce cas de figure.
+Vérifiez que les deux sites sont accessibles depuis Internet.
