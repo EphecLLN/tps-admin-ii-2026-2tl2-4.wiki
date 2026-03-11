@@ -58,15 +58,15 @@ Je crée un dossier projet-ngnix avec un fichier Dockerfile et un ngnix.conf et 
 
 **Voici un exemple de fichier de configuration nginx simple pour notre premier site web :**
 
-events {}
-http {
-    server {
-        listen 80;
-        server_name www.l2-4.ephec-ti.be;
-        index index.html;
-        root /var/www/html/www/;
-    }
-}
+     events {}
+     http {
+         server {
+             listen 80;
+             server_name www.l2-4.ephec-ti.be;
+             index index.html;
+             root /var/www/html/www/;
+         }
+     }
 
 **Création du Dockerfile**
 
