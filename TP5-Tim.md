@@ -630,5 +630,123 @@ Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant no
 
 **Test sur le site**
 
-
 <img width="1598" height="742" alt="image" src="https://github.com/user-attachments/assets/8f28fbbd-6694-47c9-a1d7-46426db9b95d" />
+
+
+
+
+
+
+
+## **2.4. Docker Compose**
+
+Nos trois containers fonctionnent comme prévu, mais doivent être démarrés séparément. De plus, les configurations des uns dépendent des adresses IP des autres, qui sont hard-codées dans leurs fichiers de configuration : ce n’est assurément pas pratique.
+
+L’outil Docker-Compose est la solution à ce double problème : il permet de démarrer l’ensemble des containers de notre service web de manière collective, et fournit en plus une résolution de noms, ce qui permet d’utiliser les noms des containers plutôt que leurs adresses IP dans les fichiers de configuration.
+
+Ecrivez un fichier docker-compose.yaml permettant de lancer vos containers, et éditez les fichiers de configuration pour retirer la dépendance aux adresses IP.
+Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre procédure de validation, que tout fonctionne comme attendu.
+
+
+
+
+     docker stop web-server-tp5 php-server-tp5 db-server-tp5 
+
+     docker rm web-server-tp5 php-server-tp5 db-server-tp5
+
+**Dans le fichier ngnc.conf on supp l'ip et on remplace par **
+
+     fastcgi_pass php:9000;
+
+
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/html/www
+
+     nano products.php
+
+     $dbhost = 'db'; : On a supprimé l'adresse IP 
+
+**Docker compose**
+
+     nano ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/docker-compose.yaml
+
+
+
+
+
+     version: '3.8'
+
+     services:
+       # Service Base de données (Nom de service "db" pour products.php)
+       db:
+         image: mariadb:latest
+         container_name: db-server-tp5
+         restart: always
+         environment:
+           MYSQL_ROOT_PASSWORD: mypass
+           MYSQL_DATABASE: woodytoys
+         networks:
+           - net-tp5
+
+       # Service PHP (Nom de service "php" pour nginx.conf)
+       php:
+         build: ./php
+         container_name: php-server-tp5
+         restart: always
+         volumes:
+           - ./html:/var/www/html
+              networks:
+           - net-tp5
+         depends_on:
+           - db
+
+       # Service Serveur Web (Nginx)
+       nginx:
+         image: nginx:latest
+         container_name: web-server-tp5
+         restart: always
+         ports:
+           - "80:80"
+         volumes:
+           - ./nginx.conf:/etc/nginx/nginx.conf
+           - ./html:/var/www/html
+         networks:
+           - net-tp5
+         depends_on:
+           - php
+
+     networks:
+       net-tp5:
+         driver: bridge
+
+**Demarage du docker compose**
+
+     docker compose up -d
+
+     docker exec -i db-server-tp5 mariadb -u root -pmypass woodytoys < ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/woodytoys.sql
+
+**Test**
+
+     docker compose ps
+
+<img width="1092" height="208" alt="image" src="https://github.com/user-attachments/assets/6cb7682f-95a0-4304-b25e-998bcdcc1bbb" />
+
+
+
+
+
+
+## **2.5. Bilan fonctionnel**
+
+http://www.l2-4.ephec-ti.be/products.php
+
+<img width="1554" height="682" alt="image" src="https://github.com/user-attachments/assets/15a39455-2fbb-4bdd-ab66-0ffceb510fae" />
+
+http://www.l2-4.ephec-ti.be/
+
+<img width="1152" height="320" alt="image" src="https://github.com/user-attachments/assets/306ddedf-8900-4f08-8a93-6124d2e1d643" />
+
+http://blog.l2-4.ephec-ti.be/
+
+<img width="1083" height="274" alt="image" src="https://github.com/user-attachments/assets/3433c295-a485-46fc-a998-ec8656db6722" />
+
+
