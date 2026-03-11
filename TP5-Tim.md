@@ -103,10 +103,16 @@ http {
 
 **Teste du site www.l2-4.ephec-ti.be**
 
+www.l2-4.ephec-ti.be
+
 <img width="1107" height="287" alt="image" src="https://github.com/user-attachments/assets/3503893a-b3b2-45bd-b4cb-835ddd674a6f" />
 
 
 **J'ai fait le 1er commit de ce TP ;)**
+
+
+
+
 
 
 ## **1.2. Virtual Hosting**
@@ -120,3 +126,79 @@ La configuration du Virtual Hosting dans nginxest similaire à ce qui a déjà �
 Configurez un second Virtual Host sur votre serveur nginx (appelez-le blog), en indiquant dans la configuration le répertoire où se trouvent les fichiers html de ce virtual host (que vous aurez créé au préalable).
 Mettez votre zone DNS à jour pour que le nom DNS du Virtual Host pointe vers la bonne IP. Le Record CNAME est adéquat dans ce cas de figure.
 Vérifiez que les deux sites sont accessibles depuis Internet.
+
+**Création de la page bog**
+
+     mkdir -p blog
+
+     nano index.html
+
+
+     <!DOCTYPE html>
+     <html>
+     <head> 
+     <meta charset="UTF-8"> 
+     <title>Blog L2-4</title>
+     </head>
+     <body>
+     <h1>Bienvenue sur le BLOG de blog. 12-4.ephec-ti.be</h1> 
+     <p>Ceci est le second Virtual Host du groupe L2-4.</p>
+     </body>
+     </html>
+
+**Ajout de la 2e p ds le fichier de config**
+
+     nano nginx.conf
+
+
+     events {}
+     http {
+          # Premier site (www)
+          server {
+               listen 80;
+               server_name www.l2-4.ephec-ti.be;
+               index index.html;
+               root /var/www/html/www/;
+          }
+          # Deuxième site (blog)
+          server {
+               listen 80;
+               server_name blog.l2-4.ephec-ti.be; index index.html;
+               root /var/www/html/blog/;
+               } }
+
+**Mise à jour du fichier Dockerfile**
+
+     nano Dockerfile
+
+     FROM nginx:latest
+     RUN rm /etc/nginx/conf.d/default.conf
+     COPY nginx.conf /etc/nginx/nginx.conf
+     RUN mkdir -p /var/www/html/www
+     RUN mkdir -p /var/www/html/blog
+
+**Lancement du site**
+
+     docker build -t mon-site-ngnix .
+
+     docker rm -f web-server-tp5
+
+     docker run -d \
+       --name web-server-tp5 \
+       -p 80:80 \
+       -v $(pwd)/html:/var/www/html/www \
+       -v $(pwd)/blog:/var/www/html/blog \
+       mon-site-nginx
+
+<img width="1053" height="633" alt="image" src="https://github.com/user-attachments/assets/bafb1975-49fd-4630-a443-cbe09a68391e" />
+
+
+**Test sur les sites**
+
+www.l2-4.ephec-ti.be
+
+blog.l2-4.ephec-ti.be
+
+     curl -H "Host: www.l2-4.ephec-ti.be" http://localhost
+
+     curl -H "Host: blog.l2-4.ephec-ti.be" http://localhost
