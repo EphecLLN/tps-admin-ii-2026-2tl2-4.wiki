@@ -418,13 +418,11 @@ Ceci n’est donc pas une configuration sécurisée, apte à être utilisée en 
 
      nano woodytoys.sql
 
-
      USE woodytoys;
 
      CREATE TABLE products (id mediumint(8) unsigned NOT NULL auto_increment,product_name varchar(255) default NULL,product_price varchar(255) default NULL,PRIMARY KEY (id)) AUTO_INCREMENT=1;
 
      INSERT INTO products (product_name,product_price) VALUES ("Set de 100 cubes multicolores","50"),("Yoyo","10"),("Circuit de billes","75"),("Arc à flèches","20"),("Maison de poupées","150");
-
 
 
      mysql -h 172.17.0.4 -u root -pmypass < woodytoys.sql
@@ -433,3 +431,14 @@ Ceci n’est donc pas une configuration sécurisée, apte à être utilisée en 
      mysql -h 172.17.0.4 -u root -p
 
 **MDP mypass**
+
+     use woodytoys;
+
+     show tables;
+
+     select * from products;
+
+<img width="624" height="225" alt="image" src="https://github.com/user-attachments/assets/a69e7082-849b-4669-b016-16c9c30a38d5" />
+
+     docker stop mariadbtest
+
