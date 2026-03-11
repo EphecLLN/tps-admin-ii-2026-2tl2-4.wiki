@@ -52,21 +52,40 @@ Je crée un dossier projet-ngnix avec un fichier Dockerfile et un ngnix.conf et 
      </body>
      </html>
 
-**Creation du fichier ngnix.conf**
+**Creation du fichier nginx.conf**
 
-     nano ngnix.conf
+     nano nginx.conf
 
 **Voici un exemple de fichier de configuration nginx simple pour notre premier site web :**
 
-     events {
-     }
-     http {
-	     server {
-	         listen          80;
-	         server_name     www.lx-y.ephec-ti.be;
-	         index           index.html;
-     	    root            /var/www/html/www/;
-     	}
-     }
+events {}
+http {
+    server {
+        listen 80;
+        server_name www.l2-4.ephec-ti.be;
+        index index.html;
+        root /var/www/html/www/;
+    }
+}
 
+**Création du Dockerfile**
+
+     nano Dockerfile
+
+     FROM nginx:latest
+     # On supprime la config par défaut
+
+     RUN rm /etc/nginx/conf.d/default.conf
+     # On injecte NOTRE configuration 
+
+     COPY nginx.conf /etc/nginx/nginx.conf
+     # On crée le dossier où Nginx attend les fichiers 
+
+     RUN mkdir -p /var/www/html/www
+
+**Construction de l'image Docker**
+
+     docker build -t mon-site-ngnix .
+
+<img width="1911" height="362" alt="image" src="https://github.com/user-attachments/assets/d76eecee-2016-4809-a619-702243be9e61" />
 
