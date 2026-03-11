@@ -221,3 +221,43 @@ Ajouter cette ligne à la fin
 
 
 
+
+
+
+
+## **1.3. Logging**
+
+La collecte des logs est un élément de configuration essentiel : les logs permettent de suivre le bon déroulement des opérations d’un service, et, en cas de problème, de retracer l’historique des événements. Il est donc essentiel de soigner leur configuration !
+
+Dans le cas des serveurs Linux classiques, les logs sont généralement placés dans le répertoire /var/log/. Néanmoins, dans le cas de containers Docker, les choses se passent un peu différemment : pour que les logs puissent être centralisés par Docker, ils doivent être écrits sur les flux stdout et stderr du container. Les images “officielles” sont en générale pré-configurées pour fonctionner de cette manière. Vous l’avez normalement déjà observé lors de la configuration du DNS.
+
+Dans le cas de nginx, on peut le vérifier facilement :
+
+Ouvrez un shell sur votre serveur web, puis faites un ls sur le répertoire /var/log/nginx
+
+Vous devriez constater que les fichiers de logs traditionnels access.log(qui répertorie les requêtes reçues) et error.log(dans lequel se retrouvent les messages d’erreurs) sont bien redirigés vers stdoutet stderr.
+
+Si vous observez un peu les logs de votre serveur web, vous constaterez que les requêtes sont effectivement loggées, mais que le message ne permet pas d’identifier le Virtual Host concerné par la requête. Dans le cas d’une utilisation non dockerisée, la solution consiste à définir un fichier de log séparé pour chaque virtual host. Néanmoins, dans notre cas, nous allons garder tous les logs sur stdout, et rajouter une information permettant d’identifier le Virtual Host, afin qu’un parser de logs puisse ultérieurement faire le tri.
+
+Pour définir un nouveau format de log, on utilise la directive log_formatdans le contexte global. Le nouveau format sera ensuite utilisé lors de la configuration des logs d’accès.
+
+log_format log_per_virtualhost '[$host] $remote_addr [$time_local]  $status '
+			'"$request" $body_bytes_sent';
+
+Dans l’exemple ci-dessus, la variable $hostpermet d’identifier le Virtual Host auquel la requête était destinée. Les autres champs permettent d’afficher l’IP du client, le timestamp de la requête, le statut HTTP de la réponse, l’en-tête de la requête, et le nombre d’octets envoyés. D’autres champs peuvent être ajoutés, permettant par exemple d’identifier le logiciel (user agent) ayant généré la requête, le taux de compression utilisé, des informations sur les redirections, etc.
+
+Pour utiliser ce format de log personnalisé pour logger nos requêtes, il suffit de l’indiquer dans la directive access_log :
+
+access_log /dev/stdout log_per_virtualhost;
+
+Modifiez le format des logs de votre serveur, puis vérifiez via la commande docker logs -f web que le champ host est bien indiqué dans le log des requêtes.
+
+
+
+
+
+     nano ~/tps-admin-ii-2026-2tl2-4/projet-nginx/nginx.conf
+
+
+
+
