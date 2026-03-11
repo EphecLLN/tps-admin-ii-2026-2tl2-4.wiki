@@ -201,6 +201,9 @@ blog.l2-4.ephec-ti.be
 
      curl -H "Host: www.l2-4.ephec-ti.be" http://localhost
 
+<img width="1273" height="325" alt="image" src="https://github.com/user-attachments/assets/ddc32979-f319-45e9-95b1-8f39ef2cd25f" />
+
+
 **Pour le site blog je dois faire qq manip en plus car pb**
 
 **Retour dans le dossier dns/zones**
@@ -214,4 +217,7 @@ Ajouter cette ligne à la fin
      curl -H "Host: blog.l2-4.ephec-ti.be" http://localhost
 
 <img width="980" height="348" alt="image" src="https://github.com/user-attachments/assets/cc8a09a4-01f4-4246-8c2b-84942fc2bef8" />
+
+
+
 
