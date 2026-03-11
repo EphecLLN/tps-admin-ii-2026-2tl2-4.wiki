@@ -392,3 +392,135 @@ Notre prototype d’application web doit afficher les produits du catalogue de W
 
      docker stop mariadbtest
 
+
+
+
+
+
+
+
+## **2.2. Premier script PHP**
+
+Nous allons à présent reprendre notre serveur nginx, et lui ajouter la possibilité d’exécuter un script PHP permettant la récupération et l’affichage des données de notre catalogue.
+
+Contrairement à Apache avec son module mod_php, nginxn’est pas capable d’exécuter directement du PHP dans son processus propre. Il va donc avoir besoin d’un service PHP tournant dans un processus séparé, avec lequel il communiquera via un protocole appelé FastCGI. 
+
+Puisque nous avons besoin de deux processus/services différents, nous allons rester dans la “philosophie Docker” et utiliser deux containers différents qui communiqueront via le réseau. Il nous faut donc un nouveau container dans lequel tournera PHP-FPM.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Générez l’image correspondant à ce Dockerfile.
+Dans votre répertoire contenant les fichiers HTML du virtualhost www, ajoutez products.phpcontenant le code PHP suivant : <?php phpinfo(); ?>. Ce code générera simplement une page reprenant la version de PHP utilisée. Ce répertoire sera partagé entre le container nginxet le container php, afin qu’ils aient tout deux accès au script php.
+Lancez le container php, en lui donnant accès au répertoire avec les fichiers html via un bind mount : docker run --name php --rm -d --mount type=bind,source=\[votre répertoire de travail]/html/www,target=/var/www/html/www php
+Récupérez l’adresse IP de votre container php.
+Modifiez le Virtual Host wwwdans la configuration nginxcomme indiqué ci-dessous. Notez la directive location: elle précise ce que doit faire nginxavec les fichiers terminant par l’extension .php, à savoir le transmettre via le protocole FastCGI au container php-fpm, qui écoute sur le port 9000. Adaptez l’adresse IP de la directive fastcgi_passpour que cela corresponde à votre situation.
+server {
+	listen 80;
+	server_name www.vvandens.ephec-ti.be;
+	index index.html;
+	root /var/www/html/www/;
+	location ~* \.php$ {
+		fastcgi_pass [IP du container PHP]:9000;
+		include fastcgi_params;
+		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+	}
+}
+
+Lancez votre container nginx : docker run -p80:80 --name web --rm --mount type=bind,source=\[votre répertoire de travail]/html,target=/var/www/html/ -d web
+Si tout va bien, en accédant à la page www.lx-y.ephec-ti.be/products.php, vous devriez voir une page listant votre configuration PHP. Si cela ne fonctionne pas : utilisez docker logscomme point de départ de votre troubleshooting.
+
+
+
+
+
+
+
+**Quelle procédure de validation permet de s’assurer que le site web est bien connecté à la base de données? Quel(s) scénarii de test devrait comporter cette procédure?**
+
+
+**Construction du container**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+
+     mkdir php
+
+     cd php
+
+     nano Dockerfile
+
+     FROM php:8.3-fpm 
+
+     RUN docker-php-ext-install mysqli
+
+**Build de l'image**
+
+     docker build -t mon-php-fpm .
+
+**Creation du fichier de test**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/html
+
+     nano products.php
+
+    <?php phpinfo(); ?>
+
+     docker network create net-tp5
+
+     docker run --name php-server-tp5 \
+     --network net-tp5 \
+     --rm -d \
+     -v $(pwd):/var/www/html/www\
+     mon-php-fpm
+
+**Vérification de l'IP**
+
+      docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' php-server-tp5
+
+172.18.0.2
+
+<img width="1020" height="68" alt="image" src="https://github.com/user-attachments/assets/ffbfb065-d774-4363-bb71-c3ce277a4a23" />
+
+**Modification du nginx**
+
+     nano ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx.conf
+
+
+     events {}
+     http {
+          log_format log_per_virtualhost '[$host] $remote_addr [$time_local] $status "$request" $body_bytes_sent';
+          access_log /dev/stdout log_per_virtualhost;
+
+server {
+	listen 80;
+	server_name www.l2-4.ephec-ti.be;
+	index index.html index.php;
+	root /var/www/html/www/;
+	location ~* \.php$ {
+		fastcgi_pass 172.18.0.2:9000;
+		include fastcgi_params;
+		fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+	}
+}
+
+
+     # Deuxième site (blog)
+     server {
+     listen 80;
+     server_name blog.l2-4.ephec-ti.be; index index.html;
+     root /var/www/html/blog/;
+     }
+     }
+
