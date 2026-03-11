@@ -351,7 +351,7 @@ Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’optio
 
 ## **2.1.2. Ajouter du contenu à la base de données**
 
-Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. Dans le cadre de nos tests, nous nous contenterons de définir un petit script qui créera une table Products et la remplira avec quelques items.
+Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. 
 
      docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
 
@@ -640,11 +640,8 @@ Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant no
 
 ## **2.4. Docker Compose**
 
-Nos trois containers fonctionnent comme prévu, mais doivent être démarrés séparément. De plus, les configurations des uns dépendent des adresses IP des autres, qui sont hard-codées dans leurs fichiers de configuration : ce n’est assurément pas pratique.
+Nos trois containers fonctionnent comme prévu
 
-L’outil Docker-Compose est la solution à ce double problème : il permet de démarrer l’ensemble des containers de notre service web de manière collective, et fournit en plus une résolution de noms, ce qui permet d’utiliser les noms des containers plutôt que leurs adresses IP dans les fichiers de configuration.
-
-Ecrivez un fichier docker-compose.yaml permettant de lancer vos containers, et éditez les fichiers de configuration pour retirer la dépendance aux adresses IP.
 Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre procédure de validation, que tout fonctionne comme attendu.
 
 
@@ -750,3 +747,5 @@ http://blog.l2-4.ephec-ti.be/
 <img width="1083" height="274" alt="image" src="https://github.com/user-attachments/assets/3433c295-a485-46fc-a998-ec8656db6722" />
 
 
+
+J'ai utilisé l'IA pour certaine partie de mon code quand je bloqué trop ongtemps sur une partie
