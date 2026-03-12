@@ -229,7 +229,6 @@ Ajouter cette ligne à la fin
 
 La collecte des logs est un élément de configuration essentiel : les logs permettent de suivre le bon déroulement des opérations d’un service, et, en cas de problème, de retracer l’historique des événements. Il est donc essentiel de soigner leur configuration !
 
-Dans le cas des serveurs Linux classiques, les logs sont généralement placés dans le répertoire /var/log/. Néanmoins, dans le cas de containers Docker, les choses se passent un peu différemment : pour que les logs puissent être centralisés par Docker, ils doivent être écrits sur les flux stdout et stderr du container.
 
 **Modifiez le format des logs de votre serveur, puis vérifiez via la commande docker logs -f web que le champ host est bien indiqué dans le log des requêtes.**
 
@@ -299,6 +298,8 @@ Dans le cas des serveurs Linux classiques, les logs sont généralement placés 
 
 
 
+
+
 ## **2. Site web dynamique**
 
 ## **2.1. Installation de la DB**
@@ -320,6 +321,7 @@ Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’optio
      sudo apt update
 
      sudo apt install -y mariadb-client
+
  
      docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' mariadbtest
 
