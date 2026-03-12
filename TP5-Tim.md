@@ -536,15 +536,15 @@ Les scénarii doivent testez le réseau sur le port 30306 et aussi, valider l'au
 
 
 
+
+
+
 ## **2.3. Connexion entre l’application web et la base de données**
 
-Notre base de données fonctionne, ainsi que notre premier script PHP. Néanmoins, ils ne communiquent pas encore entre eux! Nous allons donc étoffer le script PHP pour qu’il se connecte à la base de données et affiche le contenu de la table contenant les produits WoodyToys.
-
-Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant notamment l’adresse IP de la base de données (et éventuellement le mot de passe).
+**Pour commencer a faire la connexion entre le site we et la db, nous allns crée un fichier php**
 
 
-     nano ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/html/www/products.php
-
+     nano ~/tps-admin-ii-2026-2t12-4/projet-ngnix/html/www/products.php
 
 
      <html>
@@ -597,7 +597,7 @@ Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant no
          </style>
 
      <head>
-     <title>Catalogue WoodyToys</title>
+     <title>Catalogu WoodyToys</title>
      </head>
 
      <body>
@@ -614,7 +614,7 @@ Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant no
      ?>
 
      <table>
-       <tr> <th>Numéro</th>
+       <tr> <th>Numerro</th>
        <th>Descriptif</th>
          <th>Prix</th>
        </tr>
@@ -639,13 +639,13 @@ Utilisez le script ci-dessous en l’adaptant à votre situation, en ajustant no
 
 
 
+
+
+
+
 ## **2.4. Docker Compose**
 
-Nos trois containers fonctionnent comme prévu
-
-Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre procédure de validation, que tout fonctionne comme attendu.
-
-
+Lancez l'infrastructure Docker-Compose,et vérifiez, en utilisant votre procédure de validation, que tout fonctionn.
 
 
      docker stop web-server-tp5 php-server-tp5 db-server-tp5 
@@ -665,13 +665,12 @@ Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre pro
 
 **Docker compose**
 
-     nano ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/docker-compose.yaml
 
-
-
+     nano ~/tps-admin-ii-2026-2t12-4/projet-ngnix/docker-compose.yaml
 
 
      version: '3.8'
+
 
      services:
        # Service Base de données (Nom de service "db" pour products.php)
@@ -726,7 +725,10 @@ Lancez votre infrastructure Docker-Compose, et vérifiez, en utilisant votre pro
 
      docker compose ps
 
+
 <img width="1092" height="208" alt="image" src="https://github.com/user-attachments/assets/6cb7682f-95a0-4304-b25e-998bcdcc1bbb" />
+
+
 
 
 
@@ -746,6 +748,10 @@ http://www.l2-4.ephec-ti.be/
 http://blog.l2-4.ephec-ti.be/
 
 <img width="1083" height="274" alt="image" src="https://github.com/user-attachments/assets/3433c295-a485-46fc-a998-ec8656db6722" />
+
+
+
+
 
 
 
