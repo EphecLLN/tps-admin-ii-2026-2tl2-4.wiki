@@ -353,14 +353,16 @@ Démarrez un container mariaDB en tapant la commnade ci-dessous. Notez l’optio
 
 ## **2.1.2. Ajouter du contenu à la base de données**
 
-Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys. Il faut donc que ces produits soient enregistrés dans la base de données. 
+Notre prototype d’application web doit afficher les produits du catalogue de WoodyToys.
 
      docker run --name mariadbtest -e MYSQL_ROOT_PASSWORD=mypass --rm -d mariadb
 
-
      mysql -h 172.17.0.4 -u root -p
 
+
 **MDP mypass**
+
+**Utilisation des commandes données dans le TP**
 
      CREATE DATABASE woodytoys;
 
@@ -439,15 +441,15 @@ Puisque nous avons besoin de deux processus/services différents, nous allons re
 **Code dans le fichier php**
 
      <?php
-     // Connexion au container MariaDB (db-server-tp5)
+     // Connexion au containe
      $conn = new mysqli("db-server-tp5", "root", "mypass", "woodytoys");
 
-     // Vérification
+     // Vérif
      if ($conn->connect_error) {
          die("Échec de la connexion : " . $conn->connect_error);
      }
 
-     // Requête pour récupérer les jouets
+     // Recuperer les jouet
      $result = $conn->query("SELECT * FROM products");
 
      echo "<h1>Catalogue WoodyToys - Groupe L2-4</h1>";
@@ -468,7 +470,8 @@ Puisque nous avons besoin de deux processus/services différents, nous allons re
      -v ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/html:/var/www/html \
      mon-php-fpm
 
-**Vérification de l'IP**
+
+**Connaitre l ip**
 
       docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' php-server-tp5
 
@@ -519,17 +522,13 @@ http://www.l2-4.ephec-ti.be/products.php
 <img width="852" height="457" alt="image" src="https://github.com/user-attachments/assets/27e68b9b-e622-43fa-b83f-3c5af5f6b679" />
 
 
+**Quelle procédure de validation permet de s'assurer que le site web est bien connecté à la base de données ?**
 
-**Quelle procédure de validation permet de s’assurer que le site web est bien connecté à la base de données?** 
+La procédure et de remplacer phpinfo() par un script SQL pour tester la liaison avec le conteneur Maria db.
 
+**Quels scénarii de test, devrait comporter cette procédure ?**
 
-La procédure qui est de remplacer phpinfo() par un script SQL mysqli pour tester la liaison avec le container MariaDB. 
-
-**Quel(s) scénarii de test devrait comporter cette procédure?**
-
-
-Les scénarii doivent valider la connectivité réseau sur le port 3306, l'authentification SQL et l'affichage des données de la table products.
-
+Les scénarii doivent testez le réseau sur le port 30306 et aussi, valider l'authentification SQL et l'affichage de données. Product.
 
 
 
