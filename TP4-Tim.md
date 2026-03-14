@@ -616,6 +616,12 @@ Pour cela, on modifi le fichier named.conf dans dns/conf/named.conf pour ajouter
 
 
 
+
+
+
+
+
+
 # **Guide et info pour le groupe**
 
 **Arboressence des fochiers**
