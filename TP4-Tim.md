@@ -650,3 +650,174 @@ README.md Guide d'installation rapide Tout le groupe
 
       su - user
 
+
+
+
+
+
+
+
+## **Récap des lignes de codes**
+
+**Se connecter au VPS**
+
+     ssh -p 54321 debian@91.134.138.162
+
+Timo2006$$$$
+
+**Arrêter un DNS existant**
+
+Si bind tourne :
+
+     sudo systemctl stop bind9
+
+ou vérifier :
+
+     sudo ss -tulnp | grep :53
+
+Voir les containers en cours utilisation
+
+     docker ps
+
+**Supprimer un container**
+
+     docker rm -f  nomcontainerutilise
+
+**Créer le dossier du projet**
+
+     mkdir dns-test
+     cd dns-test
+
+**Créer les dossiers :**
+     mkdir conf
+     mkdir zones
+
+**Structure finale :**
+dns-test
+ ├ Dockerfile
+ ├ conf
+ │   └ named.conf
+ └ zones
+   |__db.l2-4.ephec-ti.be
+
+
+
+**Créer la configuration DNS**
+
+     named.conf
+     nano conf/named.conf
+
+**Contenu :**
+
+      options {
+         directory "/tmp";
+         recursion no;
+         allow-query { any; };
+         allow-query-cache { none; };
+         listen-on { any; };
+         listen-on-v6 { any; };
+     };
+
+     zone "l2-4.ephec-ti.be" {
+         type master;
+         file "/etc/bind/db.l2-4.ephec-ti.be";
+         allow-transfer { none; };
+     };
+
+**Créer le fichier de zone**
+
+     nano zones/db.l2-4.ephec-ti.be
+
+**Contenu :**
+
+     $TTL 86400
+     @   IN SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+             2026031501
+             3600
+             1800
+             604800
+             86400
+     )
+
+     @    IN NS ns.l2-4.ephec-ti.be.
+     ns   IN A 91.134.138.162
+     test IN A 91.134.138.162
+     www  IN A 91.134.138.162
+
+**Créer le Dockerfile**
+
+     nano Dockerfile
+
+**Contenu :**
+
+     FROM internetsystemsconsortium/bind9:9.18
+     COPY conf/named.conf /etc/bind/named.conf
+     COPY zones/db.l2-4.ephec-ti.be /etc/bind/db.l2-4.ephec-ti.be
+     RUN chmod 755 /etc/bind \
+          && chmod 644 /etc/bind/named.conf /etc/bind/db.l2-4.ephec-ti.be
+     ENTRYPOINT ["/usr/sbin/named"]
+     CMD ["-g", "-c", "/etc/bind/named.conf"]
+
+**Construire l’image Docker**
+
+     docker build -t dns-test .
+
+
+**Lancer le container DNS**
+
+**DNS utilise TCP et UDP**
+
+     docker run -d \
+     --name dns-test \
+     -p 53:53/udp \
+     -p 53:53/tcp \
+     dns-test
+
+**Vérifier que le container tourne**
+
+     docker ps éventuellement -a
+     docker logs dns-test
+
+**Tester le DNS**
+
+**Installer dig si besoin :**
+     sudo apt install dnsutils
+
+     dig @127.0.0.1 test.l2-4.ephec-ti.be
+     dig @91.134.138.162 test.l2-4.ephec-ti.be
+
+**Vérifier les logs (si problème)**
+
+     docker logs dns-test
+
+     docker rm -f dns-test
+
+     docker rm -f dns-test
+
+     docker run --rm --entrypoint /usr/sbin/named dns-test -g -c /etc/bind/named.conf
+
+     docker restart dns-test
+
+     docker stop web-server-tp5
+
+     rm -r nom_du_dossier
+
+http://test.l2-4.ephec-ti.be/
+
+
+
+**Modifier le html**
+
+     docker exec -i web-server-tp5 sh -c 'cat > /var/www/html/www/index.html' <<'EOF'
+     <!DOCTYPE html>
+     <html>
+     <head>
+     <meta charset="UTF-8">
+     <title>TP Nginx - Ephec</title>
+     </head>
+     <body>
+     <h1>Bienvenue sur test.l2-4.ephec-ti.be</h1>
+     <p>Page modifiée simplement depuis Docker.</p>
+     </body>
+     </html>
+     EOF
