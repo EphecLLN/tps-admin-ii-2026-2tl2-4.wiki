@@ -224,6 +224,43 @@ nano db/root.env
 MARIADB_ROOT_PASSWORD=Timo2006$$$$
 
 
+Pour reésoudre une errer on fait ca
+
+1. Arrêter le container actuel
+Bash
+docker stop mariadb-tp6
+2. Relancer MariaDB en mode "Skip Grant Tables"
+Cette commande lance un container temporaire qui ignore les mots de passe.
+
+Bash
+docker run -d --name mariadb-tmp --network tp6_fresh_backend -v tp6_mariadb_data:/var/lib/mysql mariadb:11.1 --skip-grant-tables --skip-networking
+3. Réinitialiser le mot de passe à l'intérieur
+Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
+
+Bash
+docker exec mariadb-tmp mariadb -u root -e "FLUSH PRIVILEGES; ALTER USER 'root'@'localhost' IDENTIFIED BY 'Timo2006\$\$\$\$'; ALTER USER 'root'@'%' IDENTIFIED BY 'Timo2006\$\$\$\$'; FLUSH PRIVILEGES;"
+4. Nettoyer et relancer proprement
+Bash
+docker stop mariadb-tmp
+docker rm mariadb-tmp
+docker start mariadb-tp6
+5. Tenter le Backup final
+Attends 5 secondes, puis lance la commande :
+
+Bash
+docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
+
+
+
+
+ls -lh backup_final_tp6.sql
+
+<img width="1151" height="51" alt="image" src="https://github.com/user-attachments/assets/4cdbc5ed-59ce-4bcb-b2de-6c5962bc4e22" />
+
+ON PENSSE A COMMIT
+
+
+
 
 
 
@@ -711,6 +748,94 @@ curl -k https://localhost:8443/www/check_db.php
 
 
 Actuellement, la solution est sécurisée au niveau applicatif (PHP n'est pas root), mais au niveau système, un administrateur peut encore voir les mots de passe en clair avec docker inspect. Pour corriger cela, il faudrait utiliser des Docker Secrets."
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **3.3. Backup de la DB**
+
+La prévention contre l’indisponibilité des données passe par la mise en place d’une solution de backup. Dans le cas de notre infrastructure Docker, on peut mettre deux choses en place :
+
+Garantir la persistance des données en plaçant les fichiers de la DB dans un volume. Les données resteront donc stockées sur l’hôte même en cas de suppression du container.
+Il est également possible d’exporter les données depuis le container vers un fichier sur l’hôte, à des fins de backup, tel que conseillé dans la [documentation de l’image Docker MariaDB](https://hub.docker.com/_/mysql/) :
+$ docker exec <container-name> mariadb-dump --all-databases -uroot -p"$MARIADB_ROOT_PASSWORD"'  > /some/path/on/your/host/all-databases.sql
+
+Ajoutez un volume pour le stockage des données MariaBD. Ces données se trouvent dans le répertoire /var/lib/mysql du container.
+Testez la commande mariadb-dump, et examinez le fichier obtenu.
+
+
+Notez qu’il existe également un système de backup basé sur un service parallèle : MariaDB Backup. Une image Docker existe également pour ce service : mariadb-backup. Néanmoins, ce système sort du cadre de ce cours.
+
+
+
+1. Accéder et modifier le docker-compose.yaml
+C'est ici que tu ajoutes le volume pour la persistance dans /var/lib/mysql.
+
+Bash
+# Se placer dans le bon dossier
+cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+
+# Ouvrir le fichier pour ajouter le volume
+nano docker-compose.yaml
+
+
+A jouter sos le service de mariadb
+
+volumes:
+      - ./db/sql/:/docker-entrypoint-initdb.d/
+      - ./mariadb/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf
+      - mariadb_data:/var/lib/mysql
+volumes:
+  mariadb_data:
+
+
+
+
+2. Appliquer les changements (Relancer l'infra)
+Comme tu as modifié la structure (ajout d'un volume), il faut recréer les containers.
+
+Bash
+# Relancer les containers
+docker compose -p tp6 up -d --build
+
+# Ton correctif réseau habituel (indispensable pour que PHP parle à MariaDB)
+docker network connect tp6_fresh_backend php-tp6
+
+export DOCKER_API_VERSION=1.41
+
+
+# 1. On force l'arrêt et la suppression des réseaux orphelins
+docker compose -p tp6 down --remove-orphans
+
+# 2. On relance avec l'API forcée en 1.41
+docker compose -p tp6 up -d --build
+
+# 3. On reconnecte le réseau (ton fix habituel)
+docker network connect tp6_fresh_backend php-tp6
+
+<img width="1498" height="672" alt="image" src="https://github.com/user-attachments/assets/a674ac79-d63f-410a-9848-2b0049be3cce" />
+
+<img width="1674" height="280" alt="image" src="https://github.com/user-attachments/assets/7b9a058c-517d-4fed-850f-355b8ddd9ec8" />
+
+
+docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
+
+# Vérification du fichier
+ls -lh backup_final_tp6.sql
+
+
+
+
+
 
 
 
