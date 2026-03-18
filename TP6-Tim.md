@@ -976,3 +976,71 @@ L'identité n'est pas prouvée : N'importe qui peut générer un certificat auto
 
 
 
+
+
+
+## **4.1.2. Configuration de Nginx en HTTPS pour le virtualhost www**
+
+Trois éléments doivent être configurés pour permettre l’HTTPS pour le virtualhost www:
+
+La redirection de tout le trafic du port 80 vers le port 443 :
+server { 
+listen 80; 
+server_name www.lx-y.ephec-ti.be.; 
+return 301 https://$host$request_uri; 
+}
+
+Une seconde configuration pour le virtualhost, cette fois sur le port 443 :
+server { 
+listen 443 ssl; 
+server_name www.lx-y.ephec-ti.be.; 
+... 
+}
+
+L’emplacement de la clé privée et du certificat au niveau du bloc du port 443 :
+ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
+ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+
+Configurez votre serveur NGINX pour qu’il sécurise le traffic sur le site wwwavec un certificat auto-signé.
+
+
+
+. Modifier le docker-compose.yamlnginx:
+
+    build: ./nginx
+    container_name: nginx-tp6
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./html/:/var/www/html/
+      - ./nginx/ssl:/etc/nginx/ssl # <--- AJOUTE CETTE LIGNE
+    networks:
+      - frontend
+    depends_on:
+      - php
+
+Pour que Nginx prenne en compte ces nouveaux volumes, tu dois redémarrer tes containers :
+
+Bash
+# 1. On applique les changements
+export DOCKER_API_VERSION=1.41
+docker compose -p tp6 up -d --build
+
+# 2. Ton correctif réseau habituel (Le pont entre PHP et la DB)
+docker network connect tp6_fresh_backend php-tp6
+
+Test
+
+docker exec nginx-tp6 ls -l /etc/nginx/ssl
+
+<img width="1289" height="170" alt="image" src="https://github.com/user-attachments/assets/22b0b746-c411-46bc-a682-65e120863344" />
+
+
+
+
+docker exec nginx-tp6 nginx -t
+
+<img width="1192" height="74" alt="image" src="https://github.com/user-attachments/assets/67d3552c-af91-457c-ae7f-5c8434d6198b" />
+
+
