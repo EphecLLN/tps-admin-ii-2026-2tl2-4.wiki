@@ -1105,63 +1105,129 @@ Assurez-vous d’avoir le répertoire /etc/letsencrypt/monté sur un volume (bin
 
 
 
-Modification du Dockefile
-
-FROM nginx:latest
-
-# Installation de certbot et du plugin nginx
-RUN apt-get update && apt-get install -y \
-    certbot \
-    python3-certbot-nginx \
-    && rm -rf /var/lib/apt/lists/*
-
-# On garde tes copies de config si nécessaire
-COPY default.conf /etc/nginx/conf.d/default.conf
 
 
-Modification du dockerfile 
-services:
-  nginx:
-    build: ./nginx
-    container_name: nginx-tp6
-    # Let's Encrypt a besoin du port 80 pour valider que tu es le proprio du domaine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./html:/var/www/html
-      - ./nginx/letsencrypt:/etc/letsencrypt # Stockage persistant des certificats
-    networks:
-      - frontend
-    depends_on:
-      - php
-
-  php:
-    build: ./php
-    container_name: php-tp6
-    volumes:
-      - ./html:/var/www/html
-    networks:
-      - frontend
-
-  mariadb:
-    image: mariadb:11.1
-    container_name: mariadb-tp6
-    env_file:
-      - db.env
-    volumes:
-      - mariadb_data:/var/lib/mysql
-    networks:
-      - frontend
-
-networks:
-  frontend:
-    external: true # Utilise ton réseau existant ou retire 'external' si tu veux qu'il le crée
-
-volumes:
-  mariadb_data:
+1. La Configuration Finale (nginx-full.conf)
 
 
+cat << 'EOF' > /home/user/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx/nginx-full.conf
+events {
+    worker_connections 1024;
+}
+
+http {
+    include       /etc/nginx/mime.types;
+    default_type  application/octet-stream;
+
+    server {
+        listen 80;
+        server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
+
+        # Indispensable pour le challenge Let's Encrypt
+        location /.well-known/acme-challenge/ {
+            root /var/www/html;
+        }
+
+        location / {
+            return 301 https://$host$request_uri;
+        }
+    }
+
+    server {
+        listen 443 ssl;
+        server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
+
+        # Ces lignes ont été mises à jour par Certbot
+        ssl_certificate /etc/letsencrypt/live/www.l2-4.ephec-ti.be/fullchain.pem;
+        ssl_certificate_key /etc/letsencrypt/live/www.l2-4.ephec-ti.be/privkey.pem;
+
+        root /var/www/html;
+        index index.php index.html;
+
+        location / {
+            root /var/www/html/www;
+            try_files $uri $uri/ =404;
+        }
+
+        location /blog {
+            alias /var/www/html/blog/;
+            index index.html;
+            try_files $uri $uri/ =404;
+        }
+
+        location ~ \.php$ {
+            root /var/www/html/www;
+            include fastcgi_params;
+            fastcgi_pass php:9000;
+            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        }
+    }
+}
+EOF
+
+2. Commande pour obtenir le certificat
+
+Après avoir relancé le container en mode "écriture" (sans le :ro), voici la commande qui a généré les fichiers :
+
+Bash
+docker exec -it web-server-tp5 certbot --nginx -d www.l2-4.ephec-ti.be -d l2-4.ephec-ti.be
+3. Les tests de validation (curl)
+Voici les commandes à lancer pour prouver au prof que tout est OK.
+
+A. Vérifier que le certificat est bien signé par Let's Encrypt (et plus par toi) :
+
+Bash
+docker exec web-server-tp5 openssl x509 -in /etc/letsencrypt/live/www.l2-4.ephec-ti.be/cert.pem -text -noout | grep "Issuer"
+Résultat attendu : Issuer: C=US, O=Let's Encrypt, CN=E7 (ou R3).
+
+<img width="1399" height="87" alt="image" src="https://github.com/user-attachments/assets/77377c70-35ba-41eb-8f1f-d78b213310fd" />
+
+
+
+B. Tester l'accès HTTPS au catalogue (WoodyToys) :
+
+Bash
+curl -kI https://www.l2-4.ephec-ti.be/products.php
+Résultat attendu : HTTP/1.1 200 OK + X-Powered-By: PHP/8.3.x.
+
+<img width="1530" height="186" alt="image" src="https://github.com/user-attachments/assets/253c8786-6ea5-4a97-adb7-81b99d477dbe" />
+
+
+C. Tester l'accès HTTPS au Blog :
+
+Bash
+curl -kI https://www.l2-4.ephec-ti.be/blog/index.html
+Résultat attendu : HTTP/1.1 200 OK.
+
+<img width="1724" height="277" alt="image" src="https://github.com/user-attachments/assets/890787f8-71f2-4c32-95c0-352718bd5156" />
+
+
+D. Tester la redirection automatique (HTTP -> HTTPS) :
+
+Bash
+curl -I http://www.l2-4.ephec-ti.be/
+
+
+<img width="1278" height="217" alt="image" src="https://github.com/user-attachments/assets/4513824d-757e-4f7e-8d78-6e2c54f1eb6e" />
+
+
+Certificat obten
+
+<img width="1919" height="554" alt="image" src="https://github.com/user-attachments/assets/e91e694f-4af7-41c1-88dc-365daddc41de" />
+
+
+
+
+Certificat obten
+
+<img width="1919" height="554" alt="image" src="https://github.com/user-attachments/assets/e91e694f-4af7-41c1-88dc-365daddc41de" />
+
+
+
+
+Certificat obtenu
+
+<img width="1886" height="557" alt="image" src="https://github.com/user-attachments/assets/318eb803-d3fe-42de-9cfd-350bfe744392" />
 
 
 
