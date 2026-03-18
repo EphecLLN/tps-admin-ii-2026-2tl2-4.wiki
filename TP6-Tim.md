@@ -319,7 +319,12 @@ docker compose -p tp6 down
 export DOCKER_API_VERSION=1.41
 docker compose -p tp6 up -d
 
+docker network connect tp6_fresh_backend php-tp6
 
 
 
+curl -kI https://localhost:8443/www/products.php
+
+
+<img width="996" height="176" alt="image" src="https://github.com/user-attachments/assets/9ee3c77a-7490-4abd-856d-d241b034a66c" />
 
