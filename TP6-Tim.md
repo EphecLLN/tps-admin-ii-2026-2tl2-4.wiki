@@ -178,8 +178,9 @@ services:
 
 networks:
   frontend:
+    name: tp6_fresh_frontend
   backend:
-
+    name: tp6_fresh_backend
 
 
 
