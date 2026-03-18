@@ -30,12 +30,16 @@ services :
     volumes: 
       - ./db/sql/:/docker-entrypoint-initdb.d/  #MariaDB container automatically loads SQL script at startup
 
-  php: 
-    build: php
-    volumes: 
+php:
+    build: ./php
+    container_name: php-tp6
+    volumes:
       - ./html/:/var/www/html/
-    env_file: 
+    env_file:
       - db.env
+    networks:
+      - frontend
+      # <-- On a enlevé le backend ici !
 
 Quelques remarques concernant ce fichier Docker Compose :
 
