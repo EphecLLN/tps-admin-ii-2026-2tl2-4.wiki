@@ -1,5 +1,9 @@
 ## **TP6 : Sécurisation du service web public**
 
+# **Deso pour la mise en page, je la ferai plus tard**
+
+
+
 **Introduction**
 
 La semaine passée, nous avons mis en place un service web public composé de deux virtual hosts, dont l’un utilise des pages générées dynamiquement en exploitant des données dans une base de données.
@@ -1308,4 +1312,41 @@ dig @localhost _acme-challenge.l2-4.ephec-ti.be TXT
 
 <img width="1603" height="524" alt="image" src="https://github.com/user-attachments/assets/e41ecc0e-9a36-48e1-a6ae-b10837e5f363" />
 
+
+
+
+
+
+
+
+## **4.4. Révocation de certificat**
+
+
+Lorsque des changements interviennent dans la gestion d’une entreprise qui entraînent la modification d’informations du certificat, ou lorsque la clé privée de ce dernier est compromise, il faut pouvoir signaler à l’autorité de certification qu’un certificat n’est plus valide avant la fin de sa période de validité, afin d’éviter toute utilisation frauduleuse. On parle alors de révocation de certificat. L’autorité de certificat ajoute alors le certificat à sa liste de certificats révoqués (CRL).
+
+Dans le cas de certificats Let’s Encrypt, la commande cerbotnous permet à nouveau d’effectuer facilement l’opération :
+
+certbot revoke --cert-name example.com --reason keycompromise
+
+
+
+1. La commande de révocation (Pratique)
+Puisque ton certificat Let's Encrypt est installé dans ton container web-server-tp5, lance la commande suivante pour révoquer le certificat que nous avons obtenu à l'étape 4.2 :
+
+Révocation réussie : Le certificat pour www.l2-4.ephec-ti.be est désormais invalidé auprès des serveurs de Let's Encrypt.
+
+Sécurité : L'utilisation de l'argument --reason keycompromise est la procédure standard lorsqu'on suspecte que la clé privée n'est plus sûre.
+
+Nettoyage : Tu as profité de l'outil pour supprimer les fichiers dans /etc/letsencrypt/, évitant ainsi toute confusion lors d'une future demande de certificat.
+
+
+
+Bash
+docker exec -it web-server-tp5 certbot revoke \
+  --cert-name www.l2-4.ephec-ti.be \
+  --reason keycompromise
+
+Certificat supptrimer
+
+<img width="1762" height="650" alt="image" src="https://github.com/user-attachments/assets/e6110042-d1c0-4374-969c-af190e4d835d" />
 
