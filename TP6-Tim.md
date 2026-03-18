@@ -605,3 +605,108 @@ docker network connect tp6_fresh_backend php-tp6
 docker ps
 
 
+
+
+
+
+## **3.2. Configuration d’un utilisateur non privilégié**
+
+En sécurité, le principe du moindre privilège consiste à ne donner que les accès minimaux requis pour le fonctionnement d’un service. Notre configuration initiale de l’accès Web/DB ne respecte pas ce principe : le script PHP utilise l’utilisateur rootpour se connecter au SGBD, alors qu’il n’a besoin que d’un accès en lecture à la table Productsde la DB woodytoys! Nous allons à présent travailler avec un autre utilisateur, dont nous ajusterons les privilèges en fonction des besoins.
+
+Pour définir dans le SGBDP MariaDB un nouvel utilisateur et limiter ses accès, on utilisera ces deux instructions ;
+
+CREATE USER 'wt-user'@'php' IDENTIFIED BY 'wt-pwd';
+GRANT SELECT ON `woodytoys`.* TO 'wt-user'@'php';
+
+Notez que lors de la création de l’utilisateur, on peut spécifier le nom ou l’IP de l’hôte depuis lequel cet utilisateur peut contacter la DB. Ici, on va s’assurer que cet utilisateur ne peut effectuer de requêtes que depuis le container PHP.
+
+Attention : pour pouvoir utiliser le nom du container php, il faudra autoriser la résolution de noms dans la configuration mariadb:
+
+[mariadb]
+disable-skip-name-resolve=1
+
+Au niveau des accès, il ne doit avoir qu’un accès en lecture à la table woodytoysafin de pouvoir afficher la liste des produits. On ne lui accordera donc que la possibilité d’effectuer des SELECT.
+
+Ajoutez la création et la définition des droits d’accès de cet utilisateur dans le script SQL lancé au démarrage du container mariadb
+Définissez les variables d’environnement MARIADB_USERet MARIADB_PASSWORD dans votre fichier db.env, puis modifiez le script PHP pour qu’il utilise ces valeurs au lieu de l’utilisateur et du mot de passe root
+Réactivez la résolution de nom dans MariaDB en ajoutant les lignes de configuration dans un fichier my-resolve.cnf, que vous monterez via un bind mount dans le container sur le fichier /etc/mysql/conf.d/my-resolve.cnf
+Nous avons ici utilisé des variables d’environnement pour transmettre les paramètres d’authentification. Néanmoins, ces derniers se retrouvent en clair dans :
+
+les fichiers .env
+le fichier contenant la configuration et l’insertion de données dans la DB (woodytoys.sql) De plus, les variables d’environnement restent visibles via les commandes Docker. Testez par exemple docker inspect mariadb, et observez la section Config -> Env : les variables d’environnements sont visibles en clair, en ce compris le mot de passe root de la DB! Pour mitiger ce problème d’informations de configuration sensibles, Docker Compose propose une [manière de gérer les secrets](https://docs.docker.com/compose/use-secrets/), mais nous ne les explorerons pas dans le cadre de ce TP.
+
+
+
+
+# Se placer dans le dossier du projet
+cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+
+# Lancer la construction et le démarrage des containers
+docker compose -p tp6 up -d --build
+
+# Action de sécurité : Connecter manuellement PHP au réseau privé de la DB
+# (Nécessaire sur ce VPS pour bypasser le conflit DNS)
+docker network connect tp6_fresh_backend php-tp6
+
+
+
+# TEST 1 : Vérifier que Nginx voit PHP (DMZ fonctionnelle)
+docker exec nginx-tp6 ping -c 2 php-tp6
+
+# TEST 2 : Vérifier que PHP voit la DB (Accès aux données)
+docker exec php-tp6 ping -c 2 mariadb-tp6
+
+# TEST 3 : Preuve de sécurité (Isolation totale)
+# Nginx ne doit PAS pouvoir joindre la base de données.
+docker exec nginx-tp6 ping -c 2 mariadb-tp6
+# Résultat attendu : "ping: bad address 'mariadb-tp6'"
+
+
+<img width="1555" height="477" alt="image" src="https://github.com/user-attachments/assets/f886b310-9ff2-4f0b-b450-b9bdb6327e92" />
+
+# Lister les ports ouverts sur le VPS
+docker ps --format "table {{.Names}}\t{{.Ports}}"
+
+<img width="1348" height="162" alt="image" src="https://github.com/user-attachments/assets/458aa67a-6351-4fc7-b335-d7bb9eea7b02" />
+
+# Tester l'en-tête HTTP (le -k ignore l'alerte du certificat auto-signé)
+curl -kI https://localhost:8443/www/products.php
+
+
+<img width="1413" height="225" alt="image" src="https://github.com/user-attachments/assets/567688bc-2c85-4169-9d17-d69b84762a7e" />
+
+
+
+
+
+# 1. Recrée le fichier de test au bon endroit
+cat <<EOF > html/www/check_db.php
+<?php
+\$dbhost = getenv('MARIADB_HOST');
+\$dbuser = getenv('MARIADB_USER');
+\$dbpass = getenv('MARIADB_PASSWORD');
+\$dbname = getenv('MARIADB_DATABASE');
+\$c = mysqli_connect(\$dbhost, \$dbuser, \$dbpass, \$dbname);
+\$res = mysqli_query(\$c, "SELECT USER();");
+\$row = mysqli_fetch_row(\$res);
+echo "Connecté en tant que : " . \$row[0];
+?>
+EOF
+
+# 2. Relance le test (le -k ignore le certificat auto-signé)
+curl -k https://localhost:8443/www/check_db.php
+
+# 3. Supprime-le après (Sécurité !)
+rm html/www/check_db.php
+
+
+
+
+# Vérifier quel utilisateur est réellement connecté via PHP
+# (En utilisant ton fichier de test temporaire)
+curl -k https://localhost:8443/www/check_db.php
+
+<img width="1290" height="41" alt="image" src="https://github.com/user-attachments/assets/2ba06cb0-2db4-4d8e-ab54-876156044eea" />
+
+
+
