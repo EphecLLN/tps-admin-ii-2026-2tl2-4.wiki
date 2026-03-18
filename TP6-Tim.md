@@ -373,6 +373,8 @@ Vérifiez via netstat, nmapet docker psque seuls les ports nécessaires sont pub
 
 
 
+Comme nous avpns deja bien configugre le fchier dckercoposetaml il y apas besoi, ici nous avaons juste a fare des test
+
 Cette commande affiche une liste simplifiée des containers avec leur nom et les ports réseaux qu'ils utilisent.
 
 
@@ -407,6 +409,36 @@ https://91.134.138.162:8443/www/check_db.php
 
 
 rm html/www/check_db.php
+
+
+
+
+
+
+
+
+
+
+
+## **3. Sécurisation des données**
+
+
+Les données sont la plupart du temps un des assets les plus importants d’une entreprise. Leur intégrité, leur confidentialité et leur disponibilité doivent être particulièrement protégées. Notre infrastructure actuelle mérite quelques contre-mesures supplémentaires à ce niveau.
+
+Dans notre cas pratique, nous avons une base de données qui est destinée à recevoir de nombreuses données essentielles pour l’entreprise : l’état des stocks, les commandes des clients, les coordonnées de ces derniers, etc. Cette DB n’a besoin d’être contactée que pour deux raisons :
+
+par le serveur php, pour la récupération des données,
+et éventuellement par un administrateur pour des raisons de maintenance.
+Le principe du moindre privilège nous dicte donc d’empêcher toute connexion autre que ces deux là. Pour cela, plusieurs options sont possibles :
+
+Empêcher l’accès réseau par d’autres containers par la ségrégation dans un subnet dédié
+Configurer la base de données pour limiter les connexions à des IPs et utilisateurs spécifiques.
+(Notez que ces principes s’appliquent de manière similaire dans une situation non conteneurisée. )
+
+
+
+
+
 
 
 
