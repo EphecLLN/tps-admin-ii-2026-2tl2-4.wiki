@@ -331,3 +331,86 @@ https://91.134.138.162:8443/www/products.php
 <img width="1893" height="789" alt="image" src="https://github.com/user-attachments/assets/0c5d7772-f163-474a-ad14-992b667e91f1" />
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **2. Sécurisation serveur**
+
+La première étape consiste à sécuriser le(s) serveur(s) impliqué(s) dans notre service web, via le [hardening](https://en.wikipedia.org/wiki/Hardening_(computing)), afin de diminuer la surface d’attaque.
+
+Pour rappel, cela consiste entre autres à, pour chaque serveur impliqué :
+
+mettre à jour régulièrement tous les logiciels et dépendances pour disposer des derniers patchs de sécurité,
+supprimer tout logiciel, service et/ou fonctionnalité inutile,
+s’assurer que seuls les services nécessaires sont à l’écoute sur les ports TCP/UDP,
+mettre en place des outils de protection tels que des firewalls ou Fail2Ban.
+Dans notre cas de figure, nous utilisons une couche d’abstraction avec la conteneurisation. Il faut donc appliquer la procédure à plusieurs niveaux :
+
+au plus haut niveau, à savoir le VPS. Cela est normalement fait depuis le TP3.
+au niveau de la couche intermédiaire (Docker Engine) : assurez-vous d’utiliser une version à jour.
+au niveau des containers :
+Assurez-vous d’utiliser des images à jour (mais évitez la version taggée latest, qui pourrait manquer de stabilité pour un usage en production).
+Vérifiez l’origine des images utilisées (certains outils existent pour en vérifier les vulnérabilités).
+Assurez vous de ne publier de ports qu’en cas d’absolue nécessité. Dans notre cas, seul le serveur nginxa besoin d’être contacté depuis l’extérieur. La dbet le container phpdoivent rester isolés.
+au niveau des configurations des services à l’intérieur des containers : n’utilisez jamais de configuration “à l’aveugle” : vous devez comprendre chaque ligne de configuration utiliée et pouvoir justifier son utilité.
+au niveau du code applicatif : dans le cas du web, de nombreuses vulnérabilités sont liées au code, donnant lieu par exemple aux attaques par injection. Les menaces et contre-mesures spécifiques à cette thématiques seront explorées dans le cours Dev III.
+Vérifiez que la sécurisation de votre VPS est assurée (cfr TP3)
+Vérifiez que vous utilisez des images officielles et exemptes de vulnérabiltiés, en évitant le tag latest
+Vérifiez via netstat, nmapet docker psque seuls les ports nécessaires sont publiés et accessibles depuis l’extérieur de votre VPS (au stade actuel : uniquement le port TCP 80 pour le service web)
+
+
+
+
+
+Cette commande affiche une liste simplifiée des containers avec leur nom et les ports réseaux qu'ils utilisent.
+
+
+docker ps --format "table {{.Names}}\t{{.Ports}}"
+
+<img width="1353" height="148" alt="image" src="https://github.com/user-attachments/assets/8ba826d0-ea63-4043-936b-23efd34dbdff" />
+
+
+
+
+oN VA FAIRE UN TEST POUR VOIR AVEX QUI EONT EST concetr
+
+nano html/www/check_db.php
+
+<?php
+$dbhost = getenv('MARIADB_HOST');
+$dbuser = getenv('MARIADB_USER');
+$dbpass = getenv('MARIADB_PASSWORD');
+$dbname = getenv('MARIADB_DATABASE');
+
+$c = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname);
+$res = mysqli_query($c, "SELECT USER(), CURRENT_ROLE();");
+$row = mysqli_fetch_row($res);
+echo "Connecté en tant que : " . $row[0];
+?>
+
+https://91.134.138.162:8443/www/check_db.php
+
+
+<img width="1267" height="163" alt="image" src="https://github.com/user-attachments/assets/01825f91-0322-4c98-a996-38cbf459af03" />
+
+
+
+rm html/www/check_db.php
+
+
+
+
+
+
+
