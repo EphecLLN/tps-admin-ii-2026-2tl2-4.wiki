@@ -1044,3 +1044,124 @@ docker exec nginx-tp6 nginx -t
 <img width="1192" height="74" alt="image" src="https://github.com/user-attachments/assets/67d3552c-af91-457c-ae7f-5c8434d6198b" />
 
 
+
+"L'infrastructure est désormais entièrement sécurisée :
+
+Redirection Port 80 : Garantie que personne ne navigue en clair.
+
+Chiffrement Port 443 : Utilisation du protocole TLS pour protéger les données.
+
+Validation : Les tests de configuration Nginx confirment l'intégrité de la mise en place.
+
+L'ensemble du TP6 est maintenant déployé et fonctionnel."
+
+
+
+
+
+
+
+
+
+
+## **4.2. Obtention d’un certificat Let’s Encrypt pour le site www**
+
+
+La communication vers notre service web est à présent sécurisée, mais le certificat utilisé n’est pas considéré comme fiable par les navigateurs, et à raison. Nous allons corriger ça en faisant signer cette fois notre certificat non pas par notre propre clé privée, mais par la clé privée d’une autorité de certification reconnue, Let’s Encrypt. Ce CA permet l’acquisition (et le renouvellement) automatisée d’un certificat signé grâce au protocole ACME et à l’outil certbot.
+
+Nous utiliserons l’outil certbotdirectement sur notre container nginx. Une alternative aurait été d’utiliser le container Docker certbot, mais ce n’est pas la procédure recommandée.
+
+L’outil certbotva effectuer les étapes suivantes pour générer une demande de certificat et obtenir le certificat signé auprès de l’autorité de certification :
+
+Générer les clés publique et privée
+Générer la demande de certificat et l’envoyer au CA
+Récupérer une liste de challenges (voir : https://letsencrypt.org/docs/challenge-types/) contenant un token unique
+Répondre à un de ces challenges afin de prouver la légitimité sur le certificat. Ce challenge consiste en général à publier le token fourni par l’autorité de certification sur une URL données du serveur web (challenge http-01), ou à insérer un record TXT contenant ce token dans la zone DNS (challenge dns-01).
+Une fois le challenge rempli, récupérer le certificat signé et modifier la configuration nginxpour que ce dernier en tienne compte.
+Configurer votre site en HTTPS avec un certificat signé par Let’s Encrypt en effectuant les opérations suivantes dans votre container nginx :
+
+Installez certbot et son module nginx : apt install certbot python3-certbot-nginx
+Pour obtenir vos certificats : Lancez la commande certbot --nginx -d www.lx-y.ephec-ti.be.
+Examinez les logs dans le fichier /var/log/letsencrypt/letsencrypt.log
+Trouvez les trois challenges ACME proposés par let’s encrypt, et le token utilisé
+Trouvez la configuration nginx temporaire utilisée par certbot pour répondre au challenge
+Quelle est l’URL où se trouve le token sur votre serveur nginx?
+Voyez-vous le certificat reçu? De combien de parties se compose-t-il?
+Où sont stockés les fichiers du certificat et de la clé privée générées par certbot?
+Vérifiez votre configuration nginx: qu’est ce qui a changé?
+Vérifiez si votre site web possède à présent un certificat signé par Let’s Encrypt et s’il est accepté par votre navigateur
+Examinez le certificat reçu avec l’outil OpenSSL, et identifiez les champs indiquant la signature du CA.
+Vérifiez également le statut HTTPS du second Virtual Host : blog.lx-y.ephec-ti.be. Que se passe-t-il? Comment pouvez-vous corriger ça ?
+Vous avez pu noter qu’un certificat a une date de péremption. Pour le renouveler, on peut utiliser la commande certbot renew.
+
+Actuellement, nous avons créé nos certificats “à la main”. Nous pourrions optimiser cette procédure pour l’adapter à notre environnement Docker : automatisation de certaines étapes, accès aux certificats générés, …
+
+On pourrait par exemple imaginer automatiser l’obtention des certificats dans le Dockerfile, mais les implications sont complexes, et il faut notamment tenir compte d’un taux limité de requêtes de certificats auprès de Let’s Encrypt. Nous allons donc nous contenter dans ce cours de faire les demandes et renouvellement à la main, grâce à des docker compose exec. Facilitons nous néanmoins un peu la tâche pour la suite des TPs avec les manipulations suivantes :
+
+Déplacez les instructions d’installation de certbotdans le Dockerfile de votre container nginx
+Assurez-vous d’avoir le répertoire /etc/letsencrypt/monté sur un volume (bind mount pour pouvoir examiner les fichiers produits), afin de rendre vos certificats persistants et de pouvoir y accéder en dehors du container nginx.
+
+
+
+
+
+Modification du Dockefile
+
+FROM nginx:latest
+
+# Installation de certbot et du plugin nginx
+RUN apt-get update && apt-get install -y \
+    certbot \
+    python3-certbot-nginx \
+    && rm -rf /var/lib/apt/lists/*
+
+# On garde tes copies de config si nécessaire
+COPY default.conf /etc/nginx/conf.d/default.conf
+
+
+Modification du dockerfile 
+services:
+  nginx:
+    build: ./nginx
+    container_name: nginx-tp6
+    # Let's Encrypt a besoin du port 80 pour valider que tu es le proprio du domaine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./html:/var/www/html
+      - ./nginx/letsencrypt:/etc/letsencrypt # Stockage persistant des certificats
+    networks:
+      - frontend
+    depends_on:
+      - php
+
+  php:
+    build: ./php
+    container_name: php-tp6
+    volumes:
+      - ./html:/var/www/html
+    networks:
+      - frontend
+
+  mariadb:
+    image: mariadb:11.1
+    container_name: mariadb-tp6
+    env_file:
+      - db.env
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    networks:
+      - frontend
+
+networks:
+  frontend:
+    external: true # Utilise ton réseau existant ou retire 'external' si tu veux qu'il le crée
+
+volumes:
+  mariadb_data:
+
+
+
+
+
