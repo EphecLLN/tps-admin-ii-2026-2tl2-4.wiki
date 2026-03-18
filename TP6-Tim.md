@@ -240,18 +240,13 @@ MARIADB_PASSWORD=Timo2006$$$$
 MODIFICATION DUHTML dans html/www/products.php
 
 <?php
-// --- CONFIGURATION DE LA CONNEXION (SÉCURISÉE TP6) ---
-// On récupère les variables définies dans le fichier db.env via Docker
-$dbhost = getenv('MARIADB_HOST');     // Récupère "mariadb"
-$dbname = getenv('MARIADB_DATABASE'); // Récupère "woodytoys"
-$dbuser = getenv('MARIADB_USER');     // Récupère "woodytoys"
-$dbpass = getenv('MARIADB_PASSWORD'); // Récupère ton mot de passe secret
+$dbhost = getenv('MARIADB_HOST');
+$dbname = getenv('MARIADB_DATABASE');
+$dbuser = getenv('MARIADB_USER');
+$dbpass = getenv('MARIADB_PASSWORD');
 
-// Tentative de connexion
 $connect = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname) 
-    or die("Erreur : Impossible de joindre la base de données sur l'hôte '$dbhost'");
-
-// Requête SQL
+    or die("Erreur de connexion");
 $result = mysqli_query($connect, "SELECT id, product_name, product_price FROM products");
 ?>
 
@@ -317,6 +312,7 @@ sudo rm -f /etc/resolv.conf
 
 docker compose -p tp6 down
 export DOCKER_API_VERSION=1.41
+docker exec nginx-tp6 ping mariadb-tp6
 docker compose -p tp6 up -d
 
 docker network connect tp6_fresh_backend php-tp6
