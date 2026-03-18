@@ -332,3 +332,6 @@ curl -kI https://localhost:8443/www/products.php
 
 https://91.134.138.162:8443/www/products.php
 
+<img width="1893" height="789" alt="image" src="https://github.com/user-attachments/assets/0c5d7772-f163-474a-ad14-992b667e91f1" />
+
+
