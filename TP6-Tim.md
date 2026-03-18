@@ -279,6 +279,14 @@ $result = mysqli_query($connect, "SELECT id, product_name, product_price FROM pr
 
 
 
+sudo rm -f /etc/resolv.conf
+
+
+export DOCKER_API_VERSION=1.41
+docker compose up -d --build
+echo "nameserver 8.8.8.8" | sudo tee /etc/resolv.conf
+
+
 
 
 
