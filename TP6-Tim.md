@@ -229,7 +229,7 @@ MARIADB_ROOT_PASSWORD=Timo2006$$$$
 
 nano db.env
 
-MARIADB_HOST=mariadb
+MARIADB_HOST=mariadb-tp6
 MARIADB_DATABASE=woodytoys
 MARIADB_USER=woodytoys
 MARIADB_PASSWORD=Timo2006$$$$
@@ -327,4 +327,8 @@ curl -kI https://localhost:8443/www/products.php
 
 
 <img width="996" height="176" alt="image" src="https://github.com/user-attachments/assets/9ee3c77a-7490-4abd-856d-d241b034a66c" />
+
+
+
+https://91.134.138.162:8443/www/products.php
 
