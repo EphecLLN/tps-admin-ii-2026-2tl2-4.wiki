@@ -710,3 +710,9 @@ curl -k https://localhost:8443/www/check_db.php
 
 
 
+Actuellement, la solution est sécurisée au niveau applicatif (PHP n'est pas root), mais au niveau système, un administrateur peut encore voir les mots de passe en clair avec docker inspect. Pour corriger cela, il faudrait utiliser des Docker Secrets."
+
+
+
+
+
