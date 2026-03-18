@@ -14,23 +14,24 @@ Pour rappel, suite au TP5, voici l’infrastructure que vous devriez avoir confi
 
 **Votre fichier compose.yml correspondant à cette architecture devrait ressembler à ceci :**
 
-services : 
+
+
+
+services:
   nginx:
-    build: nginx
+    build: ./nginx
+    container_name: nginx-tp6
     ports:
-      - "80:80"
+      - "8080:80"
+      - "8443:443"
     volumes:
       - ./html/:/var/www/html/
+    networks:
+      - frontend
+    depends_on:
+      - php
 
-  mariadb: 
-    image: mariadb:11.1
-    env_file:
-      - db/root.env
-      - db.env
-    volumes: 
-      - ./db/sql/:/docker-entrypoint-initdb.d/  #MariaDB container automatically loads SQL script at startup
-
-php:
+  php:
     build: ./php
     container_name: php-tp6
     volumes:
@@ -39,7 +40,27 @@ php:
       - db.env
     networks:
       - frontend
-      # <-- On a enlevé le backend ici !
+
+  mariadb:
+    image: mariadb:11.1
+    container_name: mariadb-tp6
+    env_file:
+      - db/root.env
+      - db.env
+    volumes:
+      - ./db/sql/:/docker-entrypoint-initdb.d/
+    networks:
+      - backend
+
+networks:
+  frontend:
+    name: tp6_fresh_frontend
+  backend:
+    name: tp6_fresh_backend
+
+
+
+
 
 Quelques remarques concernant ce fichier Docker Compose :
 
