@@ -140,13 +140,13 @@ nano docker-compose.yaml
 
 
 
-
 services:
   nginx:
     build: ./nginx
+    container_name: nginx-tp6
     ports:
-      - "80:80"
-      - "443:443"
+      - "8080:80"
+      - "8443:443"
     volumes:
       - ./html/:/var/www/html/
     networks:
@@ -156,6 +156,7 @@ services:
 
   php:
     build: ./php
+    container_name: php-tp6
     volumes:
       - ./html/:/var/www/html/
     env_file:
@@ -166,6 +167,7 @@ services:
 
   mariadb:
     image: mariadb:11.1
+    container_name: mariadb-tp6
     env_file:
       - db/root.env
       - db.env
@@ -177,6 +179,9 @@ services:
 networks:
   frontend:
   backend:
+
+
+
 
 
 revenri dzn projent nignic
