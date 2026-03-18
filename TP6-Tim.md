@@ -1231,3 +1231,81 @@ Certificat obtenu
 
 
 
+
+
+
+
+## **4.3. Obtention manuelle d’un certificat pour le domaine**
+
+Actuellement, nous avons vu comment obtenir un certificat pour un domaine spécifique, ou plusieurs domaines. Dans certains cas, il peut être intéressant d’obtenir un certificat pour l’ensemble d’un domaine. Dans notre cas, cela signifie qu’on aimerait disposer d’un certificat couvrant *.lx-y.ephec-ti.be, avec l’astérisque indiquant que n’importe quel nom de domaine est inclut (donc pour nous, les hôtes wwwet blog). On appelle un tel certificat un certificat wildcard.
+
+Pour obtenir un tel certificat avec Let’s Encrypt, il faut utiliser le challenge DNS et non plus le challenge HTTP. En effet, il faut prouver qu’on a bien le contrôle sur le domaine, et plus simplement sur un ou plusieurs hôtes spécifiques. Le challenge consistera donc à insérer un record DNS dans la zone concernée.
+
+L’outil certbotpeut à nouveau nous aider, cette fois en mode manuel : il s’occupera d’aller récupérer le certificat une fois le challenge réussi, mais ne changera pas la configuration nginx.
+
+
+
+
+Pourquoi le challenge DNS ? Contrairement au challenge HTTP (qui vérifie un fichier sur un serveur spécifique), le challenge DNS prouve la propriété du domaine complet, ce qui est obligatoire pour les certificats Wildcard.
+
+Limitation technique : "Bien que le test local dig @localhost soit positif, la validation finale par Let's Encrypt peut échouer si le serveur DNS Bind9 n'est pas publiquement délégué par l'autorité supérieure (l'école)."
+
+Avantage du Wildcard : "Une fois le certificat obtenu, il suffit de configurer Nginx pour utiliser ce certificat unique pour tous les Virtual Hosts (www, blog, etc.), simplifiant grandement la gestion SSL."
+
+
+1. Le Concept
+Un certificat Wildcard (*.l2-4.ephec-ti.be) permet de sécuriser tous les sous-domaines (www, blog, mail, dev, etc.) avec un seul fichier. Pour l'obtenir, Let's Encrypt exige un challenge DNS (DNS-01) pour prouver que nous contrôlons la zone entière et pas seulement un dossier web.
+
+2. Étape 1 : Lancer la demande Certbot
+On demande à Certbot de générer un défi DNS sans modifier Nginx automatiquement.
+
+Bash
+docker exec -it web-server-tp5 certbot certonly --manual \
+  --preferred-challenges dns \
+  -d "*.l2-4.ephec-ti.be" -d "l2-4.ephec-ti.be"
+Résultat : Certbot s'arrête et donne un token (ex: GdDMMT...) à insérer dans le DNS. Il ne faut pas appuyer sur Entrée tout de suite.
+
+3. Étape 2 : Configurer le serveur Bind9
+Il faut ajouter le record TXT dans le fichier de zone pour répondre au challenge.
+
+Mise à jour du fichier de zone :
+
+Bash
+sudo tee /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be << 'EOF'
+$TTL    604800
+@       IN      SOA     ns1.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+                              2026031805 ; Serial incrémenté
+                         604800         ; Refresh
+                          86400         ; Retry
+                        2419200         ; Expire
+                         604800 )       ; Negative Cache TTL
+;
+@       IN      NS      ns1.l2-4.ephec-ti.be.
+ns1     IN      A       91.134.138.162
+www     IN      A       91.134.138.162
+blog    IN      A       91.134.138.162
+@       IN      A       91.134.138.162
+
+# Le record indispensable pour Let's Encrypt
+_acme-challenge IN TXT "GdDMMT_EdybrIxdv411JANgOf-qlqJtjGaRPzcyamb8"
+EOF
+Application et Permissions :
+
+Bash
+# S'assurer que Bind a le droit de lire le fichier
+sudo chmod 644 /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be
+
+# Redémarrer le service DNS
+docker restart bind9
+4. Étape 3 : Vérification et Preuve
+Avant de valider chez Certbot, on vérifie que notre serveur DNS local "voit" bien la modification.
+
+Commande de test :
+
+
+
+dig @localhost _acme-challenge.l2-4.ephec-ti.be TXT
+
+<img width="1603" height="524" alt="image" src="https://github.com/user-attachments/assets/e41ecc0e-9a36-48e1-a6ae-b10837e5f363" />
+
+
