@@ -675,6 +675,7 @@ Timo2006$$$$
 
 Si bind tourne :
 
+     docker stop bind9
      sudo systemctl stop bind9
 
 ou vérifier :
