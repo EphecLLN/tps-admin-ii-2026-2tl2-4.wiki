@@ -181,13 +181,15 @@ MARIADB_ROOT_PASSWORD= <votre mot de passe root MariaDB>
 
 **Revenir  dans le sossier projet-nginx**
 
-# Créer les dossiers
+Créer les dossiers
+
      mkdir -p db/sql
 
-# Déplacer le script SQL au bon endroit pour l'automatisation
+Déplacer le script SQL au bon endroit pour l'automatisation
+
      mv woodytoys.sql db/sql/
 
-# Créer le fichier root.env (Mot de passe ROOT de la DB)
+Créer le fichier root.env (Mot de passe ROOT de la DB)
      nano db/root.env
 
 MARIADB_ROOT_PASSWORD=Timo2006$$$$
@@ -226,59 +228,34 @@ Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
 
 **On oublie pas de commir**
 
+**Creation du fichier env**
+
+     nano db.env
+
+     MARIADB_HOST=mariadb-tp6
+     MARIADB_DATABASE=woodytoys
+     MARIADB_USER=woodytoys
+     MARIADB_PASSWORD=Timo2006$$$$
 
 
 
 
+**MODIFICATION DU HTML dans html/www/products.php**
 
+     <?php
+     $dbhost = getenv('MARIADB_HOST');
+     $dbname = getenv('MARIADB_DATABASE');
+     $dbuser = getenv('MARIADB_USER');
+     $dbpass = getenv('MARIADB_PASSWORD');
 
+     $connect = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname) 
+         or die("Erreur de connexion");
+     $result = mysqli_query($connect, "SELECT id, product_name, product_price      FROM products");
+     ?>
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-nano db.env
-
-MARIADB_HOST=mariadb-tp6
-MARIADB_DATABASE=woodytoys
-MARIADB_USER=woodytoys
-MARIADB_PASSWORD=Timo2006$$$$
-
-
-
-
-MODIFICATION DUHTML dans html/www/products.php
-
-<?php
-$dbhost = getenv('MARIADB_HOST');
-$dbname = getenv('MARIADB_DATABASE');
-$dbuser = getenv('MARIADB_USER');
-$dbpass = getenv('MARIADB_PASSWORD');
-
-$connect = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname) 
-    or die("Erreur de connexion");
-$result = mysqli_query($connect, "SELECT id, product_name, product_price FROM products");
-?>
-
-<!DOCTYPE html>
-<html>
-<head>
+     <!DOCTYPE html>
+     <html>
+     <head>
     <title>Catalogue WoodyToys</title>
     <style>
         /* Design : Fond bleu ciel et centrage */
@@ -302,9 +279,9 @@ $result = mysqli_query($connect, "SELECT id, product_name, product_price FROM pr
         th, td { padding: 15px; border: 1px solid #ddd; text-align: center; }
         th { background-color: #2c3e50; color: white; }
         tr:nth-child(even) { background-color: #f9f9f9; }
-    </style>
-</head>
-<body>
+     </style>
+     </head>
+     <body>
     <h1>Catalogue WoodyToys - Groupe L2-4</h1>
 
     <table>
@@ -324,9 +301,21 @@ $result = mysqli_query($connect, "SELECT id, product_name, product_price FROM pr
         // Fermeture de la connexion
         mysqli_close($connect);
         ?>
-    </table>
-</body>
-</html>
+     </table>
+     </body>
+     </html>
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
