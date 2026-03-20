@@ -400,12 +400,10 @@ Les données sont la plupart du temps un des assets les plus importants d’une 
 
 Dans notre cas pratique, nous avons une base de données qui est destinée à recevoir de nombreuses données essentielles pour l’entreprise : l’état des stocks, les commandes des clients, les coordonnées de ces derniers, etc. Cette DB n’a besoin d’être contactée que pour deux raisons :
 
-par le serveur php, pour la récupération des données,
-et éventuellement par un administrateur pour des raisons de maintenance.
-Le principe du moindre privilège nous dicte donc d’empêcher toute connexion autre que ces deux là. Pour cela, plusieurs options sont possibles :
+par le serveur php, pour la récupération des données.
 
-Empêcher l’accès réseau par d’autres containers par la ségrégation dans un subnet dédié
-Configurer la base de données pour limiter les connexions à des IPs et utilisateurs spécifiques.
+
+**Configurer la base de données pour limiter les connexions à des IPs et utilisateurs spécifiques.**
 
 
 
@@ -427,11 +425,11 @@ Vérifiez à l’aide de ping la connectivité entre le container nginxet le con
 
 Les réseaux isolés : Nous avons ajouté la section networks: tout en bas et assigné chaque service à un sous-réseau spécifique.
 
-**nginx est uniquement sur frontend.**
+**nginx est uniquement sur frontend**
 
-**mariadb est uniquement sur backend.**
+**mariadb est uniquement sur backend**
 
-Résultat : Le serveur Web est physiquement incapable de "parler" à la base de données directement.
+**Résultat** : Le serveur Web est physiquement incapable de "parler" à la base de données directement.
 
 L'utilisateur non-root : Nous avons ajouté l'utilisation du fichier db.env pour charger un utilisateur MariaDB aux droits limités (woodytoys) au lieu de root.
 
@@ -596,17 +594,16 @@ Appel aux variables d'environnement : Ajout de la fonction getenv().
 
 En sécurité, le principe du moindre privilège consiste à ne donner que les accès minimaux requis pour le fonctionnement d’un service. Notre configuration initiale de l’accès Web/DB ne respecte pas ce principe : le script PHP utilise l’utilisateur rootpour se connecter au SGBD, alors qu’il n’a besoin que d’un accès en lecture à la table Productsde la DB woodytoys! Nous allons à présent travailler avec un autre utilisateur, dont nous ajusterons les privilèges en fonction des besoins.
 
-Pour définir dans le SGBDP MariaDB un nouvel utilisateur et limiter ses accès, on utilisera ces deux instructions ;
+**Pour définir dans le SGBDP MariaDB un nouvel utilisateur et limiter ses accès, on utilisera ces deux instructions**
 
-CREATE USER 'wt-user'@'php' IDENTIFIED BY 'wt-pwd';
-GRANT SELECT ON `woodytoys`.* TO 'wt-user'@'php';
+     CREATE USER 'wt-user'@'php' IDENTIFIED BY 'wt-pwd';
+     GRANT SELECT ON `woodytoys`.* TO 'wt-user'@'php';
 
-Notez que lors de la création de l’utilisateur, on peut spécifier le nom ou l’IP de l’hôte depuis lequel cet utilisateur peut contacter la DB. Ici, on va s’assurer que cet utilisateur ne peut effectuer de requêtes que depuis le container PHP.
 
-Attention : pour pouvoir utiliser le nom du container php, il faudra autoriser la résolution de noms dans la configuration mariadb:
+**Attention : pour pouvoir utiliser le nom du container php, il faudra autoriser la résolution de noms dans la configuration mariadb:**
 
-[mariadb]
-disable-skip-name-resolve=1
+     [mariadb]
+     disable-skip-name-resolve=1
 
 Au niveau des accès, il ne doit avoir qu’un accès en lecture à la table woodytoysafin de pouvoir afficher la liste des produits. On ne lui accordera donc que la possibilité d’effectuer des SELECT.
 
@@ -616,84 +613,87 @@ Réactivez la résolution de nom dans MariaDB en ajoutant les lignes de configur
 Nous avons ici utilisé des variables d’environnement pour transmettre les paramètres d’authentification. Néanmoins, ces derniers se retrouvent en clair dans :
 
 les fichiers .env
+
 le fichier contenant la configuration et l’insertion de données dans la DB (woodytoys.sql) De plus, les variables d’environnement restent visibles via les commandes Docker. Testez par exemple docker inspect mariadb, et observez la section Config -> Env : les variables d’environnements sont visibles en clair, en ce compris le mot de passe root de la DB! Pour mitiger ce problème d’informations de configuration sensibles, Docker Compose propose une [manière de gérer les secrets](https://docs.docker.com/compose/use-secrets/), mais nous ne les explorerons pas dans le cadre de ce TP.
 
 
 
 
-# Se placer dans le dossier du projet
-cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
 
-# Lancer la construction et le démarrage des containers
-docker compose -p tp6 up -d --build
+**Se placer dans le dossier du projet**
 
-# Action de sécurité : Connecter manuellement PHP au réseau privé de la DB
-# (Nécessaire sur ce VPS pour bypasser le conflit DNS)
-docker network connect tp6_fresh_backend php-tp6
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+
+**Lancer la construction et le démarrage des containers**
+
+     docker compose -p tp6 up -d --build
+
+**Action de sécurité : Connecter manuellement PHP au réseau privé de la DB**
+**(Nécessaire sur ce VPS pour bypasser le conflit DNS)**
+
+     docker network connect tp6_fresh_backend php-tp6
 
 
+**TEST 1 : Vérifier que Nginx voit PHP (DMZ fonctionnelle)**
+     docker exec nginx-tp6 ping -c 2 php-tp6
 
-# TEST 1 : Vérifier que Nginx voit PHP (DMZ fonctionnelle)
-docker exec nginx-tp6 ping -c 2 php-tp6
+**TEST 2 : Vérifier que PHP voit la DB (Accès aux données)**
+     docker exec php-tp6 ping -c 2 mariadb-tp6
 
-# TEST 2 : Vérifier que PHP voit la DB (Accès aux données)
-docker exec php-tp6 ping -c 2 mariadb-tp6
+**TEST 3 : Preuve de sécurité (Isolation totale)**
+Nginx ne doit PAS pouvoir joindre la base de données.
+     docker exec nginx-tp6 ping -c 2 mariadb-tp6
 
-# TEST 3 : Preuve de sécurité (Isolation totale)
-# Nginx ne doit PAS pouvoir joindre la base de données.
-docker exec nginx-tp6 ping -c 2 mariadb-tp6
-# Résultat attendu : "ping: bad address 'mariadb-tp6'"
+**Résultat attendu :**
+     ping: bad address 'mariadb-tp6
 
 
 <img width="1555" height="477" alt="image" src="https://github.com/user-attachments/assets/f886b310-9ff2-4f0b-b450-b9bdb6327e92" />
 
-# Lister les ports ouverts sur le VPS
-docker ps --format "table {{.Names}}\t{{.Ports}}"
+**Lister les ports ouverts sur le VPS**
+     docker ps --format "table {{.Names}}\t{{.Ports}}"
 
 <img width="1348" height="162" alt="image" src="https://github.com/user-attachments/assets/458aa67a-6351-4fc7-b335-d7bb9eea7b02" />
 
-# Tester l'en-tête HTTP (le -k ignore l'alerte du certificat auto-signé)
-curl -kI https://localhost:8443/www/products.php
+**Tester l'en-tête HTTP (le -k ignore l'alerte du certificat auto-signé)**
+     curl -kI https://localhost:8443/www/products.php
 
 
 <img width="1413" height="225" alt="image" src="https://github.com/user-attachments/assets/567688bc-2c85-4169-9d17-d69b84762a7e" />
 
 
 
+**1. Recrée le fichier de test au bon endroit**
+
+     cat <<EOF > html/www/check_db.php
+     <?php
+     \$dbhost = getenv('MARIADB_HOST');
+     \$dbuser = getenv('MARIADB_USER');
+     \$dbpass = getenv('MARIADB_PASSWORD');
+     \$dbname = getenv('MARIADB_DATABASE');
+     \$c = mysqli_connect(\$dbhost, \$dbuser, \$dbpass, \$dbname);
+     \$res = mysqli_query(\$c, "SELECT USER();");
+     \$row = mysqli_fetch_row(\$res);
+     echo "Connecté en tant que : " . \$row[0];
+     ?>
+     EOF
+
+**2. Relance le test (le -k ignore le certificat auto-signé)**
+     curl -k https://localhost:8443/www/check_db.php
+
+**3. Supprime-le après (Sécurité !)**
+     rm html/www/check_db.php
 
 
-# 1. Recrée le fichier de test au bon endroit
-cat <<EOF > html/www/check_db.php
-<?php
-\$dbhost = getenv('MARIADB_HOST');
-\$dbuser = getenv('MARIADB_USER');
-\$dbpass = getenv('MARIADB_PASSWORD');
-\$dbname = getenv('MARIADB_DATABASE');
-\$c = mysqli_connect(\$dbhost, \$dbuser, \$dbpass, \$dbname);
-\$res = mysqli_query(\$c, "SELECT USER();");
-\$row = mysqli_fetch_row(\$res);
-echo "Connecté en tant que : " . \$row[0];
-?>
-EOF
-
-# 2. Relance le test (le -k ignore le certificat auto-signé)
-curl -k https://localhost:8443/www/check_db.php
-
-# 3. Supprime-le après (Sécurité !)
-rm html/www/check_db.php
-
-
-
-
-# Vérifier quel utilisateur est réellement connecté via PHP
-# (En utilisant ton fichier de test temporaire)
-curl -k https://localhost:8443/www/check_db.php
+**Vérifier quel utilisateur est réellement connecté via PHP**
+(En utilisant ton fichier de test temporaire)
+     curl -k https://localhost:8443/www/check_db.php
 
 <img width="1290" height="41" alt="image" src="https://github.com/user-attachments/assets/2ba06cb0-2db4-4d8e-ab54-876156044eea" />
 
 
 
-Actuellement, la solution est sécurisée au niveau applicatif (PHP n'est pas root), mais au niveau système, un administrateur peut encore voir les mots de passe en clair avec docker inspect. Pour corriger cela, il faudrait utiliser des Docker Secrets."
+**Actuellement, la solution est sécurisée au niveau applicatif (PHP n'est pas root), mais au niveau système, un administrateur peut encore voir les mots de passe en clair avec docker inspect. Pour corriger cela, il faudrait utiliser des Docker Secrets."**
 
 
 
@@ -719,64 +719,70 @@ Ajoutez un volume pour le stockage des données MariaBD. Ces données se trouven
 Testez la commande mariadb-dump, et examinez le fichier obtenu.
 
 
-Notez qu’il existe également un système de backup basé sur un service parallèle : MariaDB Backup. Une image Docker existe également pour ce service : mariadb-backup. Néanmoins, ce système sort du cadre de ce cours.
+**Notez qu’il existe également un système de backup basé sur un service parallèle : MariaDB Backup. Une image Docker existe également pour ce service : mariadb-backup. Néanmoins, ce système sort du cadre de ce cours.**
 
 
 
-1. Accéder et modifier le docker-compose.yaml
-C'est ici que tu ajoutes le volume pour la persistance dans /var/lib/mysql.
+**1. Accéder et modifier le docker-compose.yaml**
 
-Bash
-# Se placer dans le bon dossier
-cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
 
-# Ouvrir le fichier pour ajouter le volume
-nano docker-compose.yaml
+**Ouvrir le fichier pour ajouter le volume**
+     nano docker-compose.yaml
 
 
-A jouter sos le service de mariadb
+**Ajouter sos le service de mariadb**
 
-volumes:
-      - ./db/sql/:/docker-entrypoint-initdb.d/
-      - ./mariadb/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf
-      - mariadb_data:/var/lib/mysql
-volumes:
-  mariadb_data:
+     volumes:
+           - ./db/sql/:/docker-entrypoint-initdb.d/
+           - ./mariadb/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf
+           - mariadb_data:/var/lib/mysql
+     volumes:
+       mariadb_data:
 
 
 
+**2. Appliquer les changements **
 
-2. Appliquer les changements (Relancer l'infra)
-Comme tu as modifié la structure (ajout d'un volume), il faut recréer les containers.
+**Relancer les containers**
+     docker compose -p tp6 up -d --build
 
-Bash
-# Relancer les containers
-docker compose -p tp6 up -d --build
-
-# Ton correctif réseau habituel (indispensable pour que PHP parle à MariaDB)
-docker network connect tp6_fresh_backend php-tp6
-
-export DOCKER_API_VERSION=1.41
+     export DOCKER_API_VERSION=1.41
 
 
-# 1. On force l'arrêt et la suppression des réseaux orphelins
-docker compose -p tp6 down --remove-orphans
+**1. On force l'arrêt et la suppression des réseaux orphelins**
+     docker compose -p tp6 down --remove-orphans
 
-# 2. On relance avec l'API forcée en 1.41
-docker compose -p tp6 up -d --build
+**2. On relance avec l'API forcée en 1.41**
+     docker compose -p tp6 up -d --build
 
-# 3. On reconnecte le réseau (ton fix habituel)
-docker network connect tp6_fresh_backend php-tp6
+**3. On reconnecte le réseau (ton fix habituel)**
+     docker network connect tp6_fresh_backend php-tp6
 
 <img width="1498" height="672" alt="image" src="https://github.com/user-attachments/assets/a674ac79-d63f-410a-9848-2b0049be3cce" />
 
 <img width="1674" height="280" alt="image" src="https://github.com/user-attachments/assets/7b9a058c-517d-4fed-850f-355b8ddd9ec8" />
 
+     docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
 
-docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
 
-# Vérification du fichier
-ls -lh backup_final_tp6.sql
+**Vérification du fichier**
+     ls -lh backup_final_tp6.sql
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
