@@ -396,7 +396,6 @@ Dans notre cas de figure, nous utilisons une couche d’abstraction avec la cont
 
 ## **3. Sécurisation des données**
 
-
 Les données sont la plupart du temps un des assets les plus importants d’une entreprise. Leur intégrité, leur confidentialité et leur disponibilité doivent être particulièrement protégées. Notre infrastructure actuelle mérite quelques contre-mesures supplémentaires à ce niveau.
 
 Dans notre cas pratique, nous avons une base de données qui est destinée à recevoir de nombreuses données essentielles pour l’entreprise : l’état des stocks, les commandes des clients, les coordonnées de ces derniers, etc. Cette DB n’a besoin d’être contactée que pour deux raisons :
@@ -407,8 +406,6 @@ Le principe du moindre privilège nous dicte donc d’empêcher toute connexion 
 
 Empêcher l’accès réseau par d’autres containers par la ségrégation dans un subnet dédié
 Configurer la base de données pour limiter les connexions à des IPs et utilisateurs spécifiques.
-(Notez que ces principes s’appliquent de manière similaire dans une situation non conteneurisée. )
-
 
 
 
@@ -422,161 +419,173 @@ Actuellement, nos trois containers sont regroupés dans un même subnet. Cela si
 <img width="966" height="772" alt="image" src="https://github.com/user-attachments/assets/31776236-729b-4f3b-bdef-71a54a9713f8" />
 
 
-
 Créez, dans votre fichier Compose, deux réseaux Docker : dmzet db_netet connectez-y les containers de manière appropriée. Notez que grâce à la résolution de noms Docker, nous n’avons pas besoin de modifier d’adresse IP dans nos fichiers de configuration!
 Vérifiez à l’aide de ping la connectivité entre le container nginxet le container php, celle entre le container phpet la db, ainsi que la non-connectivité entre le nginxet la DB.
 
 
+**1. Dans le docker-compose.yaml (Segmentation Réseau)**
 
-1. Dans le docker-compose.yaml (Segmentation Réseau)
 Les réseaux isolés : Nous avons ajouté la section networks: tout en bas et assigné chaque service à un sous-réseau spécifique.
 
-nginx est uniquement sur frontend.
+**nginx est uniquement sur frontend.**
 
-mariadb est uniquement sur backend.
+**mariadb est uniquement sur backend.**
 
 Résultat : Le serveur Web est physiquement incapable de "parler" à la base de données directement.
 
 L'utilisateur non-root : Nous avons ajouté l'utilisation du fichier db.env pour charger un utilisateur MariaDB aux droits limités (woodytoys) au lieu de root.
 
 
-docker-compose.yaml
+
+**Dans le fichier docker-compose.yaml, on le modifie par**
+
+     docker-compose.yaml
+
+
+     services:
+       nginx:
+         build: ./nginx
+         container_name: nginx-tp6
+         ports:
+           - "8080:80"
+           - "8443:443"
+         volumes:
+           - ./html/:/var/www/html/
+         networks:
+           - frontend
+         depends_on:
+           - php
+
+       php:
+         build: ./php
+         container_name: php-tp6
+         volumes:
+           - ./html/:/var/www/html/
+         env_file:
+           - db.env
+         networks:
+           - frontend
+           # Le réseau 'backend' est connecté manuellement après le 'up' 
+           # pour éviter les conflits réseau sur ce VPS spécifique.
+
+       mariadb:
+         image: mariadb:11.1
+         container_name: mariadb-tp6
+         env_file:
+           - db/root.env
+           - db.env
+         volumes:
+           - ./db/sql/:/docker-point-initdb.d/
+         networks:
+           - backend
+
+     networks:
+       frontend:
+         name: tp6_fresh_frontend
+       backend:
+         name: tp6_fresh_backend
 
 
 
-services:
-  nginx:
-    build: ./nginx
-    container_name: nginx-tp6
-    ports:
-      - "8080:80"
-      - "8443:443"
-    volumes:
-      - ./html/:/var/www/html/
-    networks:
-      - frontend
-    depends_on:
-      - php
+**Le fichier nginx/default.conf a été configuré pour imposer le chiffrement et utiliser des protocoles modernes (TLS 1.2 et 1.3).**
+**Le port 443 : Ajout de listen 443 ssl; pour activer le chiffrement.**
 
-  php:
-    build: ./php
-    container_name: php-tp6
-    volumes:
-      - ./html/:/var/www/html/
-    env_file:
-      - db.env
-    networks:
-      - frontend
-      # Le réseau 'backend' est connecté manuellement après le 'up' 
-      # pour éviter les conflits réseau sur ce VPS spécifique.
+**La redirection forcée**
 
-  mariadb:
-    image: mariadb:11.1
-    container_name: mariadb-tp6
-    env_file:
-      - db/root.env
-      - db.env
-    volumes:
-      - ./db/sql/:/docker-point-initdb.d/
-    networks:
-      - backend
-
-networks:
-  frontend:
-    name: tp6_fresh_frontend
-  backend:
-    name: tp6_fresh_backend
-
-
-
-
-
-Le fichier nginx/default.conf a été configuré pour imposer le chiffrement et utiliser des protocoles modernes (TLS 1.2 et 1.3).
-Le port 443 : Ajout de listen 443 ssl; pour activer le chiffrement.
-
-La redirection forcée : Ajout du bloc server sur le port 80 qui fait un return 301. Cela oblige les visiteurs à utiliser le HTTPS.
+Ajout du bloc server sur le port 80 qui fait un return 301. Cela oblige les visiteurs à utiliser le HTTPS.
 
 Protocoles sécurisés : Ajout de la ligne ssl_protocols TLSv1.2 TLSv1.3;. On a supprimé les vieux protocoles (TLS 1.0, 1.1) qui ne sont plus sécurisés en 2026.
 
-nginx/default.conf
+**Modification du fichier .conf**
+
+     nginx/default.conf
+
+
+     server {
+         listen 80;
+         server_name localhost;
+         # Redirection forcée vers HTTPS
+         return 301 https://$host$request_uri;
+     }
+
+     server {
+         listen 443 ssl;
+         server_name localhost;
+
+         # Certificats SSL
+         ssl_certificate /etc/nginx/ssl/woodytoys.crt;
+         ssl_certificate_key /etc/nginx/ssl/woodytoys.key;
+
+         # Hardening TLS
+         ssl_protocols TLSv1.2 TLSv1.3;
+
+         root /var/www/html;
+         index index.php index.html;
+
+         location / {
+             try_files $uri $uri/ =404;
+         }
+
+         # Proxy vers PHP-FPM
+         location ~ \.php$ {
+             fastcgi_pass php:9000;
+             include fastcgi_params;
+             fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+         }
+     }
 
 
 
-server {
-    listen 80;
-    server_name localhost;
-    # Redirection forcée vers HTTPS
-    return 301 https://$host$request_uri;
-}
-
-server {
-    listen 443 ssl;
-    server_name localhost;
-
-    # Certificats SSL
-    ssl_certificate /etc/nginx/ssl/woodytoys.crt;
-    ssl_certificate_key /etc/nginx/ssl/woodytoys.key;
-
-    # Hardening TLS
-    ssl_protocols TLSv1.2 TLSv1.3;
-
-    root /var/www/html;
-    index index.php index.html;
-
-    location / {
-        try_files $uri $uri/ =404;
-    }
-
-    # Proxy vers PHP-FPM
-    location ~ \.php$ {
-        fastcgi_pass php:9000;
-        include fastcgi_params;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-    }
-}
-
-
-
-Au lieu d'écrire les mots de passe en dur, on utilise getenv() pour récupérer les informations de manière dynamique et sécurisée.
-Suppression des mots de passe "en dur" : Nous avons supprimé les lignes du type $dbpass = "motdepasse";.
+**Au lieu d'écrire les mots de passe en dur, on utilise getenv() pour récupérer les informations de manière dynamique et sécurisée.**
+**Suppression des mots de passe "en dur" : Nous avons supprimé les lignes du type $dbpass = "motdepasse";.**
 
 Appel aux variables d'environnement : Ajout de la fonction getenv().
 
-Pourquoi ? Si un pirate arrive à lire ton fichier PHP, il ne verra pas ton mot de passe, il verra juste le nom de la variable. Le vrai mot de passe reste caché dans le système Docker.
+**Pourquoi ? Si un pirate arrive à lire ton fichier PHP, il ne verra pas ton mot de passe, il verra juste le nom de la variable. Le vrai mot de passe reste caché dans le système Docker.**
 
-html/www/products.php
+**Modification du fichier php**
 
-
-<?php
-// Récupération sécurisée des accès via le fichier db.env
-$dbhost = getenv('MARIADB_HOST');
-$dbname = getenv('MARIADB_DATABASE');
-$dbuser = getenv('MARIADB_USER');
-$dbpass = getenv('MARIADB_PASSWORD');
-
-// Connexion avec l'utilisateur restreint 'woodytoys'
-$connect = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname) 
-    or die("Erreur de connexion à la base de données");
-
-$result = mysqli_query($connect, "SELECT id, product_name, product_price FROM products");
-
-// ... (ici ton code HTML du tableau bleu) ...
-?>
+     html/www/products.php
 
 
+     <?php
+     // Récupération sécurisée des accès via le fichier db.env
+     $dbhost = getenv('MARIADB_HOST');
+     $dbname = getenv('MARIADB_DATABASE');
+     $dbuser = getenv('MARIADB_USER');
+     $dbpass = getenv('MARIADB_PASSWORD');
+
+     // Connexion avec l'utilisateur restreint 'woodytoys'
+     $connect = mysqli_connect($dbhost, $dbuser, $dbpass, $dbname) 
+         or die("Erreur de connexion à la base de données");
+
+     $result = mysqli_query($connect, "SELECT id, product_name, product_price FROM products");
+
+     // ... (ici ton code HTML du tableau bleu) ...
+     ?>
 
 
-Pour resoudre le pb on a fait ca
-En raison d'une instabilité réseau sur le VPS, le déploiement doit suivre ces étapes précises pour garantir que PHP puisse contacter la base de données :
+**En raison d'une instabilité réseau sur le VPS, le déploiement doit suivre ces étapes précises pour garantir que PHP puisse contacter la base de données :**
 
-# 1. On lance l'infrastructure
-docker compose -p tp6 up -d --build
+**1. On lance l'infrastructure**
 
-# 2. On branche manuellement PHP au réseau de la DB (Indispensable !)
-docker network connect tp6_fresh_backend php-tp6
+     docker compose -p tp6 up -d --build
 
-# 3. On vérifie que tout est "Up"
-docker ps
+**2. On branche manuellement PHP au réseau de la DB (Indispensable !)**
+
+     docker network connect tp6_fresh_backend php-tp6
+
+**3. On vérifie que tout est "Up"**
+
+     docker ps
+
+
+
+
+
+
+
+
 
 
 
