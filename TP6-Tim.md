@@ -228,7 +228,7 @@ Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
 
 **On oublie pas de commir**
 
-**Creation du fichier env**
+**Creation du fichier .env**
 
      nano db.env
 
@@ -305,51 +305,27 @@ Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
      </body>
      </html>
 
+**On lance le conteneur avec un docker compos**
 
+     docker compose -p tp6 down
+     export DOCKER_API_VERSION=1.41
+     docker exec nginx-tp6 ping mariadb-tp6
+     docker compose -p tp6 up -d
 
+     docker network connect tp6_fresh_backend php-tp6
 
+**Test avec ka commande curl**
 
-
-
-
-
-
-
-
-
-
-
-
-sudo rm -f /etc/resolv.conf
-
-
-
-
-docker compose -p tp6 down
-export DOCKER_API_VERSION=1.41
-docker exec nginx-tp6 ping mariadb-tp6
-docker compose -p tp6 up -d
-
-docker network connect tp6_fresh_backend php-tp6
-
-
-
-curl -kI https://localhost:8443/www/products.php
+     curl -kI https://localhost:8443/www/products.php
 
 
 <img width="996" height="176" alt="image" src="https://github.com/user-attachments/assets/9ee3c77a-7490-4abd-856d-d241b034a66c" />
 
+**Test sur le site http**
 
-
-https://91.134.138.162:8443/www/products.php
+     https://91.134.138.162:8443/www/products.php
 
 <img width="1893" height="789" alt="image" src="https://github.com/user-attachments/assets/0c5d7772-f163-474a-ad14-992b667e91f1" />
-
-
-
-
-
-
 
 
 
