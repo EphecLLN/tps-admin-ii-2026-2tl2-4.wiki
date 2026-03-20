@@ -1,267 +1,252 @@
 ## **TP6 : Sécurisation du service web public**
 
-# **Deso pour la mise en page, je la ferai plus tard**
-
-
-
-**Introduction**
-
-La semaine passée, nous avons mis en place un service web public composé de deux virtual hosts, dont l’un utilise des pages générées dynamiquement en exploitant des données dans une base de données.
-
-
 ## **1. Infrastructure du TP5**
 
 Pour rappel, suite au TP5, voici l’infrastructure que vous devriez avoir configurée :
 
 <img width="899" height="728" alt="image" src="https://github.com/user-attachments/assets/66a01912-c20f-4f2e-a3e3-648565a6bdb4" />
 
-
 **Votre fichier compose.yml correspondant à cette architecture devrait ressembler à ceci :**
 
 
+     services:
+       nginx:
+         build: ./nginx
+         container_name: nginx-tp6
+         ports:
+           - "8080:80"
+           - "8443:443"
+         volumes:
+           - ./html/:/var/www/html/
+         networks:
+           - frontend
+         depends_on:
+           - php
 
+       php:
+         build: ./php
+         container_name: php-tp6
+         volumes:
+           - ./html/:/var/www/html/
+         env_file:
+           - db.env
+         networks:
+           - frontend
 
-services:
-  nginx:
-    build: ./nginx
-    container_name: nginx-tp6
-    ports:
-      - "8080:80"
-      - "8443:443"
-    volumes:
-      - ./html/:/var/www/html/
-    networks:
-      - frontend
-    depends_on:
-      - php
+       mariadb:
+         image: mariadb:11.1
+         container_name: mariadb-tp6
+         env_file:
+           - db/root.env
+           - db.env
+         volumes:
+           - ./db/sql/:/docker-entrypoint-initdb.d/
+         networks:
+           - backend
 
-  php:
-    build: ./php
-    container_name: php-tp6
-    volumes:
-      - ./html/:/var/www/html/
-    env_file:
-      - db.env
-    networks:
-      - frontend
+     networks:
+       frontend:
+         name: tp6_fresh_frontend
+       backend:
+        name: tp6_fresh_backend
 
-  mariadb:
-    image: mariadb:11.1
-    container_name: mariadb-tp6
-    env_file:
-      - db/root.env
-      - db.env
-    volumes:
-      - ./db/sql/:/docker-entrypoint-initdb.d/
-    networks:
-      - backend
-
-networks:
-  frontend:
-    name: tp6_fresh_frontend
-  backend:
-    name: tp6_fresh_backend
-
-
-
-
-
-Quelques remarques concernant ce fichier Docker Compose :
+**Quelques remarques concernant ce fichier Docker Compose :**
 
 Trois services sont définis : nginx, mariadb et php.
-Seul le service nginx est publié sur les interfaces de l’hôte, et donc accessibles depuis l’extérieur. Les autres containers ne doivent être accessibles que depuis, respectivement, le serveur web pour le container php, et le container mariadb pour la base de données.
-Grâce à l’utilisation de Docker Compose, les services sont automatiquement placé sur un réseau Docker dédié à cette infrastructure. Il ne sont donc pas sur le réseau Docker par défaut.
-Comme lors de la configuration manuelle effectuée dans le cadre du TP5, les fichiers HTML et PHP sont partagés entre le container nginx et le container php via l’usage d’un Bind Mount.
-Au niveau de la DB, deux éléments supplémentaires ont été rajoutés à des fins d’automatisation :
-L’utilisation de fichiers de variables d’environnement, dont le contenu est donné ci-dessous, et qui permettent de configurer les comptes utilisateurs et la connectivité à la DB. Nous utilisons ainsi à présent un utilisateur woodytoys, au lieu du compte root utilisé dans le TP5.
-L’ajout du script SQL dans le répertoire /docker-entrypoint-initdb.d/ du container gérant la base de données : [le container est prévu pour automatiquement exécuter ces scripts au démarrage](https://hub.docker.com/_/mariadb), ce qui nous permet de remplir la DB avec un contenu initial.
+
 Les fichiers .envcontiennent les informations suivantes :
 
-Fichier root.env :
+**Fichier root.env :**
+
 MARIADB_ROOT_PASSWORD= <votre mot de passe root MariaDB>
 
-Fichier db.env:
-MARIADB_HOST=mariadb
-MARIADB_DATABASE=woodytoys
+**Fichier db.env:**
 
-Quant au fichier PHP, il a été adapté de sorte de pouvoir exploiter ces variables d’environnement pour la configuration de la connexion à la DB :
+     MARIADB_HOST=mariadb
+     MARIADB_DATABASE=woodytoys
 
-$dbname = getenv('MARIADB_DATABASE');
-$dbhost = getenv('MARIDB_HOST');
+**Quant au fichier PHP, il a été adapté de sorte de pouvoir exploiter ces variables d’environnement pour la configuration de la connexion à la DB :**
 
-Notez que pour le moment, nous utilisons toujours l’utilisateur root avec le mot de passe en clair dans le fichier PHP. Nous corrigerons cela prochainement.
+     $dbname = getenv('MARIADB_DATABASE');
+     $dbhost = getenv('MARIDB_HOST');
 
-Assurez-vous d’avoir un docker-compose fonctionnel similaire à celui-ci avant de commencer le TP6.
+**On commence par accéder au dossier projet-nginx crée précedement puis on crée un dossier nginx puis ssl**
 
+     cd projet-ngnix 
 
+     mkdir -p nginx/ssl php
 
+**Génération d'un certificat SSL auto signé**
 
-
-
-
-
-
-
-
-
-
-cd projet-ngnix 
-
-mkdir -p nginx/ssl php
+     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+       -keyout woodytoys.key \
+       -out woodytoys.crt \
+       -subj "/C=BE/L=Brussels/O=WoodyToys/CN=localhost"
 
 
+     cd ..
 
-openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
-  -keyout woodytoys.key \
-  -out woodytoys.crt \
-  -subj "/C=BE/L=Brussels/O=WoodyToys/CN=localhost"
+**Dans le .conf on ajoute le code**
 
-
-cd ..
-nano default.conf
+     nano default.conf
 
 
+     server {
+         listen 80;
+         server_name localhost;
+         # Redirige tout le trafic HTTP vers HTTPS
+         return 301 https://$host$request_uri;
+     }
 
-server {
-    listen 80;
-    server_name localhost;
-    # Redirige tout le trafic HTTP vers HTTPS
-    return 301 https://$host$request_uri;
-}
+     server {
+         listen 443 ssl;
+         server_name localhost;
 
-server {
-    listen 443 ssl;
-    server_name localhost;
+         # Certificats SSL générés au point 1
+         ssl_certificate /etc/nginx/ssl/woodytoys.crt;
+         ssl_certificate_key /etc/nginx/ssl/woodytoys.key;
 
-    # Certificats SSL générés au point 1
-    ssl_certificate /etc/nginx/ssl/woodytoys.crt;
-    ssl_certificate_key /etc/nginx/ssl/woodytoys.key;
+         # Sécurité renforcée
+         ssl_protocols TLSv1.2 TLSv1.3;
 
-    # Sécurité renforcée
-    ssl_protocols TLSv1.2 TLSv1.3;
+         root /var/www/html;
+         index index.php index.html;
 
-    root /var/www/html;
-    index index.php index.html;
+         location / {
+             try_files $uri $uri/ =404;
+         }
 
-    location / {
-        try_files $uri $uri/ =404;
-    }
-
-    # Lien vers le container PHP
-    location ~ \.php$ {
+         # Lien vers le container PHP
+         location ~ \.php$ {
         fastcgi_pass php:9000;
         include fastcgi_params;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-    }
-}
+         }
+     }
 
 
 
 
+**Puis ont crée un Dockerfie**
+
+     nano Dockerfile
+
+     cd ..
+
+     nano docker-compose.yaml
 
 
+     services:
+       nginx:
+         build: ./nginx
+         container_name: nginx-tp6
+         ports:
+           - "8080:80"
+           - "8443:443"
+         volumes:
+           - ./html/:/var/www/html/
+         networks:
+           - frontend
+         depends_on:
+           - php
 
-nano Dockerfile
+       php:
+         build: ./php
+         container_name: php-tp6
+         volumes:
+           - ./html/:/var/www/html/
+         env_file:
+           - db.env
+         networks:
+           - frontend
+           - backend
 
-cd ..
+       mariadb:
+         image: mariadb:11.1
+         container_name: mariadb-tp6
+         env_file:
+           - db/root.env
+           - db.env
+         volumes:
+           - ./db/sql/:/docker-entrypoint-initdb.d/
+         networks:
+           - backend
 
-nano docker-compose.yaml
-
-
-
-services:
-  nginx:
-    build: ./nginx
-    container_name: nginx-tp6
-    ports:
-      - "8080:80"
-      - "8443:443"
-    volumes:
-      - ./html/:/var/www/html/
-    networks:
-      - frontend
-    depends_on:
-      - php
-
-  php:
-    build: ./php
-    container_name: php-tp6
-    volumes:
-      - ./html/:/var/www/html/
-    env_file:
-      - db.env
-    networks:
-      - frontend
-      - backend
-
-  mariadb:
-    image: mariadb:11.1
-    container_name: mariadb-tp6
-    env_file:
-      - db/root.env
-      - db.env
-    volumes:
-      - ./db/sql/:/docker-entrypoint-initdb.d/
-    networks:
-      - backend
-
-networks:
-  frontend:
-    name: tp6_fresh_frontend
-  backend:
-    name: tp6_fresh_backend
+     networks:
+       frontend:
+         name: tp6_fresh_frontend
+       backend:
+         name: tp6_fresh_backend
 
 
-
-
-revenri dzn projent nignic
+**Revenir  dans le sossier projet-nginx**
 
 # Créer les dossiers
-mkdir -p db/sql
+     mkdir -p db/sql
 
-# Déplacer ton script SQL au bon endroit pour l'automatisation
-mv woodytoys.sql db/sql/
+# Déplacer le script SQL au bon endroit pour l'automatisation
+     mv woodytoys.sql db/sql/
 
 # Créer le fichier root.env (Mot de passe ROOT de la DB)
-nano db/root.env
+     nano db/root.env
 
 MARIADB_ROOT_PASSWORD=Timo2006$$$$
 
+**Pour reésoudre un pb de compilation on fait ça**
 
-Pour reésoudre une errer on fait ca
+**1. Arrêter le container actuel**
 
-1. Arrêter le container actuel
-Bash
-docker stop mariadb-tp6
-2. Relancer MariaDB en mode "Skip Grant Tables"
+     vdocker stop mariadb-tp6
+
+**2. Relancer MariaDB en mode "Skip Grant Tables"**
 Cette commande lance un container temporaire qui ignore les mots de passe.
 
-Bash
-docker run -d --name mariadb-tmp --network tp6_fresh_backend -v tp6_mariadb_data:/var/lib/mysql mariadb:11.1 --skip-grant-tables --skip-networking
-3. Réinitialiser le mot de passe à l'intérieur
+     docker run -d --name mariadb-tmp --network tp6_fresh_backend -v                          tp6_mariadb_data:/var/lib/mysql mariadb:11.1 --skip-grant-tables --skip-     networking
+
+**3. Réinitialiser le mot de passe à l'intérieur**
 Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
 
-Bash
-docker exec mariadb-tmp mariadb -u root -e "FLUSH PRIVILEGES; ALTER USER 'root'@'localhost' IDENTIFIED BY 'Timo2006\$\$\$\$'; ALTER USER 'root'@'%' IDENTIFIED BY 'Timo2006\$\$\$\$'; FLUSH PRIVILEGES;"
-4. Nettoyer et relancer proprement
-Bash
-docker stop mariadb-tmp
-docker rm mariadb-tmp
-docker start mariadb-tp6
-5. Tenter le Backup final
-Attends 5 secondes, puis lance la commande :
-
-Bash
-docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
+     docker exec mariadb-tmp mariadb -u root -e "FLUSH PRIVILEGES; ALTER USER      'root'@'localhost' IDENTIFIED BY 'Timo2006\$\$\$\$'; ALTER USER 'root'@'%'      IDENTIFIED BY 'Timo2006\$\$\$\$'; FLUSH PRIVILEGES;"
 
 
+**4. Nettoyer et relancer proprement**
+
+     docker stop mariadb-tmp
+     docker rm mariadb-tmp
+     docker start mariadb-tp6
+
+**5. Tenter le Backup final**
+
+     docker exec mariadb-tp6 mariadb-dump --all-databases -u root -p'Timo2006$$$$' > backup_final_tp6.sql
 
 
-ls -lh backup_final_tp6.sql
+     ls -lh backup_final_tp6.sql
 
 <img width="1151" height="51" alt="image" src="https://github.com/user-attachments/assets/4cdbc5ed-59ce-4bcb-b2de-6c5962bc4e22" />
 
-ON PENSSE A COMMIT
+**On oublie pas de commir**
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
