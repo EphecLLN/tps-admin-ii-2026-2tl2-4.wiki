@@ -201,6 +201,7 @@ Créer le fichier root.env (Mot de passe ROOT de la DB)
      vdocker stop mariadb-tp6
 
 **2. Relancer MariaDB en mode "Skip Grant Tables"**
+
 Cette commande lance un container temporaire qui ignore les mots de passe.
 
      docker run -d --name mariadb-tmp --network tp6_fresh_backend -v                          tp6_mariadb_data:/var/lib/mysql mariadb:11.1 --skip-grant-tables --skip-     networking
@@ -226,7 +227,7 @@ Maintenant qu'on est "dedans" sans mot de passe, on force la mise à jour :
 
 <img width="1151" height="51" alt="image" src="https://github.com/user-attachments/assets/4cdbc5ed-59ce-4bcb-b2de-6c5962bc4e22" />
 
-**On oublie pas de commir**
+**On oublie pas de commit**
 
 **Creation du fichier .env**
 
@@ -612,7 +613,7 @@ Définissez les variables d’environnement MARIADB_USERet MARIADB_PASSWORD dans
 Réactivez la résolution de nom dans MariaDB en ajoutant les lignes de configuration dans un fichier my-resolve.cnf, que vous monterez via un bind mount dans le container sur le fichier /etc/mysql/conf.d/my-resolve.cnf
 Nous avons ici utilisé des variables d’environnement pour transmettre les paramètres d’authentification. Néanmoins, ces derniers se retrouvent en clair dans :
 
-les fichiers .env
+les **fichiers .env**
 
 le fichier contenant la configuration et l’insertion de données dans la DB (woodytoys.sql) De plus, les variables d’environnement restent visibles via les commandes Docker. Testez par exemple docker inspect mariadb, et observez la section Config -> Env : les variables d’environnements sont visibles en clair, en ce compris le mot de passe root de la DB! Pour mitiger ce problème d’informations de configuration sensibles, Docker Compose propose une [manière de gérer les secrets](https://docs.docker.com/compose/use-secrets/), mais nous ne les explorerons pas dans le cadre de ce TP.
 
@@ -651,12 +652,14 @@ Nginx ne doit PAS pouvoir joindre la base de données.
 <img width="1555" height="477" alt="image" src="https://github.com/user-attachments/assets/f886b310-9ff2-4f0b-b450-b9bdb6327e92" />
 
 **Lister les ports ouverts sur le VPS**
-     docker ps --format "table {{.Names}}\t{{.Ports}}"
+
+      docker ps --format "table {{.Names}}\t{{.Ports}}"
 
 <img width="1348" height="162" alt="image" src="https://github.com/user-attachments/assets/458aa67a-6351-4fc7-b335-d7bb9eea7b02" />
 
 **Tester l'en-tête HTTP (le -k ignore l'alerte du certificat auto-signé)**
-     curl -kI https://localhost:8443/www/products.php
+
+      curl -kI https://localhost:8443/www/products.php
 
 
 <img width="1413" height="225" alt="image" src="https://github.com/user-attachments/assets/567688bc-2c85-4169-9d17-d69b84762a7e" />
@@ -742,7 +745,7 @@ Testez la commande mariadb-dump, et examinez le fichier obtenu.
 
 
 
-**2. Appliquer les changements **
+**2. Appliquer les changements**
 
 **Relancer les containers**
      docker compose -p tp6 up -d --build
@@ -778,41 +781,24 @@ Testez la commande mariadb-dump, et examinez le fichier obtenu.
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## **3.4. Logs de la DB**
 
 
 Pour s’assurer du bon fonctionnement de la DB et pouvoir identifier les problèmes en cas de dysfonctionnement, il faut également réfléchir à la manière dont les logs vont être collectés. Grâce à Docker Compose et à l’utilisation de l’image Docker officielle de MariaDB, les logs de la DB sont automatiquement disponible depuis la ligne de commande (stdout et via docker logs).
 
 
+**Cette commande est très utile pour voir ce qui se passe au moment précis où tu rafraîchis ta page PHP.**
 
-Cette commande est très utile pour voir ce qui se passe au moment précis où tu rafraîchis ta page PHP.
+**Surveiller les logs de MariaDB**
 
-Bash
-# Surveiller les logs de MariaDB (le -f signifie "follow")
-docker logs -f mariadb-tp6
+      docker logs -f mariadb-tp6
 
 <img width="1489" height="84" alt="image" src="https://github.com/user-attachments/assets/080b0733-b33b-451c-8e0e-123ff93c5797" />
 
+**Pourquoi les logs s'affichent-ils dans docker logs ?**
 
-Pourquoi les logs s'affichent-ils dans docker logs ?"
+Car le processus principal de MariaDB est d'envoier ses flux vers stdout (sortie standard). Docker intercepte ce flux et le stocke dans un fichier JSON sur le VPS (dans /var/lib/docker/containers/)."
 
-Ta réponse : "Parce que le processus principal de MariaDB envoie ses flux vers stdout (sortie standard). Docker intercepte ce flux et le stocke dans un fichier JSON sur le VPS (dans /var/lib/docker/containers/)."
 
 
 
@@ -824,9 +810,6 @@ Ta réponse : "Parce que le processus principal de MariaDB envoie ses flux vers 
 
 Nous allons à présent nous assurer de la confidentialité des échanges de données entre client et serveur, tout en garantissant l’authentification de notre serveur web auprès des clients. Cela va se faire en configurant le HTTPS et en utilisant des certificats pour valider les clés publiques utilisées pour le chiffrement.
 
-Nous utiliserons l’autorité de certification [Let’s Encrypt](https://letsencrypt.org/), via l’outil certbot, qui est disponible notamment sous forme de container. La documentation correspondante est disponible [ici](https://eff-certbot.readthedocs.io/en/latest/install.html#alternative-1-docker).
-
-
 
 
 ## **4.1. HTTPS via un certificat auto-signé**
@@ -835,16 +818,15 @@ Nous utiliserons l’autorité de certification [Let’s Encrypt](https://letsen
 
 Dans un premier temps, nous allons générer un certificat que nous allons signer nous-mêmes grâce à notre clé privée. Cela permet de ne pas dépendre d’une autorité de certification.
 
-Pour créer un certificat, trois étapes sont nécessaires :
-
 Créer une paire de clés cryptographiques (format .key)
 Générer une demande de certificat (format CSR - Certificate Signing Request)
 Faire signer (ou auto-signer dans ce cas-ci) le certificat. Le résultat sera au format CRT (fichier de certificat).
-Les étapes 1 et 2 peuvent se réaliser en une fois avec la commande OpenSSLsuivante :
 
-sudo openssl req -nodes -newkey rsa:4096 -keyout certificate/nginx-selfsigned.key -out certificate/nginx-selfsigned.csr
+**Les étapes 1 et 2 peuvent se réaliser en une fois avec la commande OpenSSLsuivante :**
 
-Les options utilisées sont :
+     sudo openssl req -nodes -newkey rsa:4096 -keyout certificate/nginx-selfsigned.key -out   certificate/nginx-selfsigned.csr
+
+**Les options utilisées sont :**
 
 reqindique que l’on souhaite obtenir une demande de certificat (CSR)
 l’option nodes demande de ne pas chiffrer la clé privée avec DES (ce qui évite la configuration d’une passphrase, inutilisable par nginx)
@@ -853,74 +835,68 @@ keyoutpermet d’indiquer le nom du fichier qui contiendra la clé
 outindique le fichier contenant la demande de certificat.
 La commande demande l’encodage des informations nécessaires pour la construction du certificat. L’élément le plus important est bien entendu le FQDN, qui doit correspondre à celui de l’hôte qui sera protégé par le certificat.
 
-Il est possible de visualiser les clés et certificats produits :
+**Il est possible de visualiser les clés et certificats produits :**
 
-sudo openssl rsa -noout -text -in certificate/nginx-selfsigned.key
-sudo openssl req -noout -text -in certificate/nginx-selfsigned.csr
+     sudo openssl rsa -noout -text -in certificate/nginx-selfsigned.key
+     sudo openssl req -noout -text -in certificate/nginx-selfsigned.csr
 
-Pour auto-signer le certificat, on utilisera la commande suivante :
+**Pour auto-signer le certificat, on utilisera la commande suivante :**
 
-sudo openssl x509 -signkey certificate/nginx-selfsigned.key -in certificate/nginx-selfsigned.csr -req -days 365 -out certificate/nginx-selfsigned.crt
-
-
-Et pour visualiser le certificat obtenu :
-
-openssl x509 -noout -text -in certificate/nginx-selfsigned.crt
-
-On peut constater qu’il est effectivement auto-signé, puisque le champ “Issuer” est identique au champ “subject”.
-
-Sur votre VPS, générez avec OpenSSL un certificat auto-signé pour votre site web www.lx-y.ephec-ti.be.. Ensuite, testez votre site et vérifiez s’il est accessible en HTTPS.
-
-Que pense votre navigateur du certificat utilisé ? Pourquoi ? Expliquez la problématique qui est ici mise en évidence.
+     sudo openssl x509 -signkey certificate/nginx-selfsigned.key -in certificate/nginx-selfsigned.csr -req -days 365 -out certificate/nginx-selfsigned.crt
 
 
+**Et pour visualiser le certificat obtenu :**
+
+     openssl x509 -noout -text -in certificate/nginx-selfsigned.crt
+
+**On peut constater qu’il est effectivement auto-signé, puisque le champ “Issuer” est identique au champ “subject”.**
 
 
+**Génération du certificat sur le VPS**
 
-Génération du certificat sur le VPS
-Place-toi dans ton dossier projet et crée un dossier pour stocker les clés :
+Dans le dossier projet crée un dossier pour stocker les clés :
 
-Bash
-cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
-mkdir -p nginx/ssl
+      cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix
+      mkdir -p nginx/ssl
 
 
-# Étape 1 & 2 : Créer la clé et la demande (CSR)
-openssl req -nodes -newkey rsa:4096 -keyout nginx/ssl/nginx-selfsigned.key -out nginx/ssl/nginx-selfsigned.csr
+# **Étape 1 et 2 : Créer la clé et la demande (CSR)**
 
-# Étape 3 : Auto-signer le certificat pour 365 jours
-openssl x509 -signkey nginx/ssl/nginx-selfsigned.key -in nginx/ssl/nginx-selfsigned.csr -req -days 365 -out nginx/ssl/nginx-selfsigned.crt
+      openssl req -nodes -newkey rsa:4096 -keyout nginx/ssl/nginx-selfsigned.key -out nginx/ssl/nginx-selfsigned.csr
+
+# **Étape 3 : Auto-signer le certificat pour 365 jours**
+
+      openssl x509 -signkey nginx/ssl/nginx-selfsigned.key -in nginx/ssl/nginx-selfsigned.csr -req -days 365 -out nginx/ssl/nginx-selfsigned.crt
 
 <img width="1333" height="116" alt="image" src="https://github.com/user-attachments/assets/53f76114-d937-4737-92a0-3b58849a0430" />
 
 
-Dès que tu as récupéré ton curseur user@vps..., tu dois signer le certificat avec cette commande finale :
+**Signer le certificat avec cette commande**
 
-sudo openssl x509 -signkey nginx/ssl/nginx-selfsigned.key -in nginx/ssl/nginx-selfsigned.csr -req -days 365 -out nginx/ssl/nginx-selfsigned.crt
+      sudo openssl x509 -signkey nginx/ssl/nginx-selfsigned.key -in nginx/ssl/nginx-selfsigned.csr -req -days 365 -out nginx/ssl/nginx-selfsigned.crt
 
 <img width="1853" height="71" alt="image" src="https://github.com/user-attachments/assets/0fcf08d7-961f-4c91-bf15-0b37a13f1c30" />
 
+**Fichiers contenu dans le dossier :**
 
- 3 fichiers dans le dossier :
-
-ls -l nginx/ssl/
+      ls -l nginx/ssl/
 
 <img width="1566" height="172" alt="image" src="https://github.com/user-attachments/assets/7196c547-92b3-4f85-8235-3467bfd12ee4" />
 
 
 
-Que pense votre navigateur du certificat utilisé ?
+**Que pense votre navigateur du certificat utilisé ?**
+
 Le navigateur affiche une alerte de sécurité critique (souvent un écran rouge ou un message "Votre connexion n'est pas privée"). Il indique que le certificat n'est pas valide ou qu'il provient d'une source inconnue.
 
-Pourquoi ?
-Le certificat est auto-signé. Cela signifie que l'émetteur (Issuer) est le même que le sujet (Subject). Le navigateur ne trouve pas ce certificat dans sa liste d'Autorités de Certification (CA) de confiance (comme Let's Encrypt ou DigiCert).
+**Pourquoi ?**
 
-Explication de la problématique (Chaîne de confiance) :
-La problématique mise en évidence est celle de l'Authentification.
+Le certificat est auto-signé. Cela signifie que l'émetteur (Issuer) est le même que le sujet (Subject). Le navigateur ne trouve pas ce certificat dans sa liste d'Autorités de Certification (CA) de confiance.
 
-Le chiffrement fonctionne : Les données entre ton PC et le VPS sont bien cryptées.
+**Explication de la problématique (Chaîne de confiance) :**
 
-L'identité n'est pas prouvée : N'importe qui peut générer un certificat auto-signé pour www.google.com. Sans une autorité tierce (CA) qui vérifie l'identité du propriétaire, l'utilisateur ne peut pas être sûr qu'il communique avec le vrai serveur. C'est la base de la protection contre les attaques de type Man-in-the-Middle.
+La problématique est celle de l'Authentification.
+
 
 
 
