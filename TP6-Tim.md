@@ -1222,3 +1222,7 @@ Dans le cas de certificats Let’s Encrypt, la commande cerbotnous permet à nou
 **On recharge la page web pour finir**
 
      docker exec -it web-server-tp5 nginx -s reload
+
+
+
+NB, utilisation de l'ia pour résoudre certain pb avec des lignes de code
