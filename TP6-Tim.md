@@ -860,11 +860,11 @@ Dans le dossier projet crée un dossier pour stocker les clés :
       mkdir -p nginx/ssl
 
 
-# **Étape 1 et 2 : Créer la clé et la demande (CSR)**
+**Étape 1 et 2 : Créer la clé et la demande (CSR)**
 
       openssl req -nodes -newkey rsa:4096 -keyout nginx/ssl/nginx-selfsigned.key -out nginx/ssl/nginx-selfsigned.csr
 
-# **Étape 3 : Auto-signer le certificat pour 365 jours**
+**Étape 3 : Auto-signer le certificat pour 365 jours**
 
       openssl x509 -signkey nginx/ssl/nginx-selfsigned.key -in nginx/ssl/nginx-selfsigned.csr -req -days 365 -out nginx/ssl/nginx-selfsigned.crt
 
@@ -909,31 +909,31 @@ La problématique est celle de l'Authentification.
 
 ## **4.1.2. Configuration de Nginx en HTTPS pour le virtualhost www**
 
-Trois éléments doivent être configurés pour permettre l’HTTPS pour le virtualhost www:
+**Trois éléments doivent être configurés pour permettre l’HTTPS pour le virtualhost www:**
 
-La redirection de tout le trafic du port 80 vers le port 443 :
-server { 
-listen 80; 
-server_name www.lx-y.ephec-ti.be.; 
-return 301 https://$host$request_uri; 
-}
+**La redirection de tout le trafic du port 80 vers le port 443 :**
 
-Une seconde configuration pour le virtualhost, cette fois sur le port 443 :
-server { 
-listen 443 ssl; 
-server_name www.lx-y.ephec-ti.be.; 
-... 
-}
+      server { 
+      listen 80; 
+      server_name www.lx-y.ephec-ti.be.; 
+      return 301 https://$host$request_uri; 
+      }
 
-L’emplacement de la clé privée et du certificat au niveau du bloc du port 443 :
-ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
-ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+**Une seconde configuration pour le virtualhost, cette fois sur le port 443 :**
 
-Configurez votre serveur NGINX pour qu’il sécurise le traffic sur le site wwwavec un certificat auto-signé.
+      server { 
+      listen 443 ssl; 
+      server_name www.lx-y.ephec-ti.be.; 
+      ... 
+      }
 
+**L’emplacement de la clé privée et du certificat au niveau du bloc du port 443 :**
+      ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
+      ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
 
+**Configurez votre serveur NGINX pour qu’il sécurise le traffic sur le site wwwavec un certificat auto-signé.**
 
-. Modifier le docker-compose.yamlnginx:
+**Modifier le docker-compose.yaml dans le dossier nginx:**
 
     build: ./nginx
     container_name: nginx-tp6
@@ -948,40 +948,40 @@ Configurez votre serveur NGINX pour qu’il sécurise le traffic sur le site www
     depends_on:
       - php
 
-Pour que Nginx prenne en compte ces nouveaux volumes, tu dois redémarrer tes containers :
+**Pour que Nginx prenne en compte ces nouveaux volumes, il faut redémarrer les containers :**
 
-Bash
-# 1. On applique les changements
-export DOCKER_API_VERSION=1.41
-docker compose -p tp6 up -d --build
+**1. On applique les changements**
 
-# 2. Ton correctif réseau habituel (Le pont entre PHP et la DB)
-docker network connect tp6_fresh_backend php-tp6
+      export DOCKER_API_VERSION=1.41
+      docker compose -p tp6 up -d --build
 
-Test
+**2. Correctif réseau habituel (Le pont entre PHP et la DB)**
 
-docker exec nginx-tp6 ls -l /etc/nginx/ssl
+      docker network connect tp6_fresh_backend php-tp6
+
+**Test**
+
+      docker exec nginx-tp6 ls -l /etc/nginx/ssl
 
 <img width="1289" height="170" alt="image" src="https://github.com/user-attachments/assets/22b0b746-c411-46bc-a682-65e120863344" />
 
 
-
-
-docker exec nginx-tp6 nginx -t
+      docker exec nginx-tp6 nginx -t
 
 <img width="1192" height="74" alt="image" src="https://github.com/user-attachments/assets/67d3552c-af91-457c-ae7f-5c8434d6198b" />
 
 
+**L'infrastructure est désormais sécurisée :**
 
-"L'infrastructure est désormais entièrement sécurisée :
+**Redirection Port 80** : Garantie que personne ne navigue en clair.
 
-Redirection Port 80 : Garantie que personne ne navigue en clair.
+**Chiffrement Port 443** : Utilisation du protocole TLS pour protéger les données.
 
-Chiffrement Port 443 : Utilisation du protocole TLS pour protéger les données.
+**Validation** : Les tests de configuration Nginx confirment l'intégrité de la mise en place.
 
-Validation : Les tests de configuration Nginx confirment l'intégrité de la mise en place.
 
-L'ensemble du TP6 est maintenant déployé et fonctionnel."
+
+
 
 
 
@@ -1008,154 +1008,116 @@ Répondre à un de ces challenges afin de prouver la légitimité sur le certifi
 Une fois le challenge rempli, récupérer le certificat signé et modifier la configuration nginxpour que ce dernier en tienne compte.
 Configurer votre site en HTTPS avec un certificat signé par Let’s Encrypt en effectuant les opérations suivantes dans votre container nginx :
 
-Installez certbot et son module nginx : apt install certbot python3-certbot-nginx
-Pour obtenir vos certificats : Lancez la commande certbot --nginx -d www.lx-y.ephec-ti.be.
-Examinez les logs dans le fichier /var/log/letsencrypt/letsencrypt.log
-Trouvez les trois challenges ACME proposés par let’s encrypt, et le token utilisé
-Trouvez la configuration nginx temporaire utilisée par certbot pour répondre au challenge
-Quelle est l’URL où se trouve le token sur votre serveur nginx?
-Voyez-vous le certificat reçu? De combien de parties se compose-t-il?
-Où sont stockés les fichiers du certificat et de la clé privée générées par certbot?
-Vérifiez votre configuration nginx: qu’est ce qui a changé?
-Vérifiez si votre site web possède à présent un certificat signé par Let’s Encrypt et s’il est accepté par votre navigateur
-Examinez le certificat reçu avec l’outil OpenSSL, et identifiez les champs indiquant la signature du CA.
-Vérifiez également le statut HTTPS du second Virtual Host : blog.lx-y.ephec-ti.be. Que se passe-t-il? Comment pouvez-vous corriger ça ?
-Vous avez pu noter qu’un certificat a une date de péremption. Pour le renouveler, on peut utiliser la commande certbot renew.
-
-Actuellement, nous avons créé nos certificats “à la main”. Nous pourrions optimiser cette procédure pour l’adapter à notre environnement Docker : automatisation de certaines étapes, accès aux certificats générés, …
-
-On pourrait par exemple imaginer automatiser l’obtention des certificats dans le Dockerfile, mais les implications sont complexes, et il faut notamment tenir compte d’un taux limité de requêtes de certificats auprès de Let’s Encrypt. Nous allons donc nous contenter dans ce cours de faire les demandes et renouvellement à la main, grâce à des docker compose exec. Facilitons nous néanmoins un peu la tâche pour la suite des TPs avec les manipulations suivantes :
-
-Déplacez les instructions d’installation de certbotdans le Dockerfile de votre container nginx
-Assurez-vous d’avoir le répertoire /etc/letsencrypt/monté sur un volume (bind mount pour pouvoir examiner les fichiers produits), afin de rendre vos certificats persistants et de pouvoir y accéder en dehors du container nginx.
 
 
+**1. La Configuration Finale (nginx-full.conf)**
 
 
+      cat << 'EOF' > /home/user/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx/nginx-full.conf
+      events {
+          worker_connections 1024;
+      }
 
+      http {
+          include       /etc/nginx/mime.types;
+          default_type  application/octet-stream;
 
+          server {
+              listen 80;
+              server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
 
-1. La Configuration Finale (nginx-full.conf)
+              # Indispensable pour le challenge Let's Encrypt
+              location /.well-known/acme-challenge/ {
+                  root /var/www/html;
+              }
 
-
-cat << 'EOF' > /home/user/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx/nginx-full.conf
-events {
-    worker_connections 1024;
-}
-
-http {
-    include       /etc/nginx/mime.types;
-    default_type  application/octet-stream;
-
-    server {
-        listen 80;
-        server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
-
-        # Indispensable pour le challenge Let's Encrypt
-        location /.well-known/acme-challenge/ {
-            root /var/www/html;
-        }
-
-        location / {
+              location / {
             return 301 https://$host$request_uri;
-        }
-    }
+              }
+          }
 
-    server {
-        listen 443 ssl;
-        server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
+          server {
+              listen 443 ssl;
+              server_name www.l2-4.ephec-ti.be l2-4.ephec-ti.be;
 
-        # Ces lignes ont été mises à jour par Certbot
-        ssl_certificate /etc/letsencrypt/live/www.l2-4.ephec-ti.be/fullchain.pem;
-        ssl_certificate_key /etc/letsencrypt/live/www.l2-4.ephec-ti.be/privkey.pem;
+              # Ces lignes ont été mises à jour par Certbot
+              ssl_certificate /etc/letsencrypt/live/www.l2-4.ephec-ti.be/fullchain.pem;
+              ssl_certificate_key /etc/letsencrypt/live/www.l2-4.ephec-ti.be/privkey.pem;
 
-        root /var/www/html;
-        index index.php index.html;
+              root /var/www/html;
+              index index.php index.html;
 
-        location / {
-            root /var/www/html/www;
-            try_files $uri $uri/ =404;
-        }
+              location / {
+                  root /var/www/html/www;
+                  try_files $uri $uri/ =404;
+              }
 
-        location /blog {
-            alias /var/www/html/blog/;
-            index index.html;
-            try_files $uri $uri/ =404;
-        }
+              location /blog {
+                  alias /var/www/html/blog/;
+                  index index.html;
+                  try_files $uri $uri/ =404;
+              }
 
-        location ~ \.php$ {
-            root /var/www/html/www;
-            include fastcgi_params;
-            fastcgi_pass php:9000;
-            fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
-        }
-    }
-}
-EOF
+              location ~ \.php$ {
+                  root /var/www/html/www;
+                  include fastcgi_params;
+                  fastcgi_pass php:9000;
+                  fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+              }
+          }
+      }
+      EOF
 
-2. Commande pour obtenir le certificat
 
-Après avoir relancé le container en mode "écriture" (sans le :ro), voici la commande qui a généré les fichiers :
 
-Bash
-docker exec -it web-server-tp5 certbot --nginx -d www.l2-4.ephec-ti.be -d l2-4.ephec-ti.be
-3. Les tests de validation (curl)
+**2. Commande pour obtenir le certificat**
+
+Après avoir relancé le container en mode "écriture", voici la commande qui a généré les fichiers :
+
+      docker exec -it web-server-tp5 certbot --nginx -d www.l2-4.ephec-ti.be -d l2-4.ephec-ti.be
+
+**3. Les tests de validation (curl)**
+
 Voici les commandes à lancer pour prouver au prof que tout est OK.
 
-A. Vérifier que le certificat est bien signé par Let's Encrypt (et plus par toi) :
+**Vérifier que le certificat est bien signé :**
 
-Bash
-docker exec web-server-tp5 openssl x509 -in /etc/letsencrypt/live/www.l2-4.ephec-ti.be/cert.pem -text -noout | grep "Issuer"
-Résultat attendu : Issuer: C=US, O=Let's Encrypt, CN=E7 (ou R3).
+      docker exec web-server-tp5 openssl x509 -in /etc/letsencrypt/live/www.l2-4.ephec-ti.be/cert.pem -text -noout | grep "Issuer"
 
 <img width="1399" height="87" alt="image" src="https://github.com/user-attachments/assets/77377c70-35ba-41eb-8f1f-d78b213310fd" />
 
 
+**Tester l'accès HTTPS au catalogue (WoodyToys) :**
 
-B. Tester l'accès HTTPS au catalogue (WoodyToys) :
+      curl -kI https://www.l2-4.ephec-ti.be/products.php
 
-Bash
-curl -kI https://www.l2-4.ephec-ti.be/products.php
-Résultat attendu : HTTP/1.1 200 OK + X-Powered-By: PHP/8.3.x.
 
 <img width="1530" height="186" alt="image" src="https://github.com/user-attachments/assets/253c8786-6ea5-4a97-adb7-81b99d477dbe" />
 
 
-C. Tester l'accès HTTPS au Blog :
+**Tester l'accès HTTPS au Blog :**
 
-Bash
-curl -kI https://www.l2-4.ephec-ti.be/blog/index.html
-Résultat attendu : HTTP/1.1 200 OK.
+      curl -kI https://www.l2-4.ephec-ti.be/blog/index.html
 
 <img width="1724" height="277" alt="image" src="https://github.com/user-attachments/assets/890787f8-71f2-4c32-95c0-352718bd5156" />
 
+**Tester la redirection automatique (HTTP -> HTTPS) :**
 
-D. Tester la redirection automatique (HTTP -> HTTPS) :
-
-Bash
-curl -I http://www.l2-4.ephec-ti.be/
+      curl -I http://www.l2-4.ephec-ti.be/
 
 
 <img width="1278" height="217" alt="image" src="https://github.com/user-attachments/assets/4513824d-757e-4f7e-8d78-6e2c54f1eb6e" />
 
 
-Certificat obten
+**Certificat obtenu**
+
+<img width="1919" height="554" alt="image" src="https://github.com/user-attachments/assets/e91e694f-4af7-41c1-88dc-365daddc41de" />
+
 
 <img width="1919" height="554" alt="image" src="https://github.com/user-attachments/assets/e91e694f-4af7-41c1-88dc-365daddc41de" />
 
 
 
-
-Certificat obten
-
-<img width="1919" height="554" alt="image" src="https://github.com/user-attachments/assets/e91e694f-4af7-41c1-88dc-365daddc41de" />
-
-
-
-
-Certificat obtenu
-
-<img width="1886" height="557" alt="image" src="https://github.com/user-attachments/assets/318eb803-d3fe-42de-9cfd-350bfe744392" />
 
 
 
@@ -1169,10 +1131,6 @@ Actuellement, nous avons vu comment obtenir un certificat pour un domaine spéci
 
 Pour obtenir un tel certificat avec Let’s Encrypt, il faut utiliser le challenge DNS et non plus le challenge HTTP. En effet, il faut prouver qu’on a bien le contrôle sur le domaine, et plus simplement sur un ou plusieurs hôtes spécifiques. Le challenge consistera donc à insérer un record DNS dans la zone concernée.
 
-L’outil certbotpeut à nouveau nous aider, cette fois en mode manuel : il s’occupera d’aller récupérer le certificat une fois le challenge réussi, mais ne changera pas la configuration nginx.
-
-
-
 
 Pourquoi le challenge DNS ? Contrairement au challenge HTTP (qui vérifie un fichier sur un serveur spécifique), le challenge DNS prouve la propriété du domaine complet, ce qui est obligatoire pour les certificats Wildcard.
 
@@ -1181,60 +1139,63 @@ Limitation technique : "Bien que le test local dig @localhost soit positif, la v
 Avantage du Wildcard : "Une fois le certificat obtenu, il suffit de configurer Nginx pour utiliser ce certificat unique pour tous les Virtual Hosts (www, blog, etc.), simplifiant grandement la gestion SSL."
 
 
-1. Le Concept
+**1. Le Concept**
 Un certificat Wildcard (*.l2-4.ephec-ti.be) permet de sécuriser tous les sous-domaines (www, blog, mail, dev, etc.) avec un seul fichier. Pour l'obtenir, Let's Encrypt exige un challenge DNS (DNS-01) pour prouver que nous contrôlons la zone entière et pas seulement un dossier web.
 
-2. Étape 1 : Lancer la demande Certbot
+**Étape 1 : Lancer la demande Certbot**
+
 On demande à Certbot de générer un défi DNS sans modifier Nginx automatiquement.
 
-Bash
-docker exec -it web-server-tp5 certbot certonly --manual \
-  --preferred-challenges dns \
-  -d "*.l2-4.ephec-ti.be" -d "l2-4.ephec-ti.be"
-Résultat : Certbot s'arrête et donne un token (ex: GdDMMT...) à insérer dans le DNS. Il ne faut pas appuyer sur Entrée tout de suite.
+      docker exec -it web-server-tp5 certbot certonly --manual \
+        --preferred-challenges dns \
+        -d "*.l2-4.ephec-ti.be" -d "l2-4.ephec-ti.be"
 
-3. Étape 2 : Configurer le serveur Bind9
+**Étape 2 : Configurer le serveur Bind9**
+
 Il faut ajouter le record TXT dans le fichier de zone pour répondre au challenge.
 
-Mise à jour du fichier de zone :
+**Mise à jour du fichier de zone :**
 
-Bash
-sudo tee /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be << 'EOF'
-$TTL    604800
-@       IN      SOA     ns1.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
-                              2026031805 ; Serial incrémenté
-                         604800         ; Refresh
-                          86400         ; Retry
-                        2419200         ; Expire
-                         604800 )       ; Negative Cache TTL
-;
-@       IN      NS      ns1.l2-4.ephec-ti.be.
-ns1     IN      A       91.134.138.162
-www     IN      A       91.134.138.162
-blog    IN      A       91.134.138.162
-@       IN      A       91.134.138.162
+
+      sudo tee /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be << 'EOF'
+      $TTL    604800
+      @       IN      SOA     ns1.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+                                    2026031805 ; Serial incrémenté
+                                     604800         ; Refresh
+                                      86400         ; Retry
+                              2419200         ; Expire
+                               604800 )       ; Negative Cache TTL
+      ;
+      @       IN      NS      ns1.l2-4.ephec-ti.be.
+      ns1     IN      A       91.134.138.162
+      www     IN      A       91.134.138.162
+      blog    IN      A       91.134.138.162
+      @       IN      A       91.134.138.162
 
 # Le record indispensable pour Let's Encrypt
-_acme-challenge IN TXT "GdDMMT_EdybrIxdv411JANgOf-qlqJtjGaRPzcyamb8"
-EOF
-Application et Permissions :
 
-Bash
-# S'assurer que Bind a le droit de lire le fichier
-sudo chmod 644 /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be
+**Application et Permissions :**
 
-# Redémarrer le service DNS
-docker restart bind9
-4. Étape 3 : Vérification et Preuve
+**S'assurer que Bind a le droit de lire le fichier**
+
+      sudo chmod 644 /home/user/tps-admin-ii-2026-2tl2-4/dns/conf/zones/db.l2-4.ephec-ti.be
+
+**Redémarrer le service DNS**
+
+      docker restart bind9
+
+**Étape 3 : Vérification et Preuve**
+
 Avant de valider chez Certbot, on vérifie que notre serveur DNS local "voit" bien la modification.
 
-Commande de test :
+**Commande de test :**
 
-
-
-dig @localhost _acme-challenge.l2-4.ephec-ti.be TXT
+      dig @localhost _acme-challenge.l2-4.ephec-ti.be TXT
 
 <img width="1603" height="524" alt="image" src="https://github.com/user-attachments/assets/e41ecc0e-9a36-48e1-a6ae-b10837e5f363" />
+
+
+
 
 
 
@@ -1250,27 +1211,14 @@ Lorsque des changements interviennent dans la gestion d’une entreprise qui ent
 
 Dans le cas de certificats Let’s Encrypt, la commande cerbotnous permet à nouveau d’effectuer facilement l’opération :
 
-certbot revoke --cert-name example.com --reason keycompromise
+      certbot revoke --cert-name example.com --reason keycompromise
 
+**1. La commande de révocation du certificat**
 
-
-1. La commande de révocation (Pratique)
-Puisque ton certificat Let's Encrypt est installé dans ton container web-server-tp5, lance la commande suivante pour révoquer le certificat que nous avons obtenu à l'étape 4.2 :
-
-Révocation réussie : Le certificat pour www.l2-4.ephec-ti.be est désormais invalidé auprès des serveurs de Let's Encrypt.
-
-Sécurité : L'utilisation de l'argument --reason keycompromise est la procédure standard lorsqu'on suspecte que la clé privée n'est plus sûre.
-
-Nettoyage : Tu as profité de l'outil pour supprimer les fichiers dans /etc/letsencrypt/, évitant ainsi toute confusion lors d'une future demande de certificat.
-
-
-
-Bash
-docker exec -it web-server-tp5 certbot revoke \
-  --cert-name www.l2-4.ephec-ti.be \
-  --reason keycompromise
-
-Certificat supptrimer
+     docker exec -it web-server-tp5 certbot revoke --cert-name www.l2-4.ephec-ti.be --reason keycompromise
 
 <img width="1762" height="650" alt="image" src="https://github.com/user-attachments/assets/e6110042-d1c0-4374-969c-af190e4d835d" />
 
+**On recharge la page web pour finir**
+
+     docker exec -it web-server-tp5 nginx -s reload
