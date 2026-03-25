@@ -647,3 +647,61 @@ Contenu du message : Éviter les objets (Subject) vides et les corps de messages
 **Comprenez-vous les tests appliqués ?**
 
 Je comprends les tests : ils analysent la cohérence technique (SPF/DKIM), la réputation de l'IP et la structure du message. Chaque test positif diminue le score global pour confirmer que le mail n'est pas un spam."
+
+
+
+
+
+
+
+
+
+## **2.3. Filtrage du spam**
+
+Un premier filtre anti-spam est disponible, et une série de vérifications sont effectuées à la réception d’un email. Notamment, l’outil OpenDKIM que nous avons activé sur les mails sortant s’occupe également de la vérification des signatures sur les mails entrants. - Open DKIM effectue la vérification DKIM entrante
+
+Nous avons déjà mentionné l’outil SpamAssassin pour vérifier nos mails sortants. Nous allons à présent l’activer sur les mails entrants. Pour cela, il faut mettre la variable d’environnement ENABLE_SPAMASSASSINà 1 dans le fichier mailserver.env. N’hésitez pas à jeter un oeil aux paramètres de config SpamAssassin dans ces mêmes variables d’environnement.
+
+Activez SpamAssassin sur votre serveur, et redémarrez-le
+Envoyez un mail à une adresse de votre domaine. Affichez les entêtes du mail : vous devriez voir des champs “X-Spam-Level” et “X-Spam-Status”
+Vérifiez ce qu’il se passe en envoyant un mail “suspect” à une adresse de votre domaine. Vous pouvez par exemple utiliser [le contenu indiqué ici](https://spamassassin.apache.org/gtube/), fait sur mesure pour obtenir un haut score de spam.
+
+
+
+**Modifier le fichier env**
+
+     nano ~/tps-admin-ii-2026-2tl2-4/mail-server/mailserver.env
+
+**On remplace le 0 par 1**
+
+     ENABLE_SPAMASSASSIN=1
+
+**Je redémare les services**
+
+     export DOCKER_API_VERSION=1.41
+
+     docker compose down
+
+     docker compose up -d
+
+**On vérifie que le conteneur tourne**
+
+     docker ps
+
+<img width="1904" height="366" alt="image" src="https://github.com/user-attachments/assets/f359e3bb-0d38-420c-881a-bfd424bc1cb8" />
+
+
+
+
+
+
+PB DANS LE MAIL SUR THUNDERBUD QUAD ONT FAIT UN CTRL U LA PAGE NA PAS LE BON TRUC EN ATTE?TE
+
+**Test avec un mail**
+
+<img width="650" height="565" alt="image" src="https://github.com/user-attachments/assets/5e7a94b0-4c2b-48bf-95e6-e184dffd5204" />
+
+docker exec -it mailserver /bin/sh -c "echo 'XJS*C4JDBQADN1.NSBN3*2IDNEN*GTUBE-STANDARD-ANTI-UBE-TEST-EMAIL*C.34X' | mail -s 'Test Spam Infaillible' admin@l2-4.ephec-ti.be"
+
+
+
