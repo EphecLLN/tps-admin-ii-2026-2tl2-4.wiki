@@ -424,3 +424,112 @@ MXTOOLBOX
 
 
 
+
+
+
+
+
+## **2. Sécurisation du service mail**
+
+Nous allons travailler la sécurisation du service mail selon deux axes :
+
+le chiffrement
+la lutte contre le spam via l’authentification du domaine et l’utilisation de filtre anti-spam.
+
+## **2.1. Analyse du chiffrement TLS**
+
+Normalement, le TLS a été activé pour SMTP et IMAP lors de la configuration initiale du serveur mail. Vous avez du constater son fonctionnement lors de la première analyse MXToolbox.
+
+Vous avez également sans doute noté que notre serveur mail écoute sur plusieurs ports, étant donc ouvert à la fois au TLS implicite et explicite (vérifiez-le avec un docker psou netstat).
+
+Démarrez une capture Wireshark sur votre poste client avant d’envoyer un message depuis un compte de votre domaine, puis de le recevoir.
+
+Pour l’envoi, quel est le numéro de port utilisé? S’agit-il de TLS implicite ou explicite (voir STARTTLS) ?
+Même question pour la réception.
+
+
+
+Voirt les port ouvert sur le conteneur
+
+docker port mailserver
+<img width="1109" height="210" alt="image" src="https://github.com/user-attachments/assets/60395686-91e1-4a40-aba7-b729e31a2e5c" />
+
+
+
+Port 25 (SMTP) : Port standard pour la communication entre serveurs (Relay). Il commence en clair et peut basculer en chiffré via la commande STARTTLS 
+
+Port 143 (IMAP) : Port standard pour la relève du courrier. La connexion débute en clair et bascule en chiffré via STARTTLS 
+
+Port 587 (Submission) : Port dédié à l'envoi de mails par les clients (comme notre Thunderbird). Il utilise le TLS explicite (STARTTLS).
+
+Port 993 (IMAPS) : Port sécurisé pour la relève du courrier. Il utilise le TLS 
+
+
+Test sur wireshark
+
+<img width="1919" height="972" alt="image" src="https://github.com/user-attachments/assets/f40dd65c-ba56-413a-9b9e-449a1c1444cb" />
+
+
+Pour la réception, le port utilisé est le 993 (IMAPS). Comme le montre la capture Wireshark, il s'agit de TLS implicite. Dès que la connexion TCP est établie, le protocole bascule immédiatement en TLS (chiffrement) avant même qu'aucune commande IMAP ne soit échangée en texte clair.
+
+Pour l'envoi : Le port utilisé est le 587 (Submission). Il s'agit de TLS explicite (STARTTLS). Comme on le voit sur la capture Wireshark, la communication commence en texte clair (le serveur se présente et le client dit EHLO), puis le client envoie explicitement la commande STARTTLS pour demander le chiffrement de la suite de la connexion.
+
+Pour la réception : Le port utilisé est le 993 (IMAPS). Comme le montre la capture Wireshark, il s'agit de TLS implicite. Dès que la connexion TCP est établie, le protocole bascule immédiatement en TLS (chiffrement) avant même qu'aucune commande IMAP ne soit échangée en texte clair.
+
+
+
+
+
+
+
+
+## **2.2. Authentification du domaine**
+
+
+Afin de garantir aux autres utilisateurs Internet que notre domaine est bien configuré pour éviter de servir pour la génération de spam, quatre étapes peuvent être suivies. La documentation du container docker-mailserver donne [des explications et procédures claires pour la configuration de certaines d’entre elles](https://docker-mailserver.github.io/docker-mailserver/latest/config/best-practices/dkim_dmarc_spf/#dmarc), n’hésitez pas à vous y référer en cas de difficulté.
+
+## **2.2.1. L’alignement des records MX-PTR-A**
+
+Pour garantir qu’une machine est bien le MX d’un domaine, les serveurs mail et logiciels anti-spam vérifient les éléments suivants lorsqu’un serveur envoie un mail :
+
+Le nom du serveur mail est bien celui renvoyé par le record MX du domaine annoncé
+L’adresse IP du record A pour le nom donné par le MX possède un record PTR correspondant.
+Vous vous êtes normalement déjà occupé de cette configuration dans le point 1.1.
+
+Vérifiez dans l’outil MXToolbox les tests effectués sur ces trois records.
+
+
+
+
+MXTOOLBOX
+
+Le Record MX : Dans ma zone DNS, j'ai défini que mail.l2-4.ephec-ti.be est le serveur responsable des mails.
+
+Le Record A : J'ai configuré ce nom pour qu'il pointe vers l'IP de mon VPS (91.134.138.162).
+
+Le Record PTR : Suite à la demande faite à M. Van den Schrieck, le fournisseur (OVH) a configuré l'inverse : l'IP 91.134.138.162 renvoie désormais vers mail.l2-4.ephec-ti.be.
+
+
+
+
+
+
+
+## **2.2.2. SPF**
+
+Un second moyen de validation d’un domaine consiste à annoncer publiquement, via le service DNS, les adresses des serveurs autorisés à envoyer des mails pour le domaine. De la sorte, lorsqu’un serveur reçoit un mail via SMTP, il peut vérifier si l’IP du serveur qui le contacte est légitime pour l’envoi de ce message. Il va pour cela effectuer un requête DNS de type TXT sur le domaine de l’adresse source, et se baser sur l’information reçue pour accepter l’email ou pas.
+
+Un record typique pour un domaine simple est le suivant :
+
+example.com. IN TXT "v=spf1 mx -all"
+
+Il indique que le domaine example.comenverra des emails depuis son MX uniquement. Toute autre adresse IP doit être rejetée (-all)
+
+Encodez un record SPF sur votre domaine
+Vérifiez avec l’outil “SPF Record Lookup” que ce record est accessible et correct
+Si vous aviez précédemment tenté d’envoyer un mail vers une adresse Gmail, vous avez probablement vu votre message refusé. Réessayez à présent et voyez si cela fonctionne mieux.
+
+
+
+
+
