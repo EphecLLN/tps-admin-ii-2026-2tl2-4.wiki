@@ -607,9 +607,43 @@ Ajoutez un record DMARC à votre zone DNS
 Testez le résultat via l’outil MXToolbox DMARC Lookup
 Normalement, après avoir mis en place ces trois éléments, votre service mail devrait obtenir un très bon score sur le test [MXToolbox Email Health](https://mxtoolbox.com/emailhealth)
 
-Une autre manière de vérifier si notre serveur mail obtient un score d’identification de spam correct est de passé par le site [DKIM Validator](https://dkimvalidator.com/). Ce dernier inclut un test d’identification de spam en utilisant l’outil SpamAssassin. Un score négatif montre que le mail n’est pas du spam.
+Une autre manière de vérifier si notre serveur mail obtient un score d’identification de spam correct est de passé par le site [DKIM Validator](https://dkimvalidator.com/). Ce dernier inclut un test d’identification de spam en utilisant l’outil SpamAssassin. Un score négatif montre que le mail 
 
-Analysez votre score SpamAssassin. Comprenez-vous les tests appliqués pour calculer ce score? Comment l’optimiser ?
 
-**PAS FINIT ET VERIF TT**
 
+**Configuration DNS**
+**J'ai ajouté l'enregistrement DMARC dans mon fichier de zone **
+
+     ~/tps-admin-ii-2026-2tl2-4/dns/zones/db.l2-4.ephec-ti.be
+
+**Ligne ajoutée en fin de fichier :**
+
+     _dmarc  IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
+
+
+**Vérification du Record (dig)**
+
+**Test avec la commande **
+
+     dig _dmarc.l2-4.ephec-ti.be TXT
+
+<img width="1300" height="466" alt="image" src="https://github.com/user-attachments/assets/175ff5c1-acef-400d-a1c0-60291d988141" />
+
+
+**Analyse SpamAssassin (via DKIM Validator)**
+
+**Compréhension du score :**
+
+Le score SpamAssassin est calculé par l'outil DKIM Validator. C'est un système de points : les tests de sécurité réussis comme SPF_PASS et DKIM_VALID retirent des points (score négatif), ce qui prouve la légitimité de l'expéditeur.
+
+Reverse DNS (Record PTR) : Configurer l'IP 91.134.138.162 pour qu'elle pointe vers mail.l2-4.ephec-ti.be chez l'hébergeur pour supprimer le malus RDNS_NONE.
+
+Contenu du message : Éviter les objets (Subject) vides et les corps de messages trop courts qui sont pénalisés par les filtres bayésiens.
+
+**Test sur le site mxtool**
+
+<img width="777" height="396" alt="image" src="https://github.com/user-attachments/assets/d5c8cd77-b9d8-4ad6-bbe8-0948f8565e24" />
+
+**Comprenez-vous les tests appliqués ?**
+
+Je comprends les tests : ils analysent la cohérence technique (SPF/DKIM), la réputation de l'IP et la structure du message. Chaque test positif diminue le score global pour confirmer que le mail n'est pas un spam."
