@@ -399,11 +399,28 @@ Clique sur Configuration manuelle.
 
 Test avec envoi d un mail 
 
-<img width="1067" height="368" alt="image" src="https://github.com/user-attachments/assets/d85106fd-f25a-4eac-b002-1ba6b6ca46d7" />
+<img width="784" height="130" alt="image" src="https://github.com/user-attachments/assets/8df2cb40-f526-46a4-b962-a568187dcc4b" />
 
-<img width="764" height="410" alt="image" src="https://github.com/user-attachments/assets/a9ab5d07-756e-4d0c-b099-d853d9d25092" />
+<img width="956" height="208" alt="image" src="https://github.com/user-attachments/assets/6fb22e76-5012-4675-b695-87f1e0d4153d" />
 
-<img width="481" height="212" alt="image" src="https://github.com/user-attachments/assets/edacf0dc-cdc0-45d7-9e36-05d6f36f1702" />
+<img width="780" height="226" alt="image" src="https://github.com/user-attachments/assets/3d75aae7-2a07-468a-acae-4391244ac7f0" />
 
-<img width="776" height="222" alt="image" src="https://github.com/user-attachments/assets/880db0df-2264-4216-93fd-33d13c697d97" />
+Comment sont gérés les utilisateurs ? 
+Ils sont gérés virtuellement via des fichiers textes (notamment /tmp/docker-mailserver/postfix-accounts.cf), ce ne sont pas des utilisateurs Unix du système hôte.
+
+Quel est le format de mailbox utilisé ?
+ C'est le format Maildir. Contrairement au format Mbox (qui met tous les mails dans un seul gros fichier), Maildir crée un fichier distinct pour chaque mail, ce qui est beaucoup plus fiable et rapide
+
+Evaluation du service mail 
+MXTOOLBOX
+
+<img width="1342" height="685" alt="image" src="https://github.com/user-attachments/assets/862cb03a-1aa8-4f60-a92f-e13adb09f752" />
+
+<img width="1389" height="558" alt="image" src="https://github.com/user-attachments/assets/3439cbfa-bfa0-4356-8b73-f123e6244c76" />
+
+
+
+
+
+
 
