@@ -246,7 +246,10 @@ wget "${DMS_GITHUB_URL}/mailserver.env"
 
 nano mailserver.env
 
-ajout de ca SSL_TYPE=letsencrypt
+ajout de ca 
+SSL_TYPE=letsencrypt
+
+LETSENCRYPT_DOMAIN=mail.l2-4.ephec-ti.be
 
 nano docker-compose.yml
 
@@ -293,6 +296,29 @@ Certificat obenu
 <img width="1480" height="541" alt="image" src="https://github.com/user-attachments/assets/64b17933-1768-4a40-8f40-d200db4ff273" />
 
 
+docker restart mailserver
+
+On donne les droit
+
+sudo chmod -R 755 /etc/letsencrypt/live/
+sudo chmod -R 755 /etc/letsencrypt/archive/
+
+On redemare 
+
+docker compose down
+docker compose up -d
+
+<img width="942" height="164" alt="image" src="https://github.com/user-attachments/assets/201d68b7-ee9c-4aae-bd81-104e63c727a7" />
 
 
+
+docker logs mailserver | tail -n 20
+
+<img width="1758" height="458" alt="image" src="https://github.com/user-attachments/assets/b294dafb-da2f-4364-bb69-1abd8a71c480" />
+
+Pour eter sur sur que ssl et tls sont ok
+
+openssl s_client -connect mail.l2-4.ephec-ti.be:993 -quiet
+
+<img width="1405" height="170" alt="image" src="https://github.com/user-attachments/assets/feb891fd-77d1-4ba5-b2cb-4ed6e00b3f09" />
 
