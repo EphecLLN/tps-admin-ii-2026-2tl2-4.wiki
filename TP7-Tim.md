@@ -533,3 +533,142 @@ Si vous aviez précédemment tenté d’envoyer un mail vers une adresse Gmail, 
 
 
 
+
+Mise a jour du fichier db dans le soier dns puis zones 
+
+<img width="1503" height="536" alt="image" src="https://github.com/user-attachments/assets/818acc57-e374-4f11-aa02-e0cf8caf0ab5" />
+
+Mail recu depuis l app gmail
+
+<img width="717" height="187" alt="image" src="https://github.com/user-attachments/assets/7fda174a-cc86-4f81-bbe8-c0aaef400399" />
+
+
+
+
+
+
+
+
+
+
+
+## **2.2.3. DKIM**
+
+Afin de garantir que l’email provient bien du serveur du domaine et n’a pas été modifié, on peut demander à notre serveur mail de calculer une signature DKIM. Ce mécanisme utilise lui aussi la cryptographie asymétrique : pour vérifier la signature d’un mail, on va donc faire appel à la clé publique correspondante à la clé privée utilisée pour la signature.
+
+Notre image Docker-mailserver intègre déjà un logiciel permettant d’effectuer cette signature. Il s’agit de l’outil OpenDKIM. Pour le configurer, il lui faut une paire de clés privée/publique. Pour les générer, on utilise la commande setupsuivante :
+
+docker exec -it \<CONTAINER NAME\> setup config dkim
+
+Après cela, les clés seront disponibles dans le répertoire config/dkim accessible depuis votre VPS via les volumes. Le fichier mail.txt contient le RR à placer dans la zone DNS pour mettre la clé publique à disposition des serveurs souhaitant vérifier la signature.
+
+Générez une paire de clés DKIM, puis placez le RR ainsi généré dans votre zone.
+Redémarrez le serveur web (docker compose downpuis up)
+Testez le DKIM :
+Sur base de MXToolbox : vérification de la disponibilité et du format du RR DKIM dans le DNS
+Vérifiez la présence de la signature dans les en-têtes des messages envoyés
+Utilisez le site [DKIM Validator](https://dkimvalidator.com/) pour vérifier si vos mails sont bien signés : le site vous donne une adresse email à laquelle envoyer un message, afin que le serveur puisse analyser la signature DKIM.
+
+
+
+
+
+1. Vérification du format (MXToolbox)
+
+Le professeur veut s'assurer que ton record DNS est bien lisible par le monde entier.
+
+Va sur [MXToolbox DKIM Lookup](https://mxtoolbox.com/dkim.aspx).
+
+Domain Name : l2-4.ephec-ti.be
+
+Selector : mail
+
+<img width="1287" height="837" alt="image" src="https://github.com/user-attachments/assets/44c827f4-00ac-4222-9b35-dfe8abdd4f57" />
+
+Le test d'envoi vers Gmail (Affichage de l'original) confirme le succès de l'authentification. On observe la mention 'PASS' avec le domaine l2-4.ephec-ti.be pour le DKIM. Cela prouve que mon serveur signe correctement les messages et que la clé publique publiée dans mon DNS est fonctionnelle.
+
+<img width="1626" height="628" alt="image" src="https://github.com/user-attachments/assets/92c0f593-2dd7-454b-9f80-fecbdddd5059" />
+
+
+Test sur dmkinvalidator 
+
+<img width="1106" height="870" alt="image" src="https://github.com/user-attachments/assets/3e4fca6a-47cb-443b-9bd5-851fc79a23d5" />
+
+Modification du db dans dsn puis zones
+
+$TTL 86400
+@   IN  SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+            2026032515 ; Serial (Mis à jour pour DMARC)
+            3600       ; Refresh
+            1800       ; Retry
+            604800     ; Expire
+            86400 )    ; Minimum TTL
+
+@   IN  NS  ns.l2-4.ephec-ti.be.
+
+@   IN  A   91.134.138.162
+ns  IN  A   91.134.138.162
+www IN  A   91.134.138.162
+blog IN CNAME www
+mail IN  A   91.134.138.162
+
+@    IN  MX  10 mail.l2-4.ephec-ti.be.
+
+@    IN  TXT "v=spf1 mx -all"
+
+mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZjkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG" "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
+
+_dmarc IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
+
+
+# Redémarrer le service DNS pour qu'il lise le nouveau fichier
+docker restart bind9
+
+# Vérifier que le record DMARC est bien visible localement
+dig _dmarc.l2-4.ephec-ti.be TXT
+
+
+Test
+
+<img width="1370" height="577" alt="image" src="https://github.com/user-attachments/assets/7791860c-ed3a-4ba9-90f9-362e354446dd" />
+
+DMARC Record Published : Le record est bien trouvé.
+
+DMARC Syntax Check : La syntaxe est impeccable.
+
+DMARC External Validation : Ton adresse mail de rapport (rua) est bien acceptée.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **2.2.4. DMARC**
+
+DMARC permet d’annoncer aux autres serveurs mail ce qu’il faut faire en cas de réception de mail “douteux” (typiquement, en passant pas les checks SPF et DKIM).
+
+[Cet outil (cliquez sur DMARC guide)](https://dmarcguide.globalcyberalliance.org/) propose un formulaire à remplir pour générer le record DMARC correspondant à la politique souhaitée. Des exemples de politiques DMARC classiques sont également disponibles
+
+Ajoutez un record DMARC à votre zone DNS
+Testez le résultat via l’outil MXToolbox DMARC Lookup
+Normalement, après avoir mis en place ces trois éléments, votre service mail devrait obtenir un très bon score sur le test [MXToolbox Email Health](https://mxtoolbox.com/emailhealth)
+
+Une autre manière de vérifier si notre serveur mail obtient un score d’identification de spam correct est de passé par le site [DKIM Validator](https://dkimvalidator.com/). Ce dernier inclut un test d’identification de spam en utilisant l’outil SpamAssassin. Un score négatif montre que le mail n’est pas du spam.
+
+Analysez votre score SpamAssassin. Comprenez-vous les tests appliqués pour calculer ce score? Comment l’optimiser ?
+
+
+
