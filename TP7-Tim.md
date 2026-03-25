@@ -89,5 +89,8 @@ dig @localhost mail._domainkey.l2-4.ephec-ti.be TXT pb
 
 
 
-
+Dans le seerveru dns ajouter ca a la fin du dossier dns zones PUIS DB / 
+@                 IN  TXT    "v=spf1 mx -all"
+mail._domainkey   IN  TXT    ( "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzz/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF20+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZjkmHnFvROIZN81O/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ4OlF1+mn/gP4ixQw6mas1iEFdlwI1WUL08K8qPkFjG"
+"ddsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
 
