@@ -84,6 +84,7 @@ cat docker-data/dms/config/opendkim/keys/l2-4.ephec-ti.be/mail.txt
 
 
 dig @localhost mail._domainkey.l2-4.ephec-ti.be TXT pb
+
 <img width="1452" height="575" alt="image" src="https://github.com/user-attachments/assets/fee9923e-6f87-4cc6-ba91-5fec865d02df" />
 
 
