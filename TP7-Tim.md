@@ -22,8 +22,6 @@ Configurer le Resource Record PTR du VPS avec le nom du serveur MX dans le domai
 
 
 
-
-
      mkdir mail-server 
      cd mail-server
 
@@ -55,130 +53,96 @@ Configurer le Resource Record PTR du VPS avec le nom du serveur MX dans le domai
     restart: always
 
 
+     export DOCKER_API_VERSION=1.41
 
+     docker compose up -d
 
-export DOCKER_API_VERSION=1.41
-docker compose up -d
-
-docker exec -it mailserver setup email add admin@l2-4.ephec-ti.be "Timo2006"
-
-
+     docker exec -it mailserver setup email add admin@l2-4.ephec-ti.be "Timo2006"
 
 
 
 
-Verifier les port mail ouvert
+**Verifier les port mail ouvert**
 
-ss -tuln | grep -E '25|143|587|993'
+     ss -tuln | grep -E '25|143|587|993'
 
 <img width="1256" height="212" alt="image" src="https://github.com/user-attachments/assets/da6b6178-0639-4b83-b542-2a524e1f9403" />
 
 
+**Générer les clés de signature DKIM pour ton domaine**
 
-ajouter et lancer le reccord dns
+     docker exec -it mailserver setup config dkim domain 'l2-4.ephec-ti.be'
 
+**Afficher la clé publique que tu dois copier dans ton DNS**
 
-
-# 1. Générer les clés de signature DKIM pour ton domaine
-docker exec -it mailserver setup config dkim domain 'l2-4.ephec-ti.be'
-
-# 2. Afficher la clé publique que tu dois copier dans ton DNS
-cat docker-data/dms/config/opendkim/keys/l2-4.ephec-ti.be/mail.txt
+     cat docker-data/dms/config/opendkim/keys/l2-4.ephec-ti.be/mail.txt
 
 <img width="1440" height="309" alt="image" src="https://github.com/user-attachments/assets/ccbb765c-3998-4883-b8f5-e80cee28820e" />
 
 
-dig @localhost mail._domainkey.l2-4.ephec-ti.be TXT pb
+     dig @localhost mail._domainkey.l2-4.ephec-ti.be TXT pb
 
 <img width="1452" height="575" alt="image" src="https://github.com/user-attachments/assets/fee9923e-6f87-4cc6-ba91-5fec865d02df" />
 
 
 
-Dans le seerveru dns ajouter ca a la fin du dossier dns zones PUIS DB / 
+**Dans le server dns ajouter ca a la fin du fichier dans le dossier dns zones PUIS DB**
 
+     $TTL 86400
+     @   IN  SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+                 2026032507 ; Serial (on l'incrémente encore)
+                 3600       ; Refresh
+                 1800       ; Retry
+                 604800     ; Expire
+                 86400 )    ; Minimum TTL
 
-$TTL 86400
-@   IN  SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
-            2026032507 ; Serial (on l'incrémente encore)
-            3600       ; Refresh
-            1800       ; Retry
-            604800     ; Expire
-            86400 )    ; Minimum TTL
+     @   IN  NS  ns.l2-4.ephec-ti.be.
 
-@   IN  NS  ns.l2-4.ephec-ti.be.
+     @   IN  A   91.134.138.162
+     ns  IN  A   91.134.138.162
+     www IN  A   91.134.138.162
+     blog IN CNAME www
+     mail IN  A   91.134.138.162
 
-@   IN  A   91.134.138.162
-ns  IN  A   91.134.138.162
-www IN  A   91.134.138.162
-blog IN CNAME www
-mail IN  A   91.134.138.162
+     @    IN  MX  10 mail.l2-4.ephec-ti.be.
 
-@    IN  MX  10 mail.l2-4.ephec-ti.be.
+     @    IN  TXT "v=spf1 mx -all"
 
-@    IN  TXT "v=spf1 mx -all"
-
-mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZjkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG" "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
-
+     mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa;      p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZ     jkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG"      "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
 
 
 
-Verif des emails
+**Verif des emails**
 
- docker exec -it mailserver setup email list
+     docker exec -it mailserver setup email list
 
 admin@l2-4.ephec-ti.be 
 
 
 
-
-
-Sur ce site on a recup une adresse emal
+**Sur ce site on a recup une adresse email**
 
 https://www.mail-tester.com/
 
 <img width="725" height="250" alt="image" src="https://github.com/user-attachments/assets/c4a3deee-1459-466d-8523-dd86990c8c5c" />
 
+     docker exec -i mailserver sendmail -f admin@l2-4.ephec-ti.be test-4jg055zyu@srv1.mail-tester.com <<EOF
+     From: admin@l2-4.ephec-ti.be
+     To: test-4jg055zyu@srv1.mail-tester.com
+     Subject: Test de configuration TP7
 
-docker exec -i mailserver sendmail -f admin@l2-4.ephec-ti.be test-4jg055zyu@srv1.mail-tester.com <<EOF
-From: admin@l2-4.ephec-ti.be
-To: test-4jg055zyu@srv1.mail-tester.com
-Subject: Test de configuration TP7
-
-Test sur mailmaster
+**Test sur mail master**
 
 <img width="1234" height="468" alt="image" src="https://github.com/user-attachments/assets/37de1b8f-7892-4753-a272-4e9dd982ea02" />
 
-
-Le serveur DNS de la l2-4 est au top, voici le test DKIM et SPF !
-EOF
-
-
-
+**Le serveur DNS de la l2-4 est top**
 
 <img width="1258" height="74" alt="image" src="https://github.com/user-attachments/assets/e4268842-ea5e-44c1-a252-df47b1bbbfa9" />
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-MAIL EN COURS D ENVOIE
+**MAIL EN COURS D ENVOIE**
 
 TP7 - Demande de configuration PTR - Groupe 2TL2-4
 
@@ -196,21 +160,6 @@ Nom DNS actuel : vps-fae4cc15.vps.ovh.net
 En vous remerciant d'avance pour cette modification,
 
 Groupe 2TL2-4
-
-
-
-
-
-
-
-
-
-***
-
-
-
-
-
 
 
 
@@ -242,95 +191,92 @@ Ajustez le fichier Compose pour créer un volume mettant les certificats à disp
 
 
 
+**Recup fchier env**
+
+     DMS_GITHUB_URL="https://raw.githubusercontent.com/docker-mailserver/docker-mailserver/master" 
+     wget "${DMS_GITHUB_URL}/mailserver.env"
+
+
+     nano mailserver.env
+
+**Ajouté de ça**
+
+     SSL_TYPE=letsencrypt
+
+     LETSENCRYPT_DOMAIN=mail.l2-4.ephec-ti.be
+
+     nano docker-compose.yml
+
+     services:
+       mailserver:
+         image: ghcr.io/docker-mailserver/docker-mailserver:latest
+         container_name: mailserver
+         # Le nom d'hôte doit correspondre à ton record A et MX (FQDN complet)
+         hostname: mail.l2-4.ephec-ti.be
+         # Chargement du fichier d'environnement
+         env_file: mailserver.env
+              ports:
+           - "25:25"    # SMTP
+           - "143:143"  # IMAP (non chiffré/STARTTLS)
+           - "587:587"  # Submission (SMTP chiffré)
+           - "993:993"  # IMAPS (IMAP chiffré)
+         volumes:
+           - ./docker-data/dms/mail-data/:/var/mail/
+           - ./docker-data/dms/mail-state/:/var/mail-state/
+           - ./docker-data/dms/mail-logs/:/var/log/mail/
+           - ./docker-data/dms/config/:/tmp/docker-mailserver/
+           - /etc/localtime:/etc/localtime:ro
+           - /etc/letsencrypt:/etc/letsencrypt:ro # Ajout du volume Let's Encrypt
+         environment:
+           - ENABLE_SPAMASSASSIN=1
+           - ENABLE_CLAMAV=0
+           - ENABLE_FAIL2BAN=1
+           - DMS_DEBUG=0
+         restart: always
 
 
 
+     docker compose down
+
+     docker compose up -d
 
 
-Recup fchier env
+**Instalation de certbot**
 
-DMS_GITHUB_URL="https://raw.githubusercontent.com/docker-mailserver/docker-mailserver/master" 
-wget "${DMS_GITHUB_URL}/mailserver.env"
+     sudo apt update && sudo apt install certbot -y
 
+     sudo certbot certonly --standalone -d mail.l2-4.ephec-ti.be
 
-nano mailserver.env
-
-ajout de ca 
-SSL_TYPE=letsencrypt
-
-LETSENCRYPT_DOMAIN=mail.l2-4.ephec-ti.be
-
-nano docker-compose.yml
-
-services:
-  mailserver:
-    image: ghcr.io/docker-mailserver/docker-mailserver:latest
-    container_name: mailserver
-    # Le nom d'hôte doit correspondre à ton record A et MX (FQDN complet)
-    hostname: mail.l2-4.ephec-ti.be
-    # Chargement du fichier d'environnement
-    env_file: mailserver.env
-    ports:
-      - "25:25"    # SMTP
-      - "143:143"  # IMAP (non chiffré/STARTTLS)
-      - "587:587"  # Submission (SMTP chiffré)
-      - "993:993"  # IMAPS (IMAP chiffré)
-    volumes:
-      - ./docker-data/dms/mail-data/:/var/mail/
-      - ./docker-data/dms/mail-state/:/var/mail-state/
-      - ./docker-data/dms/mail-logs/:/var/log/mail/
-      - ./docker-data/dms/config/:/tmp/docker-mailserver/
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro # Ajout du volume Let's Encrypt
-    environment:
-      - ENABLE_SPAMASSASSIN=1
-      - ENABLE_CLAMAV=0
-      - ENABLE_FAIL2BAN=1
-      - DMS_DEBUG=0
-    restart: always
-
-
-
-docker compose down
-docker compose up -d
-
-Istalation de certbot
-
-sudo apt update && sudo apt install certbot -y
-
-sudo certbot certonly --standalone -d mail.l2-4.ephec-ti.be
-
-Certificat obenu
+**Certificat obenu**
 
 <img width="1480" height="541" alt="image" src="https://github.com/user-attachments/assets/64b17933-1768-4a40-8f40-d200db4ff273" />
 
+     docker restart mailserver
 
-docker restart mailserver
+**On donne les droits**
 
-On donne les droit
+     sudo chmod -R 755 /etc/letsencrypt/live/
 
-sudo chmod -R 755 /etc/letsencrypt/live/
-sudo chmod -R 755 /etc/letsencrypt/archive/
+     sudo chmod -R 755 /etc/letsencrypt/archive/
 
-On redemare 
+**On redémare **
 
-docker compose down
-docker compose up -d
+     docker compose down
+
+     docker compose up -d
 
 <img width="942" height="164" alt="image" src="https://github.com/user-attachments/assets/201d68b7-ee9c-4aae-bd81-104e63c727a7" />
 
 
-
-docker logs mailserver | tail -n 20
+     docker logs mailserver | tail -n 20
 
 <img width="1758" height="458" alt="image" src="https://github.com/user-attachments/assets/b294dafb-da2f-4364-bb69-1abd8a71c480" />
 
-Pour eter sur sur que ssl et tls sont ok
+**Pour etre sur sur que ssl et tls sont ok**
 
-openssl s_client -connect mail.l2-4.ephec-ti.be:993 -quiet
+     openssl s_client -connect mail.l2-4.ephec-ti.be:993 -quiet
 
 <img width="1405" height="170" alt="image" src="https://github.com/user-attachments/assets/feb891fd-77d1-4ba5-b2cb-4ed6e00b3f09" />
-
 
 
 
@@ -347,13 +293,13 @@ Une fois le TLS configuré, le serveur est prêt à démarrer avec un docker com
 
 La commande helpvous donnera une vision de l’ensemble des commandes disponibles.
 
-Lors du démarrage, le serveur mail va demander la configuration d’une première adresse mail endéans les deux minutes. Cela peut se faire via la commande :
+Lors du démarrage, le serveur mail va demander la configuration d’une première adresse mail endéans les deux minutes. Cela peut se faire via la commande 
 
-docker exec -ti \<CONTAINER NAME\> setup email add user@example.com
+     docker exec -ti \<CONTAINER NAME\> setup email add user@example.com
 
 N’hésitez pas à créer un second utilisateur pour les tests ultérieurs. Le mode d’emploi du container conseille également la création d’un alias pour l’adresse postmaster:
 
-docker exec -ti \<CONTAINER NAME\> setup alias add postmaster@example.com user@example.com
+     docker exec -ti \<CONTAINER NAME\> setup alias add postmaster@example.com user@example.com
 
 Démarrez le serveur web et créez deux comptes utilisateur ainsi que l’alias postmaster
 Configurer un logiciel client mail (ex : thunderbird) sur votre PC de travail pour pouvoir consulter les deux adresses mail créées
@@ -372,32 +318,31 @@ Nous pouvons effectuer une première évaluation du service mail. Cela peut se f
 
 
 
+**Ajouter un second utilisateur**
 
+     docker exec -it mailserver setup email add testuser@l2-4.ephec-ti.be "Timo2006"
 
-# Ajouter un second utilisateur
-docker exec -it mailserver setup email add testuser@l2-4.ephec-ti.be "Timo2006"
+**Créer l'alias postmaster**
 
-# Créer l'alias postmaster 
-docker exec -it mailserver setup alias add postmaster@l2-4.ephec-ti.be admin@l2-4.ephec-ti.be
+     docker exec -it mailserver setup alias add postmaster@l2-4.ephec-ti.be admin@l2-4.ephec-ti.be
 
+**Puis telecharger le logiciel thunderbuild**
 
-
-
-Puis telecharger le logiciel thunderbuild
-
-avec ces info
+**avec c'est info**
 
 Ajouter le compte
+
 Nom : Admin L2-4
 
 Adresse : admin@l2-4.ephec-ti.be
 
 Mot de passe : Timo2006
 
-Clique sur Configuration manuelle.
+**Clique sur Configuration manuelle.**
+
 <img width="974" height="396" alt="image" src="https://github.com/user-attachments/assets/22269fb6-fd8f-4b73-8514-95e70adba9df" />
 
-Test avec envoi d un mail 
+**Test avec envoi d un mail **
 
 <img width="784" height="130" alt="image" src="https://github.com/user-attachments/assets/8df2cb40-f526-46a4-b962-a568187dcc4b" />
 
@@ -405,14 +350,17 @@ Test avec envoi d un mail
 
 <img width="780" height="226" alt="image" src="https://github.com/user-attachments/assets/3d75aae7-2a07-468a-acae-4391244ac7f0" />
 
-Comment sont gérés les utilisateurs ? 
+**Comment sont gérés les utilisateurs ? **
+
 Ils sont gérés virtuellement via des fichiers textes (notamment /tmp/docker-mailserver/postfix-accounts.cf), ce ne sont pas des utilisateurs Unix du système hôte.
 
-Quel est le format de mailbox utilisé ?
+**Quel est le format de mailbox utilisé ?**
+
  C'est le format Maildir. Contrairement au format Mbox (qui met tous les mails dans un seul gros fichier), Maildir crée un fichier distinct pour chaque mail, ce qui est beaucoup plus fiable et rapide
 
-Evaluation du service mail 
-MXTOOLBOX
+**Evaluation du service mail **
+
+MXTOOLBOX le site
 
 <img width="1342" height="685" alt="image" src="https://github.com/user-attachments/assets/862cb03a-1aa8-4f60-a92f-e13adb09f752" />
 
@@ -448,24 +396,24 @@ Pour l’envoi, quel est le numéro de port utilisé? S’agit-il de TLS implici
 Même question pour la réception.
 
 
+**Voirt les port ouvert sur le conteneur**
 
-Voirt les port ouvert sur le conteneur
+     docker port mail server
 
-docker port mailserver
 <img width="1109" height="210" alt="image" src="https://github.com/user-attachments/assets/60395686-91e1-4a40-aba7-b729e31a2e5c" />
 
 
 
-Port 25 (SMTP) : Port standard pour la communication entre serveurs (Relay). Il commence en clair et peut basculer en chiffré via la commande STARTTLS 
+**Port 25 (SMTP) :** Port standard pour la communication entre serveurs (Relay). Il commence en clair et peut basculer en chiffré via la commande STARTTLS 
 
-Port 143 (IMAP) : Port standard pour la relève du courrier. La connexion débute en clair et bascule en chiffré via STARTTLS 
+**Port 143 (IMAP) :** Port standard pour la relève du courrier. La connexion débute en clair et bascule en chiffré via STARTTLS 
 
-Port 587 (Submission) : Port dédié à l'envoi de mails par les clients (comme notre Thunderbird). Il utilise le TLS explicite (STARTTLS).
+**Port 587 (Submission) :** Port dédié à l'envoi de mails par les clients (comme notre Thunderbird). Il utilise le TLS explicite (STARTTLS).
 
-Port 993 (IMAPS) : Port sécurisé pour la relève du courrier. Il utilise le TLS 
+**Port 993 (IMAPS) :** Port sécurisé pour la relève du courrier. Il utilise le TLS 
 
 
-Test sur wireshark
+**Test sur wireshark**
 
 <img width="1919" height="972" alt="image" src="https://github.com/user-attachments/assets/f40dd65c-ba56-413a-9b9e-449a1c1444cb" />
 
@@ -475,6 +423,10 @@ Pour la réception, le port utilisé est le 993 (IMAPS). Comme le montre la capt
 Pour l'envoi : Le port utilisé est le 587 (Submission). Il s'agit de TLS explicite (STARTTLS). Comme on le voit sur la capture Wireshark, la communication commence en texte clair (le serveur se présente et le client dit EHLO), puis le client envoie explicitement la commande STARTTLS pour demander le chiffrement de la suite de la connexion.
 
 Pour la réception : Le port utilisé est le 993 (IMAPS). Comme le montre la capture Wireshark, il s'agit de TLS implicite. Dès que la connexion TCP est établie, le protocole bascule immédiatement en TLS (chiffrement) avant même qu'aucune commande IMAP ne soit échangée en texte clair.
+
+
+
+
 
 
 
@@ -499,15 +451,15 @@ Vous vous êtes normalement déjà occupé de cette configuration dans le point 
 Vérifiez dans l’outil MXToolbox les tests effectués sur ces trois records.
 
 
+**MXTOOLBOX**
+
+**Le Record MX :** Dans ma zone DNS, j'ai défini que mail.l2-4.ephec-ti.be est le serveur responsable des mails.
+
+**Le Record A :** J'ai configuré ce nom pour qu'il pointe vers l'IP de mon VPS (91.134.138.162).
+
+**Le Record PTR :** Suite à la demande faite à M. Van den Schrieck, le fournisseur (OVH) a configuré l'inverse : l'IP 91.134.138.162 renvoie désormais vers mail.l2-4.ephec-ti.be.
 
 
-MXTOOLBOX
-
-Le Record MX : Dans ma zone DNS, j'ai défini que mail.l2-4.ephec-ti.be est le serveur responsable des mails.
-
-Le Record A : J'ai configuré ce nom pour qu'il pointe vers l'IP de mon VPS (91.134.138.162).
-
-Le Record PTR : Suite à la demande faite à M. Van den Schrieck, le fournisseur (OVH) a configuré l'inverse : l'IP 91.134.138.162 renvoie désormais vers mail.l2-4.ephec-ti.be.
 
 
 
@@ -521,7 +473,7 @@ Un second moyen de validation d’un domaine consiste à annoncer publiquement, 
 
 Un record typique pour un domaine simple est le suivant :
 
-example.com. IN TXT "v=spf1 mx -all"
+     example.com. IN TXT "v=spf1 mx -all"
 
 Il indique que le domaine example.comenverra des emails depuis son MX uniquement. Toute autre adresse IP doit être rejetée (-all)
 
@@ -532,13 +484,11 @@ Si vous aviez précédemment tenté d’envoyer un mail vers une adresse Gmail, 
 
 
 
-
-
-Mise a jour du fichier db dans le soier dns puis zones 
+**Mise a jour du fichier db dans le soier dns puis zones **
 
 <img width="1503" height="536" alt="image" src="https://github.com/user-attachments/assets/818acc57-e374-4f11-aa02-e0cf8caf0ab5" />
 
-Mail recu depuis l app gmail
+**Mail recu depuis l app gmail**
 
 <img width="717" height="187" alt="image" src="https://github.com/user-attachments/assets/7fda174a-cc86-4f81-bbe8-c0aaef400399" />
 
@@ -558,7 +508,7 @@ Afin de garantir que l’email provient bien du serveur du domaine et n’a pas 
 
 Notre image Docker-mailserver intègre déjà un logiciel permettant d’effectuer cette signature. Il s’agit de l’outil OpenDKIM. Pour le configurer, il lui faut une paire de clés privée/publique. Pour les générer, on utilise la commande setupsuivante :
 
-docker exec -it \<CONTAINER NAME\> setup config dkim
+     docker exec -it \<CONTAINER NAME\> setup config dkim
 
 Après cela, les clés seront disponibles dans le répertoire config/dkim accessible depuis votre VPS via les volumes. Le fichier mail.txt contient le RR à placer dans la zone DNS pour mettre la clé publique à disposition des serveurs souhaitant vérifier la signature.
 
@@ -572,16 +522,7 @@ Utilisez le site [DKIM Validator](https://dkimvalidator.com/) pour vérifier si 
 
 
 
-
-1. Vérification du format (MXToolbox)
-
-Le professeur veut s'assurer que ton record DNS est bien lisible par le monde entier.
-
-Va sur [MXToolbox DKIM Lookup](https://mxtoolbox.com/dkim.aspx).
-
-Domain Name : l2-4.ephec-ti.be
-
-Selector : mail
+**1. Vérification du format (MXToolbox)**
 
 <img width="1287" height="837" alt="image" src="https://github.com/user-attachments/assets/44c827f4-00ac-4222-9b35-dfe8abdd4f57" />
 
@@ -589,54 +530,54 @@ Le test d'envoi vers Gmail (Affichage de l'original) confirme le succès de l'au
 
 <img width="1626" height="628" alt="image" src="https://github.com/user-attachments/assets/92c0f593-2dd7-454b-9f80-fecbdddd5059" />
 
-
-Test sur dmkinvalidator 
+**Test sur dmkinvalidator**
 
 <img width="1106" height="870" alt="image" src="https://github.com/user-attachments/assets/3e4fca6a-47cb-443b-9bd5-851fc79a23d5" />
 
-Modification du db dans dsn puis zones
+**Modification du db dans dsn puis zones**
 
-$TTL 86400
-@   IN  SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
-            2026032515 ; Serial (Mis à jour pour DMARC)
-            3600       ; Refresh
-            1800       ; Retry
-            604800     ; Expire
-            86400 )    ; Minimum TTL
+     $TTL 86400
+     @   IN  SOA ns.l2-4.ephec-ti.be. admin.l2-4.ephec-ti.be. (
+                 2026032515 ; Serial (Mis à jour pour DMARC)
+                 3600       ; Refresh
+                 1800       ; Retry
+                 604800     ; Expire
+                 86400 )    ; Minimum TTL
 
-@   IN  NS  ns.l2-4.ephec-ti.be.
+     @   IN  NS  ns.l2-4.ephec-ti.be.
 
-@   IN  A   91.134.138.162
-ns  IN  A   91.134.138.162
-www IN  A   91.134.138.162
-blog IN CNAME www
-mail IN  A   91.134.138.162
+     @   IN  A   91.134.138.162
+     ns  IN  A   91.134.138.162
+     www IN  A   91.134.138.162
+     blog IN CNAME www
+     mail IN  A   91.134.138.162
 
-@    IN  MX  10 mail.l2-4.ephec-ti.be.
+     @    IN  MX  10 mail.l2-4.ephec-ti.be.
 
-@    IN  TXT "v=spf1 mx -all"
+     @    IN  TXT "v=spf1 mx -all"
 
-mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa; " "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZjkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG" "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
+     mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa; "      "p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptI     ZjkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG"      "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
 
-_dmarc IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
-
-
-# Redémarrer le service DNS pour qu'il lise le nouveau fichier
-docker restart bind9
-
-# Vérifier que le record DMARC est bien visible localement
-dig _dmarc.l2-4.ephec-ti.be TXT
+     _dmarc IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
 
 
-Test
+**Redémarrer le service DNS **
+
+     docker restart bind9
+
+**Vérifier que le record DMARC est bien visible localement**
+
+     dig _dmarc.l2-4.ephec-ti.be TXT
+
+**Test**
 
 <img width="1370" height="577" alt="image" src="https://github.com/user-attachments/assets/7791860c-ed3a-4ba9-90f9-362e354446dd" />
 
-DMARC Record Published : Le record est bien trouvé.
+**DMARC Record Published :** Le record est bien trouvé.
 
-DMARC Syntax Check : La syntaxe est impeccable.
+**DMARC Syntax Check :** La syntaxe est impeccable.
 
-DMARC External Validation : Ton adresse mail de rapport (rua) est bien acceptée.
+**DMARC External Validation :** Ton adresse mail de rapport (rua) est bien acceptée.
 
 
 
@@ -670,5 +611,5 @@ Une autre manière de vérifier si notre serveur mail obtient un score d’ident
 
 Analysez votre score SpamAssassin. Comprenez-vous les tests appliqués pour calculer ce score? Comment l’optimiser ?
 
-
+**PAS FINIT ET VERIF TT**
 
