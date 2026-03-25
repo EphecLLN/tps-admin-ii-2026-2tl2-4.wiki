@@ -56,7 +56,9 @@ Configurer le Resource Record PTR du VPS avec le nom du serveur MX dans le domai
 
 export DOCKER_API_VERSION=1.41
 docker compose up -d
-docker exec -it mailserver setup email add admin@lx-y.ephec-ti.be "Timo2006"
+
+docker exec -it mailserver setup email add admin@l2-4.ephec-ti.be "Timo2006"
+
 
 
 
@@ -113,3 +115,118 @@ mail IN  A   91.134.138.162
 @    IN  TXT "v=spf1 mx -all"
 
 mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZjkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjG" "dsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQcZ/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
+
+
+
+
+Verif des emails
+
+ docker exec -it mailserver setup email list
+
+admin@l2-4.ephec-ti.be 
+
+
+
+
+
+Sur ce site on a recup une adresse emal
+
+https://www.mail-tester.com/
+
+<img width="725" height="250" alt="image" src="https://github.com/user-attachments/assets/c4a3deee-1459-466d-8523-dd86990c8c5c" />
+
+
+docker exec -i mailserver sendmail -f admin@l2-4.ephec-ti.be test-4jg055zyu@srv1.mail-tester.com <<EOF
+From: admin@l2-4.ephec-ti.be
+To: test-4jg055zyu@srv1.mail-tester.com
+Subject: Test de configuration TP7
+
+Test sur mailmaster
+
+<img width="1234" height="468" alt="image" src="https://github.com/user-attachments/assets/37de1b8f-7892-4753-a272-4e9dd982ea02" />
+
+
+Le serveur DNS de la l2-4 est au top, voici le test DKIM et SPF !
+EOF
+
+
+
+
+<img width="1258" height="74" alt="image" src="https://github.com/user-attachments/assets/e4268842-ea5e-44c1-a252-df47b1bbbfa9" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+MAIL EN COURS D ENVOIE
+
+TP7 - Demande de configuration PTR - Groupe 2TL2-4
+
+
+Bonjour Madame,
+
+Dans le cadre du TP7 sur la mise en place du service mail, nous devons configurer le record PTR de notre VPS. Comme demandé dans l'énoncé, voici les informations de notre serveur pour que vous puissiez faire la modification chez OVH :
+
+Nom souhaité pour le MX : mail.l2-4.ephec-ti.be
+
+Adresse IP du VPS : 91.134.138.162
+
+Nom DNS actuel : vps-fae4cc15.vps.ovh.net
+
+En vous remerciant d'avance pour cette modification,
+
+Groupe 2TL2-4
+
+
+
+
+
+
+
+
+
+***
+
+
+
+
+
+
+
+
+
+
+
+1.2. Récupération des fichiers du serveur mail
+La documentation indique de récupérer les fichiers pour le container mail en utilisant les commandes suivantes :
+
+DMS_GITHUB_URL="https://raw.githubusercontent.com/docker-mailserver/docker-mailserver/master" 
+wget "${DMS_GITHUB_URL}/compose.yaml" 
+wget "${DMS_GITHUB_URL}/mailserver.env"
+
+Cela permet de disposer de deux fichiers :
+
+Un fichier Docker Compose sur lequel vous pourrez vous baser pour configurer votre serveur
+Un fichier mailserver.env qui permettra d’affiner la configuration via des variables d’environnement
+Editez le fichier Compose en ajustant le champ hostname : indiquez le FQDN correspondant à votre MX
+Prenez connaissance des paramètres liés aux volumes et aux ports. Vous pourriez être amenés à les modifier plus tard.
+Editez également le fichier mailserver.env :
+Mettez la variable SSL_TYPE à la valeur letsencrypt : Nous utiliserons les certificats générés par certbot
+
