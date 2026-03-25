@@ -24,12 +24,12 @@ Configurer le Resource Record PTR du VPS avec le nom du serveur MX dans le domai
      mkdir mail-server 
      cd mail-server
 
-nano docker-compose.yml
+     nano docker-compose.yml
 
-services:
-  mailserver:
-    image: ghcr.io/docker-mailserver/docker-mailserver:latest
-    container_name: mailserver
+     services:
+       mailserver:
+         image: ghcr.io/docker-mailserver/docker-mailserver:latest
+         container_name: mailserver
     # Le nom d'hôte doit correspondre à ton record A et MX
     hostname: mail
     domainname: l2-4.ephec-ti.be 
