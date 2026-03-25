@@ -214,7 +214,8 @@ Groupe 2TL2-4
 
 
 
-1.2. Récupération des fichiers du serveur mail
+## **1.2. Récupération des fichiers du serveur mail**
+
 La documentation indique de récupérer les fichiers pour le container mail en utilisant les commandes suivantes :
 
 DMS_GITHUB_URL="https://raw.githubusercontent.com/docker-mailserver/docker-mailserver/master" 
@@ -229,4 +230,69 @@ Editez le fichier Compose en ajustant le champ hostname : indiquez le FQDN corre
 Prenez connaissance des paramètres liés aux volumes et aux ports. Vous pourriez être amenés à les modifier plus tard.
 Editez également le fichier mailserver.env :
 Mettez la variable SSL_TYPE à la valeur letsencrypt : Nous utiliserons les certificats générés par certbot
+
+
+
+
+
+
+
+
+Recup fchier env
+
+DMS_GITHUB_URL="https://raw.githubusercontent.com/docker-mailserver/docker-mailserver/master" 
+wget "${DMS_GITHUB_URL}/mailserver.env"
+
+
+nano mailserver.env
+
+ajout de ca SSL_TYPE=letsencrypt
+
+nano docker-compose.yml
+
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:latest
+    container_name: mailserver
+    # Le nom d'hôte doit correspondre à ton record A et MX (FQDN complet)
+    hostname: mail.l2-4.ephec-ti.be
+    # Chargement du fichier d'environnement
+    env_file: mailserver.env
+    ports:
+      - "25:25"    # SMTP
+      - "143:143"  # IMAP (non chiffré/STARTTLS)
+      - "587:587"  # Submission (SMTP chiffré)
+      - "993:993"  # IMAPS (IMAP chiffré)
+    volumes:
+      - ./docker-data/dms/mail-data/:/var/mail/
+      - ./docker-data/dms/mail-state/:/var/mail-state/
+      - ./docker-data/dms/mail-logs/:/var/log/mail/
+      - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro # Ajout du volume Let's Encrypt
+    environment:
+      - ENABLE_SPAMASSASSIN=1
+      - ENABLE_CLAMAV=0
+      - ENABLE_FAIL2BAN=1
+      - DMS_DEBUG=0
+    restart: always
+
+
+
+docker compose down
+docker compose up -d
+
+Istalation de certbot
+
+sudo apt update && sudo apt install certbot -y
+
+sudo certbot certonly --standalone -d mail.l2-4.ephec-ti.be
+
+Certificat obenu
+
+<img width="1480" height="541" alt="image" src="https://github.com/user-attachments/assets/64b17933-1768-4a40-8f40-d200db4ff273" />
+
+
+
+
 
