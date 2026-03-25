@@ -16,3 +16,77 @@ Les [étapes préliminaires](https://docker-mailserver.github.io/docker-mailserv
 Définir un Resource Record de type MX pour indiquer le nom de votre serveur de mail
 S’assurer de la présence d’un record A pour la machine tenant le rôle de serveur mail
 Configurer le Resource Record PTR du VPS avec le nom du serveur MX dans le domaine (typiquement, mail.lx-y.ephec-ti.be. Dans notre cas, le PTR se configure au niveau du fournisseur du VPS (qui possède les IPs). Actuellement, ce PTR pointe vers des noms de type vps-<idd>.vps.ovh.net. Pour réaliser cette étape et changer ce nom, contactez M. Van den Schrieck par mail en lui donnait le nom souhaité pour votre MX, son IP et son nom DNS actuel (vps-<idd>.vps.ovh.net).
+
+
+
+
+
+     mkdir mail-server 
+     cd mail-server
+
+nano docker-compose.yml
+
+services:
+  mailserver:
+    image: ghcr.io/docker-mailserver/docker-mailserver:latest
+    container_name: mailserver
+    # Le nom d'hôte doit correspondre à ton record A et MX
+    hostname: mail
+    domainname: l2-4.ephec-ti.be 
+    ports:
+      - "25:25"    # SMTP
+      - "143:143"  # IMAP (non chiffré/STARTTLS)
+      - "587:587"  # Submission (SMTP chiffré)
+      - "993:993"  # IMAPS (IMAP chiffré)
+    volumes:
+      - ./docker-data/dms/mail-data/:/var/mail/
+      - ./docker-data/dms/mail-state/:/var/mail-state/
+      - ./docker-data/dms/mail-logs/:/var/log/mail/
+      - ./docker-data/dms/config/:/tmp/docker-mailserver/
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - ENABLE_SPAMASSASSIN=1
+      - ENABLE_CLAMAV=0
+      - ENABLE_FAIL2BAN=1
+      - DMS_DEBUG=0
+    restart: always
+
+
+
+
+export DOCKER_API_VERSION=1.41
+docker compose up -d
+docker exec -it mailserver setup email add admin@lx-y.ephec-ti.be "Timo2006"
+
+
+
+
+
+Verifier les port mail ouvert
+
+ss -tuln | grep -E '25|143|587|993'
+
+<img width="1256" height="212" alt="image" src="https://github.com/user-attachments/assets/da6b6178-0639-4b83-b542-2a524e1f9403" />
+
+
+
+ajouter et lancer le reccord dns
+
+
+
+# 1. Générer les clés de signature DKIM pour ton domaine
+docker exec -it mailserver setup config dkim domain 'l2-4.ephec-ti.be'
+
+# 2. Afficher la clé publique que tu dois copier dans ton DNS
+cat docker-data/dms/config/opendkim/keys/l2-4.ephec-ti.be/mail.txt
+
+<img width="1440" height="309" alt="image" src="https://github.com/user-attachments/assets/ccbb765c-3998-4883-b8f5-e80cee28820e" />
+
+
+dig @localhost mail._domainkey.l2-4.ephec-ti.be TXT pb
+<img width="1452" height="575" alt="image" src="https://github.com/user-attachments/assets/fee9923e-6f87-4cc6-ba91-5fec865d02df" />
+
+
+
+
+
