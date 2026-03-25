@@ -1,5 +1,8 @@
 ## **TP7 : Sécurisation du service mail**
 
+## **Deso pr la mise en page je la ferai plus tard**
+
+
 **Introduction**
 
 Après le service web, nous allons nous attaquer à la sécurisation du service mail. Nous ne nous attarderons pas sur la configuration, mais creuserons plus en détails les mécanismes permettant la sécurisation du mail.
@@ -214,7 +217,7 @@ Groupe 2TL2-4
 
 
 
-## **1.2. Récupération des fichiers du serveur mail**
+## **1.2. ey 1.2  Récupération des fichiers du serveur mail**
 
 La documentation indique de récupérer les fichiers pour le container mail en utilisant les commandes suivantes :
 
@@ -230,6 +233,12 @@ Editez le fichier Compose en ajustant le champ hostname : indiquez le FQDN corre
 Prenez connaissance des paramètres liés aux volumes et aux ports. Vous pourriez être amenés à les modifier plus tard.
 Editez également le fichier mailserver.env :
 Mettez la variable SSL_TYPE à la valeur letsencrypt : Nous utiliserons les certificats générés par certbot
+
+Pour la configuration SSL/TLS, il faut mettre une combinaison clé privée/certificat à disposition de votre serveur mail. Pour être conforme à la configuration SSL_TYPE, ces derniers doivent être placés dans le répertoire /etc/letsencrypt (comme cela a été fait pour le serveur mail).
+
+Si votre VPS n’a pas encore de certificat à sa disposition correspondant à son nom d’hôte, générez-en un avec l’outil certbot.
+Ajustez le fichier Compose pour créer un volume mettant les certificats à disposition du container mail.
+
 
 
 
@@ -321,4 +330,80 @@ Pour eter sur sur que ssl et tls sont ok
 openssl s_client -connect mail.l2-4.ephec-ti.be:993 -quiet
 
 <img width="1405" height="170" alt="image" src="https://github.com/user-attachments/assets/feb891fd-77d1-4ba5-b2cb-4ed6e00b3f09" />
+
+
+
+
+
+
+
+
+
+
+
+## **1.4. Démarrage et test du serveur**
+
+Une fois le TLS configuré, le serveur est prêt à démarrer avec un docker compose up. Le serveur mail peut être administré via un simple script setup.sh, qui permet notamment d’ajouter des utilisateurs. Ce script peut être appelé depuis l’hôte, comme ceci : docker exec -it \<containername\> setup \<commande\>
+
+La commande helpvous donnera une vision de l’ensemble des commandes disponibles.
+
+Lors du démarrage, le serveur mail va demander la configuration d’une première adresse mail endéans les deux minutes. Cela peut se faire via la commande :
+
+docker exec -ti \<CONTAINER NAME\> setup email add user@example.com
+
+N’hésitez pas à créer un second utilisateur pour les tests ultérieurs. Le mode d’emploi du container conseille également la création d’un alias pour l’adresse postmaster:
+
+docker exec -ti \<CONTAINER NAME\> setup alias add postmaster@example.com user@example.com
+
+Démarrez le serveur web et créez deux comptes utilisateur ainsi que l’alias postmaster
+Configurer un logiciel client mail (ex : thunderbird) sur votre PC de travail pour pouvoir consulter les deux adresses mail créées
+Testez le serveur en envoyant des mails. Gardez un oeil sur les logs pour identifier les différentes étapes (soumission, établissement de connexion TLS, placement dans les mailboxes, …).
+Mails entre les deux comptes de votre domaine
+Mail entrant : depuis un autre domaine vers votre domaine
+Mail sortant : depuis une adresse de votre domaine vers l’extérieur
+Au stade actuel, nous n’avons pas mis en place de mécanisme permettant d’authentifier le domaine : il est donc possible / probable que votre mail soit rejeté (dans ce cas, vous recevrez un mail en retour) ou placé dans les spams. Vérifiez donc vos dossiers “indésirables”.
+
+Pour apprendre à connaître un peu votre serveur mail, n’hésitez pas à parcourir les répertoires disponibles sur les volumes, ainsi que ceux à l’intérieur du container. Essayez de répondre aux questions suivantes :
+
+Comment sont gérés les utilisateurs? Via les utilisateurs Unix, un fichier, une DB?
+Quel est le format de mailbox utilisé?
+Nous pouvons effectuer une première évaluation du service mail. Cela peut se faire via le site “MXToolbox”. Utilisez pour cela le test “Test Email Server” de l’onglet “SuperTool”. L’objectif de la section suivante sera de répondre à tous les éléments du tests.
+
+
+
+
+
+
+# Ajouter un second utilisateur
+docker exec -it mailserver setup email add testuser@l2-4.ephec-ti.be "Timo2006"
+
+# Créer l'alias postmaster 
+docker exec -it mailserver setup alias add postmaster@l2-4.ephec-ti.be admin@l2-4.ephec-ti.be
+
+
+
+
+Puis telecharger le logiciel thunderbuild
+
+avec ces info
+
+Ajouter le compte
+Nom : Admin L2-4
+
+Adresse : admin@l2-4.ephec-ti.be
+
+Mot de passe : Timo2006
+
+Clique sur Configuration manuelle.
+<img width="974" height="396" alt="image" src="https://github.com/user-attachments/assets/22269fb6-fd8f-4b73-8514-95e70adba9df" />
+
+Test avec envoi d un mail 
+
+<img width="1067" height="368" alt="image" src="https://github.com/user-attachments/assets/d85106fd-f25a-4eac-b002-1ba6b6ca46d7" />
+
+<img width="764" height="410" alt="image" src="https://github.com/user-attachments/assets/a9ab5d07-756e-4d0c-b099-d853d9d25092" />
+
+<img width="481" height="212" alt="image" src="https://github.com/user-attachments/assets/edacf0dc-cdc0-45d7-9e36-05d6f36f1702" />
+
+<img width="776" height="222" alt="image" src="https://github.com/user-attachments/assets/880db0df-2264-4216-93fd-33d13c697d97" />
 
