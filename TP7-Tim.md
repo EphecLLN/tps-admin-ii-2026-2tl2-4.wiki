@@ -668,15 +668,23 @@ Vérifiez ce qu’il se passe en envoyant un mail “suspect” à une adresse d
 
 
 
-**Modifier le fichier env**
+**Modifie le fichier de configuration Debian :**
 
-     nano ~/tps-admin-ii-2026-2tl2-4/mail-server/mailserver.env
+     nano /etc/amavis/conf.d/20-debian_defaults
 
-**On remplace le 0 par 1**
+**Cherche la ligne $sa_tag_level_deflt (c'est le niveau 1) et change la valeur :**
 
-     ENABLE_SPAMASSASSIN=1
+**Remplace 2.0 par -999 :**
 
-**Je redémare les services**
+
+     $sa_tag_level_deflt  = -999; 
+
+
+     docker exec mailserver supervisorctl restart amavis
+
+
+**Relancer le serveur :**
+
 
      export DOCKER_API_VERSION=1.41
 
@@ -684,24 +692,49 @@ Vérifiez ce qu’il se passe en envoyant un mail “suspect” à une adresse d
 
      docker compose up -d
 
-**On vérifie que le conteneur tourne**
 
-     docker ps
+**Modifier le fichier de configuration principal**
 
-<img width="1904" height="366" alt="image" src="https://github.com/user-attachments/assets/f359e3bb-0d38-420c-881a-bfd424bc1cb8" />
+**On va modifier le docker-compose.yml car c'est lui qui "écrase" tes autres réglages.**
+
+     nano ~/tps-admin-ii-2026-2tl2-4/mail-server/docker-compose.yml
+
+**Dans la section environment:, on modifie les lignes:**
+
+     environment:
+           - ENABLE_RSPAMD=0
+           - ENABLE_SPAMASSASSIN=1
+           - ENABLE_CLAMAV=0
+           - ENABLE_FAIL2BAN=1
+           - DMS_DEBUG=0
+
+      export DOCKER_API_VERSION=1.41
+      docker compose down
+      docker compose up -d
+
+**Pour forcer**
+
+     docker exec mailserver sed -i 's/$sa_tag_level_deflt  = 2.0;/$sa_tag_level_deflt  = -999;/g' /etc/amavis/conf.d/20-debian_defaults
+docker exec mailserver supervisorctl restart amavis
+
+**Pour libérer**
+
+      docker exec mailserver sed -i 's/$final_spam_destiny.*=.*/$final_spam_destiny = D_PASS;/g' /etc/amavis/conf.d/20-debian_defaults
+
+      docker exec mailserver supervisorctl restart amavis
 
 
+**Test par injection**
+
+     swaks --to admin@l2-4.ephec-ti.be --from test@gmail.com --server localhost --body "XJS*C4JDBQADN1.NSBN3*2IDNEN*GTUBE-STANDARD-ANTI-UBE-TEST-EMAIL*C.34X"
+
+<img width="1901" height="814" alt="image" src="https://github.com/user-attachments/assets/bc7f3113-edc3-44d4-844b-82f6ba82f406" />
 
 
+**Mail recu c'est OK**
 
+<img width="1020" height="150" alt="image" src="https://github.com/user-attachments/assets/f62283d1-1832-43b3-808c-605adbacebbe" />
 
-## PB DANS LE MAIL SUR THUNDERBUD QUAD ONT FAIT UN CTRL U LA PAGE NA PAS LE BON TRUC EN ATTE?TE
+**Affichage de la sorce vaidé car X-Quarantine-ID: <vCVia81BF6LA> X-Spam-Flag: YES  X-Spam-Score: 1002.174**
 
-**Test avec un mail**
-
-<img width="650" height="565" alt="image" src="https://github.com/user-attachments/assets/5e7a94b0-4c2b-48bf-95e6-e184dffd5204" />
-
-docker exec -it mailserver /bin/sh -c "echo 'XJS*C4JDBQADN1.NSBN3*2IDNEN*GTUBE-STANDARD-ANTI-UBE-TEST-EMAIL*C.34X' | mail -s 'Test Spam Infaillible' admin@l2-4.ephec-ti.be"
-
-
-
+<img width="1807" height="658" alt="image" src="https://github.com/user-attachments/assets/0c2a6cac-1bb1-4196-a96b-db96530d06bc" />
