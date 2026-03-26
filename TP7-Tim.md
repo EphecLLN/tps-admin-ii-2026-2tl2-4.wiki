@@ -1,6 +1,5 @@
 ## **TP7 : Sécurisation du service mail**
 
-## **Deso pr la mise en page je la ferai plus tard**
 
 
 **Introduction**
