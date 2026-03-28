@@ -258,7 +258,7 @@ Ajustez le fichier Compose pour créer un volume mettant les certificats à disp
 
      sudo chmod -R 755 /etc/letsencrypt/archive/
 
-**On redémare **
+**On redémare**
 
      docker compose down
 
@@ -341,7 +341,7 @@ Mot de passe : Timo2006
 
 <img width="974" height="396" alt="image" src="https://github.com/user-attachments/assets/22269fb6-fd8f-4b73-8514-95e70adba9df" />
 
-**Test avec envoi d un mail **
+**Test avec envoi d un mail**
 
 <img width="784" height="130" alt="image" src="https://github.com/user-attachments/assets/8df2cb40-f526-46a4-b962-a568187dcc4b" />
 
@@ -349,7 +349,7 @@ Mot de passe : Timo2006
 
 <img width="780" height="226" alt="image" src="https://github.com/user-attachments/assets/3d75aae7-2a07-468a-acae-4391244ac7f0" />
 
-**Comment sont gérés les utilisateurs ? **
+**Comment sont gérés les utilisateurs ?**
 
 Ils sont gérés virtuellement via des fichiers textes (notamment /tmp/docker-mailserver/postfix-accounts.cf), ce ne sont pas des utilisateurs Unix du système hôte.
 
@@ -357,7 +357,7 @@ Ils sont gérés virtuellement via des fichiers textes (notamment /tmp/docker-ma
 
  C'est le format Maildir. Contrairement au format Mbox (qui met tous les mails dans un seul gros fichier), Maildir crée un fichier distinct pour chaque mail, ce qui est beaucoup plus fiable et rapide
 
-**Evaluation du service mail **
+**Evaluation du service mail**
 
 MXTOOLBOX le site
 
@@ -483,7 +483,7 @@ Si vous aviez précédemment tenté d’envoyer un mail vers une adresse Gmail, 
 
 
 
-**Mise a jour du fichier db dans le soier dns puis zones **
+**Mise a jour du fichier db dans le soier dns puis zones**
 
 <img width="1503" height="536" alt="image" src="https://github.com/user-attachments/assets/818acc57-e374-4f11-aa02-e0cf8caf0ab5" />
 
@@ -560,7 +560,7 @@ Le test d'envoi vers Gmail (Affichage de l'original) confirme le succès de l'au
      _dmarc IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
 
 
-**Redémarrer le service DNS **
+**Redémarrer le service DNS**
 
      docker restart bind9
 
@@ -611,7 +611,7 @@ Une autre manière de vérifier si notre serveur mail obtient un score d’ident
 
 
 **Configuration DNS**
-**J'ai ajouté l'enregistrement DMARC dans mon fichier de zone **
+**J'ai ajouté l'enregistrement DMARC dans mon fichier de zone**
 
      ~/tps-admin-ii-2026-2tl2-4/dns/zones/db.l2-4.ephec-ti.be
 
@@ -622,7 +622,7 @@ Une autre manière de vérifier si notre serveur mail obtient un score d’ident
 
 **Vérification du Record (dig)**
 
-**Test avec la commande **
+**Test avec la commande**
 
      dig _dmarc.l2-4.ephec-ti.be TXT
 
