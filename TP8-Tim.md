@@ -64,7 +64,7 @@ Chacun de vos VPS sera donc un node dans un cluster Docker Swarm, de type manage
 
 Afin de vous faciliter la vie dans la gestion de vos machines, nous vous conseillons de modifier le nom d’hôte de vos VPS pour un nom plus lisible. Vous pouvez effectuer cette modification à l’aide de la commande suivante :
 
-sudo hostnamectl set-hostname <votre hostname>
+     sudo hostnamectl set-hostname <votre hostname>
 
 Normalement, le changement est également visible dans le fichier /etc/hosts. Si ce n’est pas le cas et que vous voyez des warnings, vous pouvez l’éditer manuellement.
 
