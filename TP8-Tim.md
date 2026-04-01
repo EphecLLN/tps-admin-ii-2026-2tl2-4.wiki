@@ -203,33 +203,31 @@ Publiez l’image sur Docker Hub avec la commande suivante : docker push <votre_
 Vérifiez que l’image apparait bien dans l’interface utilisateur de votre compte DockerHub
 Lancez manuellement l’image depuis un autre VPS (avec un docker runclassique) pour vous assurez que tout fonctionne (utilisez éventuellement le port 8080 si vous avez d’autres services Web qui tournent).
 
+**On crée le dossier et on rentre dedans**
 
+     mkdir tp8-web
+     cd tp8-web
 
+**On crée le fichier HTML**
+     echo "<h1>Bienvenue chez WoodyToys</h1>" > index.html
 
+**On crée le Dockerfile**
+      cat <<EOF > Dockerfile
+      FROM nginx:1.25.4
+      COPY ./index.html /usr/share/nginx/html/
+      EOF
 
+**On construit l'image avec ton pseudo**
 
+      docker build -t timo62559/woodytoys:v1 .
 
-# On crée le dossier et on rentre dedans
-mkdir tp8-web
-cd tp8-web
+**On se connecte (tape ton mot de passe quand il te le demande)**
 
-# On crée le fichier HTML
-echo "<h1>Bienvenue chez WoodyToys</h1>" > index.html
+     docker login -u timo62559
 
-# On crée le Dockerfile
-cat <<EOF > Dockerfile
-FROM nginx:1.25.4
-COPY ./index.html /usr/share/nginx/html/
-EOF
+**On envoie l'image sur Internet**
 
-# On construit l'image avec ton pseudo
-docker build -t timo62559/woodytoys:v1 .
-
-# On se connecte (tape ton mot de passe quand il te le demande)
-docker login -u timo62559
-
-# On envoie l'image sur Internet
-docker push timo62559/woodytoys:v1
+      docker push timo62559/woodytoys:v1
 
 <img width="1123" height="381" alt="image" src="https://github.com/user-attachments/assets/bd221b61-2477-4468-af94-2c78caad7b2d" />
 
@@ -253,6 +251,55 @@ dckr_pat_DTev5X1kzG9_3kWCwLDMwEezL34
 **Les autre vps qui sont manager 2 et 3 vont aussi faire le docker run**
 
 
+
+
+
+
+
+
+
+
+## **Déploiement d’un service Docker Swarm**
+
+Vous avez à présent une image à votre disposition sur le Docker Hub. Nous allons l’utiliser pour créer un service composé deux répliques de votre site Web. Pour cela, utilisez la commande suivante :
+
+docker service create --name web -p 8080:80 --replicas 2 votre_username_dockerhub/votre_image:version
+
+Cette commande aura pour effet de déployer deux containers (tasks) sur base de votre image, et de rendre le service disponible sur le port 8080 du cluster.
+
+**Creation du service**
+
+      docker service create --name web-woody -p 8080:80 --replicas 2 timo62559/woodytoys:v1
+
+
+**Sur quels nodes va être exécuté ce service ? Explorer un peu cette question en utilisant les commandes suivantes :**
+
+      docker service ls Pour avoir une vue d'enssemble
+      docker service inspect <votre_service> --pretty Precise la tache executer par le vps
+      docker ps # sur les différents VPS Conteneur sur les vps
+
+**Notez qu’on a publié un port, mais sur quel VPS ?**
+
+     curl localhost:8080
+
+ Tous les VPS du cluster ou seulement sur les VPS qui font tourner ce Nginx ?
+
+Pour modifier des paramètres de votre service, vous pouvez évidemment le supprimer (docker service rm votre_service) et le recréer avec les nouveaux paramètres (un réplicas de plus, une nouvelle image, …). Cela marchera, mais ce n’est pas très efficace, et surtout cela implique de devoir stopper votre service ce qui le rent indisponible le temps du redémarage… Et ça, c’est exactement ce qu’on cherche à éviter !
+
+Heureusement Docker Swarm dispose d’une solution à ce problème : la commande docker service update qui va vous permettre de mettre à jour un service en cours d’exécution. Par exemple :
+
+docker service scale <votre_service>=3 permettra de rajouter un réplica à votre service.
+docker service update --image=<votre_nouvelle_image> <votre_service> permettra de mettre à jour votre service si son image a changé.
+Par défaut, ces mises à jour auront lieu une à la fois et s’arrêtera si l’une des mises à jour ne s’est pas bien passée. Il y a moyen de configurer tout ça, comme par exemple de mettre en place des ‘checks’ qui permettront de s’assurer qu’une mise à jour s’est bien passée avant de passer à la suivante. Mais nous ne verrons pas cela dans le cadre de ce TP (il s’agit des ‘healthcheck’ et paramètres de ‘rolling update’ pour ceux/celles qui seraient intéressé·es).
+
+Afin de manipuler tout ca, vous pouvez couper Docker sur votre VPS (plus pratique que d’éteindre le VPS ;) afin de voir comment votre service réagit. Pour couper Docker, il suffit de taper sudo systemctl stop docker (remplacez ‘stop’ par ‘start’ ou ‘status’ pour le redémarrer ou voir son status)
+
+Explorez rapidement docker service ainsi que les options qu’il propose
+Essayez de “re-scaler” un service ou le mettre à jour.
+
+Que se passe-t’il si vous stoppez un node ?
+
+Que se passe-t’il si vous “scalez” votre service à un seul replica et que vous stoppez le node sur lequel il tourne ?
 
 
 
