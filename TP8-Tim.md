@@ -329,3 +329,31 @@ Le Swarm va choisir automatiquement une autre node disponible dans le cluster et
 
 Rétablissement : Après quelques secondes, le service redeviendra accessible sur tout le cluster.
 
+
+
+
+
+
+
+
+
+## **1.4. Bilan**
+
+**A ce stade, vous avez pu vous faire la main sur Docker Swarm, via les groupes de commandes suivantes :**
+
+**docker swarm** pour créer et rejoindre le cluster
+
+**docker node** pour gérer les nœuds constituant le cluster
+
+**docker service** pour gérer les services tournant sur votre cluster
+
+Vous avez mis en place un service basé sur une image unique à partir de laquelle vous avez lancé des tasks identiques/redondantes. Pour la suite du TP, 
+nous allons travailler avec une architecture plus complexe, et étudier les problématiques qui y sont liées.
+
+
+
+
+
+
+
+
