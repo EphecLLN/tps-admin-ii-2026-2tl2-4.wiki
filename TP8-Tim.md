@@ -280,9 +280,13 @@ Cette commande aura pour effet de déployer deux containers (tasks) sur base de 
 
 **Notez qu’on a publié un port, mais sur quel VPS ?**
 
+Le 8080
+
      curl localhost:8080
 
- Tous les VPS du cluster ou seulement sur les VPS qui font tourner ce Nginx ?
+**** Tous les VPS du cluster ou seulement sur les VPS qui font tourner ce Nginx ?****
+
+Grâce au Routing Mesh de Docker Swarm, n'importe quel nœud peut intercepter la requête et la renvoyer vers un nœud qui fait tourner le conteneur.
 
 Pour modifier des paramètres de votre service, vous pouvez évidemment le supprimer (docker service rm votre_service) et le recréer avec les nouveaux paramètres (un réplicas de plus, une nouvelle image, …). Cela marchera, mais ce n’est pas très efficace, et surtout cela implique de devoir stopper votre service ce qui le rent indisponible le temps du redémarage… Et ça, c’est exactement ce qu’on cherche à éviter !
 
@@ -295,11 +299,33 @@ Par défaut, ces mises à jour auront lieu une à la fois et s’arrêtera si l�
 Afin de manipuler tout ca, vous pouvez couper Docker sur votre VPS (plus pratique que d’éteindre le VPS ;) afin de voir comment votre service réagit. Pour couper Docker, il suffit de taper sudo systemctl stop docker (remplacez ‘stop’ par ‘start’ ou ‘status’ pour le redémarrer ou voir son status)
 
 Explorez rapidement docker service ainsi que les options qu’il propose
-Essayez de “re-scaler” un service ou le mettre à jour.
 
-Que se passe-t’il si vous stoppez un node ?
+**Essayez de “re-scaler” un service ou le mettre à jour.**
 
-Que se passe-t’il si vous “scalez” votre service à un seul replica et que vous stoppez le node sur lequel il tourne ?
+     docker service scale web-woody=3
+
+**Mise a jour de l'image**
+
+     docker service update --image timo62559/woodytoys:v1 web-woody
 
 
+
+**Que se passe-t’il si vous stoppez un node ?**
+
+Si on stope node, dans docker node ls, le nœud passera en Down. 
+
+Dans docker service ps web-woody, le Swarm détecte la panne et déplace automatiquement la tâche qui était sur le nœud mort vers un nœud vivant.
+
+C'est la Haute Disponibilité.
+
+
+**Que se passe-t’il si vous “scalez” votre service à un seul replica et que vous stoppez le node sur lequel il tourne ?**
+
+Indisponibilité temporaire car il n'y a qu'une seule instance, le service devient inaccessible immédiatement après l'arrêt du node
+
+Le Manager va détecter que le Swarm s'aperçoit du node est Down et que la consigne (replicas: 1) n'est plus respectée
+
+Le Swarm va choisir automatiquement une autre node disponible dans le cluster et y relancer une nouvelle tâche 
+
+Rétablissement : Après quelques secondes, le service redeviendra accessible sur tout le cluster.
 
