@@ -357,3 +357,140 @@ nous allons travailler avec une architecture plus complexe, et étudier les prob
 
 
 
+
+
+
+## **2. Un nouveau service Web pour WoodyToys**
+
+## **2.1. Découverte de l’application**
+
+Le CEO de WoodyToys est revenu vers vous : l’application vient d’être livrée par l’entreprise de dev. Vous pouvez la trouver sur ce [repository Github](https://github.com/xavier-dubruille/woodytoys).
+
+Bonne surprise : les dev vous ont facilité le travail puisque l’application est fournie sous forme de conteneurs Docker, regroupés via Docker Compose. Jetons-y un oeil :
+
+     version: "3.9"
+
+     services:
+       db:
+         build: ./database
+         cap_add:
+           - SYS_NICE
+         restart: always
+         environment:
+           - MYSQL_DATABASE=woody
+           - MYSQL_ROOT_PASSWORD=pass
+
+       api:
+         build: ./api
+         restart: always
+         links:
+           - "db"
+
+       front:
+         build: ./front
+
+       reverse:
+         build: ./reverse-proxy
+         ports:
+           - "80:8080"
+         depends_on:
+           - front
+           - api
+
+**Nous pouvons observer quatre services :**
+
+un Reverse Proxy, qui se charge de recevoir les requêtes et les transmet au service concerné
+un serveur web “front-end”, qui se charge de la gestion des fichiers statiques
+un serveur web backend, fournissant une API
+et une base de données, accessible uniquement à l’API.
+Le schéma ci-dessous illustre cette architecture :
+
+<img width="882" height="465" alt="image" src="https://github.com/user-attachments/assets/cf60ec36-beeb-43e2-8fad-8d3afdd9e0e9" />
+
+
+
+
+**Stack Woodytoys**
+
+**Parcourez les fichiers de ce repository : Quelle technologie se cache derrière chaque service?**
+
+Reverse Proxy est utilise généralement Nginx. Son rôle est de recevoir tout le trafic HTTP sur le port 80 et de le dispatcher vers le front ou l'API
+
+Front-end est un serveur de fichiers statiques, souvent basé sur Nginx, servant une application en JavaScript
+
+API (Back-end) le fichier Dockerfile dans le dossier ./api confirme le runtime 
+
+DB les variables d'environnement (MYSQL_DATABASE) indiquent l'utilisation de MySQL 
+
+
+
+
+**Quels sont les flux de données dans cette application ?**
+
+**1. Le Client**
+
+L'utilisateur tape l'adresse dans son navigateur, c'est lui le client. 
+
+
+**2. Le Reverse Proxy**
+
+C'est le premier contact, il dirige la commande au bon endroit.
+
+Si le client demande le site web, reverse proxy se tourne vers le serveur
+
+Tout se passe en HTTP.
+
+
+**3. Le Front-end, le serveur**
+
+S'occupe de tout ce qui est visuel : les menus, les fichiers 
+
+Il renvoie les fichiers visuels (HTML/CSS) au client via le proxy
+
+
+**4. L'API (Le Cuisinier)**
+
+C'est le cerveau. Il reçoit la commande du proxy, la prépare
+
+Il va chercher les ingrédients dans la base de données.
+
+Protocole HTTP 
+
+
+**5. La DB (La Réserve)**
+
+C'est là que tout est stocké (utilisateurs, stocks)
+
+Elle donne les informations au cuisinier (l'API)
+
+Protocole SQL/MySQL 
+
+**Ouvrir le port 80**
+
+     sudo ufw allow 80/tcp
+
+
+
+
+
+
+
+
+## **Clonez le repository applicatif sur un de vos VPS, et lancez le fichier Docker-Compose (docker compose up --build). Arrivez-vous à accéder à la page web ?  Si ce n’est pas le cas, vérifiez votre firewall et adaptez éventuellement vos règles ou les numéros de port utilisés par cette application.**
+
+Salut ! On doit valider cette étape du TP sur ton VPS aussi. Peux-tu tester ça ?
+L'exercice 
+Clone le repo : git clone https://github.com/xavier-dubruille/woodytoys
+Lance l'app : cd woodytoys && docker compose up --build -d
+Test l'accès : Essaie d'ouvrir http://[TON_IP_VPS] dans ton navigateur.
+Si ça ne marche pas (Timeout ou Erreur) :
+C'est ce qui m'est arrivé sur mon IP (91.134.138.162). Il faut que tu vérifies ton firewall :
+Tape : sudo ufw allow 80/tcp pour ouvrir le port 80.
+Vérifie aussi qu'un autre service (genre un Nginx déjà installé) ne bloque pas le port 80 avec : sudo lsof -i :80.
+
+
+## **EN COURS  EN COURS    EN COURS    EN COURS     EN COURS**
+
+
+
+
