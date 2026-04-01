@@ -644,3 +644,20 @@ Ajouter ca
 
 <img width="981" height="64" alt="image" src="https://github.com/user-attachments/assets/1bcffbf4-a717-4035-830a-3d420677f2e5" />
 
+
+
+
+
+
+
+
+
+## **4. Analyse et ajustement des performances**
+
+Si vous avez un peu observé le comportement de cette application, vous vous êtes probablement rendu compte que les performances n’étaient pas extraordinaires. De plus, cette application n’est pas particulièrement robuste : chaque container n’existe qu’en un seul exemplaire.
+
+Votre objectif est à présent d’améliorer à la fois la robustesse et la performance de cette application. Commençons par identifier les points qui posent problème.
+
+Ceux d’entre vous qui ont parcouru le code applicatif auront sans doute noté que les ralentissements applicatifs sont artificiels : par exemple, le serveur Flask (s’occupant de l’API) est limité à une seule connexion simultanée. De même, le front est ‘throtlé’ et la base de données est aussi limitée à une seule connexion. Gardons ici en tête que nous jouons le rôle de l’équipe “infra”, et que nous n’avons pas la main sur le code (qui, en situation normale, n’aurait pas de tels défauts). Voyons donc ce qu’il est possible de faire en changeant l’architecture applicative et non son code.
+
+
