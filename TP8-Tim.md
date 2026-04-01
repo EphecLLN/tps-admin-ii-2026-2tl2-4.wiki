@@ -208,8 +208,9 @@ Lancez manuellement l’image depuis un autre VPS (avec un docker runclassique) 
      mkdir tp8-web
      cd tp8-web
 
-**On crée le fichier HTML**
-     echo "<h1>Bienvenue chez WoodyToys</h1>" > index.html
+**On crée le fichier HTML** 
+
+        echo "<h1>Bienvenue chez WoodyToys</h1>" > index.html
 
 **On crée le Dockerfile**
       cat <<EOF > Dockerfile
@@ -284,7 +285,7 @@ Le 8080
 
      curl localhost:8080
 
-**** Tous les VPS du cluster ou seulement sur les VPS qui font tourner ce Nginx ?****
+**Tous les VPS du cluster ou seulement sur les VPS qui font tourner ce Nginx ?**
 
 Grâce au Routing Mesh de Docker Swarm, n'importe quel nœud peut intercepter la requête et la renvoyer vers un nœud qui fait tourner le conteneur.
 
