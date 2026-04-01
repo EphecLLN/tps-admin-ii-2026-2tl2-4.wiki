@@ -74,3 +74,93 @@ Afin de vous faciliter la vie dans la gestion de vos machines, nous vous conseil
 
 
 
+
+
+
+
+
+
+
+## **1.3. Mise en place de votre Swarm**
+
+Ce chapitre étant fortement inspiré du [tutoriel officiel](https://docs.docker.com/engine/swarm/swarm-tutorial/), nous vous invitons à vous y référer si quelque chose ici semble incomplet.
+
+# **1.3.1. Initialisation**
+
+Pour initialiser un Swarm, il suffit de taper, dans votre premier VPS:
+
+     docker swarm init
+
+Cette commande vous indique comment joindre des machines à votre cluster. Par exemple, pour rajouter un node manager, tapez :
+
+     docker swarm join-token manager
+
+Vous pouvez si vous le souhaitez rajouter également rajouter des nodes qui seraient derrière un NAT, tel que votre ordinateur portable. Cependant, il est possible que les restrictions EPHEC ne vous le permettent pas de le faire lors du TP.
+
+Pour voir si votre docker host fait bien partie d’un Docker Swarm, vous pouvez taper ceci et vérifier le contenu de la section “Swarm” :
+
+     docker info
+
+
+
+
+**On commence par initialiser le dockerswan**
+
+     docker swarm init
+
+**Generer un token**
+
+     docker swarm join-token manager
+
+**Verifier**
+
+     docker info
+
+<img width="1083" height="911" alt="image" src="https://github.com/user-attachments/assets/4d0a8664-a430-4413-b05b-b12052630b0d" />
+
+.
+
+<img width="876" height="908" alt="image" src="https://github.com/user-attachments/assets/29128c82-b434-4895-bceb-20accd2a7eae" />
+
+
+
+
+
+
+
+## **1.3.2. Gestion des Node**
+
+Vous avez à présent des nodes manager et des nodes worker. Puisque seuls les nodes manager gèrent le cluster Swarm, il est impératif d’être sur un node manager pour configurer les éléments concernant ce cluster.
+
+Depuis un manager, vous pouvez taper docker node ls pour lister les nodes, docker node promote ou docker node demote pour changer le type d’un node. Pour désigner un noeud, vous pouvez soit utiliser son ID, soit son hostname.
+
+Note: si vous avez rajouté votre propre laptop au cluster, évitez de le promouvoir (ou de le laisser promu à la fin du TP). Cela pourrait vous jouer des tours car les nodes manager sont cruciaux pour le fonctionnement du cluster et s’il en manque trop, le cluster pourrait ne plus fonctionner.
+
+Tapez docker nodeet observer les opérations disponibles dans cette catégorie de commandes.
+
+
+
+**Comment changer le type d’un node?**
+
+On peut changer le type d'un mode avec ces eux commandes.
+
+     docker node promote <ID_ou_Hostname> : pour transformer un worker en manager
+
+     docker node demote <ID_ou_Hostname> : pour transformer un manager en worker
+
+
+**Quelles commandes docker node sont disponibles, et lesquelles pourraient vous être utiles ?**
+
+Les commandes sont : 
+
+ls : Liste tous les nœuds, leur rôle et leur état
+
+promote : Pour gérer les rôles des machines
+
+ps : Liste les tâches  qui tournent sur un nœud spécifique
+
+inspect : Affiche les détails techniques
+
+update : Permet de modifier le statut d'un nœud 
+
+rm :  Supprime un nœud du cluster
