@@ -244,8 +244,15 @@ dckr_pat_DTev5X1kzG9_3kWCwLDMwEezL34
 
 **On lance le conteneur**
 
+     chmod 644 index.html
+
      docker run -d -p 8080:80 timo62559/woodytoys:v1
 
 <img width="1164" height="60" alt="image" src="https://github.com/user-attachments/assets/10956c5b-6d0f-4019-a0a9-b16c6b3e6d2f" />
+
+**Les autre vps qui sont manager 2 et 3 vont aussi faire le docker run**
+
+
+
 
 
