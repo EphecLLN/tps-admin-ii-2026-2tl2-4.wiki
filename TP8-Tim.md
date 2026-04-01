@@ -164,3 +164,44 @@ inspect : Affiche les détails techniques
 update : Permet de modifier le statut d'un nœud 
 
 rm :  Supprime un nœud du cluster
+
+
+**Test docker node ls**
+
+     docker node ls 
+
+<img width="1220" height="92" alt="image" src="https://github.com/user-attachments/assets/9b829bb2-ad8e-4549-a46c-fdfc8223e79c" />
+
+
+
+
+
+
+
+## **1.3.3. Docker Service**
+
+Un service Swarm est une abstraction qui regroupe un ou plusieurs conteneurs identiques, appelés tasks, qui constituent ensemble un service cohérent. Les différentes tasksd’un service peuvent tourner soit sur le même node, soit sur plusieurs nodesdu cluster.
+
+Mise à disposition des images via Docker Hub
+Nous allons commencer par créer un service web simple, composé d’une unique page web statique. Comme ce site web est destiné à tourner en production, nous n’allons pas utiliser de bind mountpour les fichiers html, mais construire une image avec tout les fichiers nécessaires.
+
+Voici un exemple de Dockerfile pour une telle image :
+
+     FROM nginx:1.25.4
+     COPY ./index.html /usr/share/nginx/html/
+
+Créez une page index.html, puis construisez l’image correspondante et vérifiez qu’elle fonctionne bien.
+
+Jusqu’ici, nous avons lancé un seul conteneur sur base d’une image précise, sur un hôte donné. Avec un Docker Swarm, d’autres possibilités d’ouvre à nous, et nous pouvons laisser le Swarm géré lui-même le déploiement de notre site/service, sur n’importe quel noeud, et éventuellement en plusieurs exemplaires (tasks).
+
+Puisque cette image est susceptible d’être utilisée par n’importe quel nodedu cluster, nous allons l’héberger sur un repository distant, accessible par tous les nodes. Le plus simple est d’utiliser le repository officiel Docker Hub, qui est celui que vous utilisez déjà pour récupérer les images de base.
+
+Créez vous un compte sur DockerHub si vous n’en avez pas encore. Garder vos username/mot de passe à disposition pour la suite.
+Relancez le build de l’image créée plus tôt, pour inclure votre nom d’utilisateur dans le nom de l’image : docker build -t <votre_username_docker_hub>/<image_name>:<version> .
+Connectez-vous depuis votre VPS sur Docker Hub avec la commande docker login -u <votre_username_docker_hub>
+Publiez l’image sur Docker Hub avec la commande suivante : docker push <votre_username_docker_hub>/<image_name>:<version>.
+Vérifiez que l’image apparait bien dans l’interface utilisateur de votre compte DockerHub
+Lancez manuellement l’image depuis un autre VPS (avec un docker runclassique) pour vous assurez que tout fonctionne (utilisez éventuellement le port 8080 si vous avez d’autres services Web qui tournent).
+
+
+
