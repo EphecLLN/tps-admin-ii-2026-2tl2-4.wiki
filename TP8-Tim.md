@@ -205,3 +205,47 @@ Lancez manuellement l’image depuis un autre VPS (avec un docker runclassique) 
 
 
 
+
+
+
+
+# On crée le dossier et on rentre dedans
+mkdir tp8-web
+cd tp8-web
+
+# On crée le fichier HTML
+echo "<h1>Bienvenue chez WoodyToys</h1>" > index.html
+
+# On crée le Dockerfile
+cat <<EOF > Dockerfile
+FROM nginx:1.25.4
+COPY ./index.html /usr/share/nginx/html/
+EOF
+
+# On construit l'image avec ton pseudo
+docker build -t timo62559/woodytoys:v1 .
+
+# On se connecte (tape ton mot de passe quand il te le demande)
+docker login -u timo62559
+
+# On envoie l'image sur Internet
+docker push timo62559/woodytoys:v1
+
+<img width="1123" height="381" alt="image" src="https://github.com/user-attachments/assets/bd221b61-2477-4468-af94-2c78caad7b2d" />
+
+
+**Sur docker en ligne geerer un autre token pour avoir le mdp**
+
+**MDP**
+
+dckr_pat_DTev5X1kzG9_3kWCwLDMwEezL34
+
+<img width="1201" height="998" alt="image" src="https://github.com/user-attachments/assets/49ee3f54-f5db-4614-8781-6ff5797ffb19" />
+
+**On lance le conteneur**
+
+     docker run -d -p 8080:80 timo62559/woodytoys:v1
+
+<img width="1164" height="60" alt="image" src="https://github.com/user-attachments/assets/10956c5b-6d0f-4019-a0a9-b16c6b3e6d2f" />
+
+
