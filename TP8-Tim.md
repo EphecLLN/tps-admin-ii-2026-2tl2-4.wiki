@@ -495,3 +495,88 @@ Vérifie aussi qu'un autre service (genre un Nginx déjà installé) ne bloque p
 
 
 
+
+
+
+
+
+
+
+## **2.2. Déploiement de l’application sur Docker Swarm**
+
+La combinaison de plusieurs services, telle que celle décrite dans le docker-compose ci-dessus, correspond dans l’univers Docker Swarm à une stack. Une stackest un ensemble de services qui doivent tourner simultanément, avec des indications concernant l’état souhaité de ces services (ex : nombre de replicaspour chacun d’eux).
+
+Pour déployer une Docker Stack, il suffit de disposer d’un fichier docker-compose.yml, avec cependant quelques différences par rapport à l’usage “manuel” : certaines directives ne seront pas prises en compte dans le mode Swarm, tandis que de nouvelles directives apparaissent. Dans notre cas, nous serons surtout intéressés par la directive replicas. N’hésitez pas à aller consulter la [documentation officielle](https://docs.docker.com/compose/compose-file/compose-file-v3/) pour en apprendre plus.
+
+Notez également que l’usage de la directive buildn’est pas adéquate pour Docker Swarm, puisqu’elle cosntruit l’image en local. Dans un swarm, il faut disposer d’images pré-construites et placées sur un repository tel que Docker Hub.
+
+Afin de pouvoir lancer l’application depuis Docker Swarm, il faut la rendre disponible sur votre Docker Hub. Lancez le build des images manuellement, et pushez-les sur votre compte Docker Hub après vous y être connecté avec docker login. Vous pouvez adapter et utiliser le script build_push.shsi vous le souhaitez. Une manière simple de l’adapter est d’utiliser sedpour remplacer le username DockerHub par le vôtre : sed -i 's/xdubruille/<votre-username-docker-hub>/g' build_push.sh
+Modifiez le fichier Docker Compose pour qu’il utilise les images stockées sur Docker Hub plutôt que de faire un build. Ensuite, lancez l’application sur votre Swarm avec cette commande : docker stack deploy -c docker-compose.yml <votre_stack>
+
+
+
+
+
+**On clone le depôt du prof**
+
+     git clone https://github.com/xavier-dubruille/woodytoys
+     cd woodytoys
+     sed -i 's/xdubruille/timo62559/g' build_push.sh
+
+**Construction de l'image**
+
+Rendre le script exécutable
+     chmod +x build_push.sh
+
+Se connecter à Docker Hub 
+      docker login -u timo62559
+
+Lancer la construction et l'envoi 
+      ./build_push.sh
+
+
+**Modification de nano docker-compose.yml**
+
+     nano docker-compose.yml
+
+
+      version: "3.9"
+
+      services:
+        db:
+          image: timo62559/woody_database:latest
+          environment:
+            - MYSQL_DATABASE=woody
+            - MYSQL_ROOT_PASSWORD=pass
+          deploy:
+            replicas: 1
+
+        api:
+          image: timo62559/woody_api:latest
+          deploy:
+            replicas: 2
+
+        front:
+          image: timo62559/woody_front:latest
+          deploy:
+            replicas: 2
+
+        reverse:
+          image: timo62559/woody_rp:latest
+          ports:
+            - "80:8080"
+          deploy:
+            replicas: 1
+
+
+**On déploi le stack**
+
+    docker stack deploy -c docker-compose.yml woodystack
+
+**Test avec docker service ps**
+
+     docker service ps
+
+<img width="1367" height="173" alt="image" src="https://github.com/user-attachments/assets/c92b2df8-1a50-44b6-bbeb-6ebe3ee42a61" />
+
+
