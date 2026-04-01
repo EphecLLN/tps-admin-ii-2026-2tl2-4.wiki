@@ -580,3 +580,67 @@ Lancer la construction et l'envoi
 <img width="1367" height="173" alt="image" src="https://github.com/user-attachments/assets/c92b2df8-1a50-44b6-bbeb-6ebe3ee42a61" />
 
 
+
+
+
+
+
+
+
+
+
+## **3. Analyse de la robustesse**
+
+Votre application a été déployée sur votre Swarm. Vous pouvez à présent y accéder depuis n’importe quel VPS, même si le Reverse Proxy ne tourne pas sur ce noeud : vérifiez-le !
+
+En pratique, Docker Swarm utilise un Load Balancer interne qui permet aux requêtes d’accéder à l’application depuis n’importe quel point d’entrée. Cela fournit un mécanisme de résilience efficace : si l’un des noeuds du swarm vient à disparaitre, les deux autres prendront le relais.
+
+Grâce à cela, on peut définir n’importe quel noeud comme étant le point d’entrée du service, qu’il le fasse tourner ou non. Oui, mais … que se passera-t’il si ce point d’entrée est justement celui qui n’est plus accessible (ou trop surchargé pour répondre) ?
+
+Tout d’abord, dans un cas réel, on s’arrangerait pour que le “point d’entrée” soit le plus fiable possible, notamment en configurant ce node pour qu’aucune tâche ne lui soit attribuée. C’est d’ailleurs la configuration préconisée par Docker pour tout les nodes “manager”, afin qu’ils ne soient pas surchargés et qu’ils puissent remplir leur rôles de gestionnaire du Swarm.
+
+Mentionnons qu’il existe d’autres méthodes, dont par exemple le [DNS round-robin](https://fr.wikipedia.org/wiki/DNS_round-robin). Cette technique consiste simplement à avoir plusieurs RR de type A pour votre FQDN, chacune avec une IP différente. Par exemple, pour le service NTP fr.pool.ntp.org, trois IPs sont fournies par le DNS, dans un ordre différent à chaque fois. Le client choisira en général la première IP. Cette technique permet de faire un équilibrage de charge simple.
+
+
+<img width="952" height="139" alt="image" src="https://github.com/user-attachments/assets/df9e99a3-a4c5-4668-ab46-f4d496b8a3f8" />
+
+
+En cas de panne sur une des trois machines, seuls les utilisateurs utilisant l’IP correspondante sont impactés par la panne. Dans ce cas, le navigateur peut (selon sa version) utiliser un mécanisme de fallback et tester la seconde adresse IP reçue. Néanmoins, cette technique, si elle a le mérite d’être simple, est loin d’être la meilleure en terme de temps de basculement, et souffre de la présence éventuelle de caches.
+
+Mettez en place un round-robin sur votre DNS.
+
+**Récapitulatif**
+
+Grâce à Docker Swarm et au Round Robin, l’application est résistante aux pannes suivantes :
+
+Panne d’un des services : Si un container plante, Docker Swarm en relance immédiatement un second. De plus, si le nombre de réplicas est supérieur à 1, l’autre réplica est disponible pour prendre le relai pendant que Docker relance celui qui a planté.
+Panne d’un des noeuds : Là aussi, Docker Swarm va automatiquement redémarrer un nouveau container sur un autre noeud.
+Panne du point d’entrée : Si le service est disponible sur base d’un FQDN (ce qui est généralement le cas) et que le nom DNS est associé à une seule IP d’entrée, la panne du noeud correspondant rend l’application indisponible, même si elle reste parfaitement fonctionnelle et accessible via les autres noeuds. Un Round Robin DNS peut réduire la probabilité d’indisponibilité, mais ne garantit pas son absence.
+
+
+
+
+
+
+
+**On entre ds le fchier de zone du DNS**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/dns/zones/db
+Ajouter ca 
+      www  IN  A     91.134.138.162    ; IP Manager 1
+      www  IN  A     91.134.137.17     ; IP Manager 2
+
+
+**Ajout de l'ip manager2**
+
+91.134.137.17
+
+     docker ps | grep dns
+     docker restart bind9
+
+**Test si on a plusieirs serveur**
+
+     host www.l2-4.ephec-ti.be
+
+<img width="981" height="64" alt="image" src="https://github.com/user-attachments/assets/1bcffbf4-a717-4035-830a-3d420677f2e5" />
+
