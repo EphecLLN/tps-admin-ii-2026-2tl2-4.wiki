@@ -969,7 +969,7 @@ Avec cache : ~34 ms.
 Donc, le temps de réponse est divisé par environ 150
 
 3. Pour toutes les requêtes ?
-Non, le cache n'améliore que les requêtes répétitives toutes les requêtes 
+Non, le cache n'améliore que les requêtes identiques
 
 La toute première requête (Cache Miss) reste lente (5s) car il faut générer la donnée.
 
