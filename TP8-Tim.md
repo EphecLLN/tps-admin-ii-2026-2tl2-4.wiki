@@ -870,11 +870,6 @@ Recommencez éventuelleement pour d’autres endpoints.
 
 
 
-**Est-ce que cette cache améliore les performances ? De combien ? Pour toutes les requêtes?**
-
-**Dans les fonctionnalités de notre application, lesquelles pourrions-nous améliorer grâce à un mécanisme de cache ?**
-
-
 **Ajout du service Redis**
 
      cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
@@ -935,6 +930,8 @@ _J'ajoute ces deux lignes en haut du fichier_
 
      cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
      ./build_push.sh
+     docker service update --image timo62559/woody_api:latest --force woodystack_api
+
 **Sur ce site on teste**
 
 http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests
@@ -944,9 +941,10 @@ http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests
 La 1er fois le site mais 5s a chargé puis aprés 
 <img width="679" height="348" alt="image" src="https://github.com/user-attachments/assets/252ff192-07d5-42b0-8a08-8facd86256ef" />
 
-Si on refresh il en met 500ms
+Si on refresh il en met 34ms
 
-<img width="677" height="362" alt="image" src="https://github.com/user-attachments/assets/a3cc763b-232c-4e77-b2e6-1d30b9a97444" />
+<img width="680" height="338" alt="image" src="https://github.com/user-attachments/assets/5a214170-87d4-48db-8457-d29a02e424eb" />
+
 
 
 **Test depuis le terminal**
@@ -954,3 +952,33 @@ Si on refresh il en met 500ms
      for i in {1..10}; do
        curl -X GET -o /dev/null -s -w "Requête $i : %{time_total}s\n" "http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests" &
      done
+
+
+
+
+
+**Est-ce que cette cache améliore les performances ? De combien ? Pour toutes les requêtes?**
+
+Oui cette cache améliore les performances. En utilisant la stratégie Cache Aside, l'application ne recalcule plus les données déjà demandées. 
+
+Le gain est spectaculaire : 
+Sans cache : ~5 000 ms 
+
+Avec cache : ~34 ms.
+
+Donc, le temps de réponse est divisé par environ 150
+
+3. Pour toutes les requêtes ?
+Non, le cache n'améliore que les requêtes répétitives toutes les requêtes 
+
+La toute première requête (Cache Miss) reste lente (5s) car il faut générer la donnée.
+
+
+
+
+**Dans les fonctionnalités de notre application, lesquelles pourrions-nous améliorer grâce à un mécanisme de cache ?**
+
+
+Les détails d'un produit spécifique 
+
+Les sessions utilisateurs 
