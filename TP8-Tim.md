@@ -654,6 +654,7 @@ Ajouter ca
 
 
 
+
 ## **4. Analyse et ajustement des performances**
 
 Si vous avez un peu observé le comportement de cette application, vous vous êtes probablement rendu compte que les performances n’étaient pas extraordinaires. De plus, cette application n’est pas particulièrement robuste : chaque container n’existe qu’en un seul exemplaire.
@@ -662,13 +663,29 @@ Votre objectif est à présent d’améliorer à la fois la robustesse et la per
 
 Ceux d’entre vous qui ont parcouru le code applicatif auront sans doute noté que les ralentissements applicatifs sont artificiels : par exemple, le serveur Flask (s’occupant de l’API) est limité à une seule connexion simultanée. De même, le front est ‘throtlé’ et la base de données est aussi limitée à une seule connexion. Gardons ici en tête que nous jouons le rôle de l’équipe “infra”, et que nous n’avons pas la main sur le code (qui, en situation normale, n’aurait pas de tels défauts). Voyons donc ce qu’il est possible de faire en changeant l’architecture applicative et non son code.
 
-<img width="897" height="469" alt="image" src="https://github.com/user-attachments/assets/dac70b85-4916-4ca6-a8e3-e19f590df0e4" />
 
+
+
+
+
+     
+
+## **4.1. Campagne de mesures**
+
+Pour rappel, le schéma ci-dessous illustre l’architecture de l’application WoodyToys. Chacun des quatre services est potentiellement source de ralentissement :
+
+Le Reverse Proxy reçoit toutes les requêtes et doit les rediriger. Il devrait normalement être en mesure de traiter un grand nombre de requêtes en parallèle !
+Le Front-End fournit les fichiers statiques, potentiellement volumineux.
+
+Le Back-End Flask doit répondre aux requêtes API en provenance du code Front-End, et interroger la base de données si besoin.
+
+Et la base de données peut avoir à gérer des requêtes SQL potentiellement coûteuses.
+
+
+<img width="888" height="463" alt="image" src="https://github.com/user-attachments/assets/cf8eadd8-57ea-403e-b897-8df3a5bdaca7" />
 
 
 Voici les différentes opérations réalisées par cette application. Vous pouvez les retrouver en détails en observant le fichier index.html principal sur le frontend, ainsi que le code de l’API (fichiers main.py et woody.py).
-
-
 
 Chargement initial de la page : Code HTML, JS, CSS + images
 “Short Computation” (route /api/misc/time au niveau de l’API) : se contente de renvoyer l’heure.
@@ -679,7 +696,7 @@ Chargement initial de la page : Code HTML, JS, CSS + images
 “Check Order ID” (route /api/orders) : Semble fonctionner de manière satisfaisante.
 Comme vous ne l’ignorez certainement pas, pour réaliser une campagne de mesures pertinentes, il est important de réaliser plusieurs fois les mesures. Cela permet d’évaluer non seulement les métriques elles-mêmes, mais également leur variabilité : quel est l’écart entre deux mesures? Toutes les mesures sont-elles proches, ou bien voit-on parfois une différence importante selon le contexte (ex : premier chargement de la page) ?
 
-Plusieurs dimensions sont à considérer ici :
+**Plusieurs dimensions sont à considérer ici :**
 
 les requêtes elles-mêmes, indépendamment de la charge existante
 la capacité du service à traiter un grand nombre de requêtes simultanées (et ce, au niveau chaque serveur du service)
@@ -690,22 +707,50 @@ Evaluation du chargement initial de la page depuis le navigateur
 Dans votre navigateur, commencez par vider les caches.
 Utilisez les DevTools pour mesurer le temps de chargement total de la page, à plusieurs reprises.
 Identifiez les ressources (URL), leur ordre et temps de chargement. Lesquelles posent problème?
-Mesure des requêtes isolées : pour chaque ressource (HTML, image ou API), on peut mesurer son temps en ligne de commande, par exemple via l’outil Curl. Voici deux exemples de script que vous pouvez adapter à votre situation (hostname, port, endpoint API, …). Le premier fait une requête de type GET, le second une requête de type POST. Dans ce cadre, chaque mesure est faite de manière individuelle, l’une après l’autre.
-      for i in {1..10}; do 
-       curl -X GET -H "Content-Type: application/json" -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<hostname>:<port>/api/misc/heavy?name=tests 
-      done
+Mesure des requêtes isolées : pour chaque ressource (HTML, image ou API), on peut mesurer son temps en ligne de commande, par exemple via l’outil Curl. 
 
-      for i in {1..10}; do
-        curl -X POST -H "Content-Type: application/json" -d '{"clé":"valeur"}' -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<Hostname>:                        <port>/api/misc/heavy
-      done
+Voici deux exemples de script que vous pouvez adapter à votre situation (hostname, port, endpoint API, …). Le premier fait une requête de type GET, le second une requête de type POST. Dans ce cadre, chaque mesure est faite de manière individuelle, l’une après l’autre.
+
+     for i in {1..10}; do 
+      curl -X GET -H "Content-Type: application/json" -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<hostname>:<port>/api/misc/heavy?name=tests 
+     done
+
+     for i in {1..10}; do
+       curl -X POST -H "Content-Type: application/json" -d '{"clé":"valeur"}' -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<Hostname>:     <port>/api/misc/heavy
+     done
 
 Mesure de la résistance à la charge : N’hésitez pas combiner plusieurs requêtes (identiques ou non) pour voir comment se comportent différentes requêtes consécutives, ou à faire plusieurs requêtes en même temps. Par exemple, pour tester comment se comportent une série de 10 requêtes simultanées, on peut simplement lancer les requêtes en arrière-plan de manière asynchrone avec l’ajout du ‘&’ :
+
+     for i in {1..10}; do
+       curl -X POST -H "Content-Type: application/json" -d '{"clé":"valeur"}' -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<Hostname>:<port>/api/misc/heavy &
+     done
+
+Documentez dans votre Wiki votre campagne de mesure, avec ses résultats et vos conclusions : vous devrez la reproduire à plusieurs reprises tout au long du TP.
+
+
+
+
+**Mesure du temps de réponsse sur un navigateur (chrome) avec l'option inspect**
+
+Le temps de charge est de 22 ms pour la page html
+
+<img width="687" height="432" alt="image" src="https://github.com/user-attachments/assets/0b24f1aa-5d05-4476-9036-e42f0927c8be" />
+
+
+**On effectu le test de rapidité égalment depuis le terminal**
+
       for i in {1..10}; do
-        curl -X POST -H "Content-Type: application/json" -d '{"clé":"valeur"}' -o /dev/null -s -w "Temps $i: %{time_total}s\n" http://<Hostname>:       <port>/api/misc/heavy &
+        curl -X GET -o /dev/null -s -w "Requête $i : %{time_total}s\n" "http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests" &
       done
 
+<img width="1122" height="553" alt="image" src="https://github.com/user-attachments/assets/b7411831-e14c-4bf0-8d55-d3a4129bb8ef" />
 
 
+**Traitement Séquentiel :** 
 
-C EST EN COYURS    C EST EN COYURS      C EST EN COYURS 
+Les résultats montrent que les requêtes sont traitées par groupes (paliers de 5s cf capture)
+
+Cela prouve que le serveur Flask est limité dans sa capacité à gérer des connexions simultanées
+
+
 
