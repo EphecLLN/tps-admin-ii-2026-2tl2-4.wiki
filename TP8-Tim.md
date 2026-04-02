@@ -982,3 +982,16 @@ La toute première requête (Cache Miss) reste lente (5s) car il faut générer 
 Les détails d'un produit spécifique 
 
 Les sessions utilisateurs 
+
+
+
+**Bonnus**
+
+http://91.134.138.162/
+
+<img width="1074" height="777" alt="image" src="https://github.com/user-attachments/assets/a08aee84-4e4e-4e35-83e2-3ef91878c1f7" />
+
+http://91.134.137.17:81/
+
+<img width="1118" height="774" alt="image" src="https://github.com/user-attachments/assets/caf2f881-6479-4ecc-921c-a700bb3052e2" />
+
