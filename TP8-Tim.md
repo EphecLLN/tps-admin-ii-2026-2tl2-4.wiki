@@ -754,3 +754,73 @@ Cela prouve que le serveur Flask est limité dans sa capacité à gérer des con
 
 
 
+
+
+
+
+
+
+
+
+
+## **4.2. Augmentation du nombre de containers**
+
+Puisque certains calculs prennent du temps, peut-être serait-il possible d’éviter à un utilisateur d’attendre que le serveur ait fini de s’occuper de la requête précédente avant de recevoir une réponse. Une manière simple de faire cela consiste simplement à augmenter le nombre de serveurs.
+
+
+
+**Augmentez le nombre de ‘replicas’ pour les services qui vous semblent pertinents. (rappelez-vous que vous ne devez pas arrêter le service concerné pour cela).**
+**Relancez une série de mesures.**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+     ls
+     nano docker-compose.yml
+
+**Pour api et front on chage le replica de 2 par 3 puis ctrl x**
+
+docker stack deploy -c docker-compose.yml woodystack
+
+
+**Teste de validation**
+
+     for i in {1..10}; do
+       curl -X GET -o /dev/null -s -w "Requête $i : %{time_total}s\n" "http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests" &
+     done
+
+**Resulat**
+
+On constate qu'avec ces modif les requête sont plus rapide, ont gagne environ 5s avec 3 replicas
+
+<img width="1075" height="221" alt="image" src="https://github.com/user-attachments/assets/70b1148a-6db1-4048-8f2c-9ab54fd990f1" />
+
+
+
+**Est-ce que l’augmentation du nombre de replicas résout certains problèmes ? Répondez en comparant les premiers chiffres de performance observés avec des mesures effectuées après la modification. Pour chacune des limitations, commentez les éventuelles améliorations en étant critiques (les limitations artificielles ne sont peut-être pas représentatives de la réalité).**
+
+
+
+L'augmentation du nombre de replicas résout le problème de la concurrence (capacité à traiter plusieurs clients en même temps).
+
+Avec 2 replicas initial: Les requêtes étaient traitées par paires (2 par 2). Pour 10 requêtes, le temps total d'attente montait jusqu'à 25 secondes.
+
+Avec 3 replicas : Les requêtes sont traitées par groupes de 3. Comme on peut le voir dans mes mesures, 3 requêtes finissent à 5s, 3 autres à 10s, etc. Le temps total pour 10 requêtes est descendu à 20 secondes.
+
+
+Le "Scaling Horizontal" (ajouter des containers) permet de vider la file d'attente plus vite. C'est efficace pour gérer un pic d'utilisateurs.
+
+Cependant, cela ne rend pas l'application plus rapide. Chaque calcul lourd prend toujours 5 secondes car le code est bridé. 
+
+Le goulot d'étranglement DB si on passait à 10 ou 20 replicas pour l'API, la Base de Données deviendrait le nouveau point de blocage, car elle ne pourrait pas répondre assez vite à toutes les instances de l'API en même temps.
+
+
+
+**Est-ce qu’il y des choses que vous pouvez mettre en place au niveau de Docker Swarm (outre les réplicas) pour améliorer les performances ? (Hints: healthchecks(pour l’api) et placement constraint (pour la base de données))**
+
+
+Il y a 2 choses que nous pouvons mettrre en places : 
+
+**Healthchecks (API)** permet à Swarm de vérifier l'état de santé réel de l'application à l'intérieur du container. Si un container Flask sature ou plante, Swarm arrête immédiatement de lui envoyer du trafic et le redémarre. 
+
+**Placement Constraints (Base de Données)** permet de forcer le service de base de données à s'exécuter sur un nœud spécifique. Les bases de données sont "Stateful". En forçant le placement sur le nœud qui possède les volumes de données, on évite les lenteurs.
+
+
