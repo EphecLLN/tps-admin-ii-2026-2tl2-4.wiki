@@ -824,3 +824,133 @@ Il y a 2 choses que nous pouvons mettrre en places :
 **Placement Constraints (Base de Données)** permet de forcer le service de base de données à s'exécuter sur un nœud spécifique. Les bases de données sont "Stateful". En forçant le placement sur le nœud qui possède les volumes de données, on évite les lenteurs.
 
 
+
+
+
+
+
+
+
+
+
+## **4.3. Mise en place d’une cache**
+
+Une autre solution possible pour améliorer les performance est la mise en cache des informations, pour éviter de devoir recalculer plusieurs fois la même chose.
+
+Plusieurs types de stratégies existent pour la mise en cache. Ici, nous allons utiliser la stratégie cache aside pour insérer une cache afin de réduire la charge sur la base de données. Cette stratégie consiste à laisser l’application vérifier si la donnée est en cache, et si ce n’est pas le cas, à s’occuper de la mise à jour de cette dernière.
+
+**Dans les fonctionnalités de notre application, lesquelles pourrions-nous améliorer grâce à un mécanisme de cache ?**
+
+Dans le cadre de ce TP, il vous est proposé d’utiliser Redis. Redis est une base de données NoSQL clé-valeur en mémoire (elle fonctionne en RAM par défaut), adéquate pour assurer le rôle de cache de calculs ou de résultats de requêtes SQL coûteux.
+
+Par exemple, Redis permet d’enregistrer une valeur avec un temps d’expiration, ce qui nous sera très utile pour configurer notre cache.
+
+<img width="929" height="502" alt="image" src="https://github.com/user-attachments/assets/be5bf70e-2fee-4b14-a77c-12fcd3b06cb9" />
+
+
+**Voici un exemple de code Python permettant d’interagir avec Redis. Ce code pourra être exploité par notre API.**
+
+
+     import redis
+
+     redis_db = redis.Redis(host='redis', port=6379, db=0)
+
+     # Interroge la cache Redis pour voir s'il existe une clé correspondant à la variable name
+     response = redis_db.get(name)
+     if response is None : # La cache ne contient rien
+     	response = heavy_computation(name) # Calcul de la réponse
+     	redis_db.setex(name, 60, response) # Mise en cache de la réponse pour 60 seconde
+
+
+Rajoutez un service Redis dans votre docker-compose.yml.
+Adaptez le code du backend Flask (fichier main.py) sur base de l’extrait donné ci-dessus pour que la cache soit utilisée pour un premier endpoint.
+Relancez une campagne de mesures pour évaluer s’il y a un gain en performance.
+Recommencez éventuelleement pour d’autres endpoints.
+
+
+
+
+**Est-ce que cette cache améliore les performances ? De combien ? Pour toutes les requêtes?**
+
+**Dans les fonctionnalités de notre application, lesquelles pourrions-nous améliorer grâce à un mécanisme de cache ?**
+
+
+**Ajout du service Redis**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+     nano docker-compose.yml
+
+**Ajout de ces ligne à la fin du docker compose**
+
+     redis:
+         image: redis:alpine
+         deploy:
+           replicas: 1
+           placement:
+             constraints: [node.role == manager]
+
+**On met a jour**
+
+     docker stack deploy -c docker-compose.yml woodystack
+     docker service ls
+
+<img width="1401" height="333" alt="image" src="https://github.com/user-attachments/assets/c8a679ef-052f-4961-945d-fe6b0e2e9e77" />
+
+**Modification du fichier main dans l'API**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/api
+
+     nano main.py
+
+_J'ajoute ces deux lignes en haut du fichier_
+
+     import redis
+     redis_db = redis.Redis(host='redis', port=6379, db=0, decode_responses=True)
+
+**On chnage cette focntion par ca**
+
+@app.route('/api/misc/heavy', methods=['GET'])
+     def get_heavy():
+         name = request.args.get('name')
+    
+         # 1. On regarde si le résultat pour ce "name" est déjà dans Redis
+         cached_result = redis_db.get(name)
+    
+         if cached_result is not None:
+             # Si oui, on renvoie le résultat stocké immédiatement !
+             return f'{datetime.now()} (CACHED): {cached_result}'
+    
+         # 2. Si non, on fait le calcul lent (5 secondes)
+         r = woody.make_some_heavy_computation(name)
+    
+         # 3. On enregistre le résultat dans Redis pour 60 secondes
+         redis_db.setex(name, 60, r)
+    
+         return f'{datetime.now()}: {r}'
+
+
+**On reexecute**
+
+     docker service update --force woodystack_api
+
+     cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+     ./build_push.sh
+**Sur ce site on teste**
+
+http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests
+
+<img width="995" height="140" alt="image" src="https://github.com/user-attachments/assets/2f125c3c-8178-42a7-a886-8630c8da7b4f" />
+
+La 1er fois le site mais 5s a chargé puis aprés 
+<img width="679" height="348" alt="image" src="https://github.com/user-attachments/assets/252ff192-07d5-42b0-8a08-8facd86256ef" />
+
+Si on refresh il en met 500ms
+
+<img width="677" height="362" alt="image" src="https://github.com/user-attachments/assets/a3cc763b-232c-4e77-b2e6-1d30b9a97444" />
+
+
+**Test depuis le terminal**
+
+     for i in {1..10}; do
+       curl -X GET -o /dev/null -s -w "Requête $i : %{time_total}s\n" "http://www.l2-4.ephec-ti.be/api/misc/heavy?name=tests" &
+     done
