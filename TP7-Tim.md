@@ -737,3 +737,27 @@ docker exec mailserver supervisorctl restart amavis
 **Affichage de la sorce vaidé car X-Quarantine-ID: <vCVia81BF6LA> X-Spam-Flag: YES  X-Spam-Score: 1002.174**
 
 <img width="1807" height="658" alt="image" src="https://github.com/user-attachments/assets/0c2a6cac-1bb1-4196-a96b-db96530d06bc" />
+
+
+
+
+
+
+
+
+## **Bonus**
+
+**Envoyer un mail depuis le vps**
+
+login admin@l2-4.ephec-ti.be
+mdp Timo2006
+
+
+     swaks --server mail.l2-4.ephec-ti.be --port 587 \
+--to timothee.cuny@gmail.com \
+--from admin@l2-4.ephec-ti.be \
+--auth-user admin@l2-4.ephec-ti.be \
+--auth-password Timo2006 \
+--tls \
+--header "Subject: Test Envoi VPS Timothee" \
+--body "Ceci est un test d'envoi securise via STARTTLS sur le port 587."
