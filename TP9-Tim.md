@@ -33,5 +33,27 @@ Réfléchissez à un “scaling” de chaque microservice indépendamment des au
 
 Vérifiez expérimentalement que les endpoints sont à présent indépendant les uns des autres. Consignez vos observations sur le wiki.
 
+<img width="975" height="498" alt="image" src="https://github.com/user-attachments/assets/b33b4419-b167-4f19-b18a-db99f1a7efe2" />
 
+     Woody microservices
+         server {
+             listen 80;
+             server_name api.example.com;
+
+             # Redirection des endpoints /api/users/* vers le service d'authentification
+             location /api/users {
+                 proxy_pass http://auth-service:8082;
+                 proxy_set_header Host $host;
+             }
+
+             # Configuration par défaut pour les autres requêtes
+             location / {
+                 root /var/www/html;
+                 index index.html index.htm;
+             }
+         }
+
+Exemple de redirection de endpoint dans nginx
+
+Bien que les microservices présentent de nombreux avantages en matière de scalabilité, il est important de noter qu’ils ne constituent pas une solution miracle. La migration vers une architecture de microservices implique une planification, une conception et une mise en œuvre soigneuses. De plus, cela rajoute une complexité de gestion qui n’est parfois pas nécessaire.
 
