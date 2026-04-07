@@ -20,11 +20,17 @@ Vous allez mettre en place une division de l’application “Woodytoys” en di
 
 Dans l’idéal, il faudrait diviser le code de l’API et créer une image dédiée pour chaque micro-service. Pour des raisons de simplicité, dans le cadre de ce TP, nous nous contenterons d’utiliser l’image de l’API originale pour chaque micro-service. La répartition des requêtes se fera au niveau du Reverse Proxy qui transférera les requêtes au container ad-hoc selon le endpoint sollicité. Même si chaque container contient le code pour toutes les routes, il ne s’occupera que de celles qui lui sont attribuées.
 
+
+
+
 **En pratique :**
 
 Modifiez votre docker-compose.yaml pour ne plus avoir une seule API, mais un ensemble de micro-services, chacun étant dédié à une fonctionnalité / un groupe de endpoints.
+
 Editez la configuration de votre nginx pour qu’il effectue le routage vers les containers “API/Flask” adéquats, en fonction du endpoint. Vous trouverez ci-dessous un exemple de configuration nginx sur lequel vous pouvez vous baser.
+
 Réfléchissez à un “scaling” de chaque microservice indépendamment des autres. Quels endpoints pourraient être les plus sollicités ou les plus lents ?
+
 Vérifiez expérimentalement que les endpoints sont à présent indépendant les uns des autres. Consignez vos observations sur le wiki.
 
 
