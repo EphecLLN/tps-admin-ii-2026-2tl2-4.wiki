@@ -265,3 +265,221 @@ Si ca ne marche pas ou que RabbitMQ ne vous inspire pas, vous pouvez utiliser Mo
 
 
 
+
+Le Fichier API (Le Producteur)
+Ce fichier reçoit la requête HTTP et dépose le message dans la file d'attente.
+Emplacement : ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/api/main.py
+
+Python
+import pika
+import redis
+import time
+from flask import Flask, request
+
+app = Flask(__name__)
+# Connexion à Redis pour le cache
+redis_db = redis.Redis(host='redis', port=6379, db=0)
+
+@app.route('/api/misc/heavy', methods=['GET'])
+def get_heavy():
+    name = request.args.get('name') or "test"
+    
+    # 1. On vérifie si le résultat est déjà dans le cache Redis
+    cached = redis_db.get(name)
+    if cached:
+        return f"(CACHE) {name}: {cached.decode()}"
+
+    # 2. Tentative d'envoi du message à RabbitMQ
+    try:
+        # On ouvre la connexion
+        connection = pika.BlockingConnection(pika.ConnectionParameters(host='rabbitmq'))
+        channel = connection.channel()
+        
+        # On déclare la file d'attente
+        channel.queue_declare(queue='task_queue', durable=True)
+        
+        # On publie le message
+        channel.basic_publish(
+            exchange='',
+            routing_key='task_queue',
+            body=name,
+            properties=pika.BasicProperties(delivery_mode=2) # Message persistant
+        )
+        connection.close()
+        
+        # RÉPONSE IMMÉDIATE (Asynchrone)
+        return f"Demande pour {name} envoyée au worker !", 202
+        
+    except Exception as e:
+        return f"Erreur de communication avec le broker : {str(e)}", 500
+
+if __name__ == "__main__":
+    # Petit délai pour laisser les autres services démarrer
+    time.sleep(5)
+    app.run(host='0.0.0.0', port=5000)
+2. Le Fichier Worker (Le Consommateur)
+Ce fichier tourne en arrière-plan, récupère les messages et fait le travail.
+Emplacement : ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/worker/worker.py
+
+Python
+import pika
+import redis
+import time
+import woody # Import de la logique métier Woodytoys
+
+# Connexion au cache Redis
+redis_db = redis.Redis(host='redis', port=6379, db=0)
+
+print(" [*] L'ouvrier attend que RabbitMQ soit prêt...")
+
+# Boucle pour attendre que RabbitMQ soit totalement démarré
+while True:
+    try:
+        connection = pika.BlockingConnection(pika.ConnectionParameters(host='rabbitmq'))
+        break
+    except:
+        time.sleep(3)
+
+channel = connection.channel()
+channel.queue_declare(queue='task_queue', durable=True)
+
+def callback(ch, method, properties, body):
+    name = body.decode()
+    print(f" [x] Début du calcul lourd pour : {name}")
+    
+    # Simulation du calcul lourd via la librairie woody
+    result = woody.make_some_heavy_computation(name)
+    
+    # Stockage du résultat dans Redis (expire après 60 sec)
+    redis_db.setex(name, 60, result)
+    
+    print(f" [x] Calcul terminé et mis en cache pour {name}")
+    
+    # On confirme à RabbitMQ que le message est traité
+    ch.basic_ack(delivery_tag=method.delivery_tag)
+
+# Un seul message à la fois par worker
+channel.basic_qos(prefetch_count=1)
+channel.basic_consume(queue='task_queue', on_message_callback=callback)
+
+print(' [*] En attente de messages. Pour sortir, faites CTRL+C')
+channel.start_consuming()
+
+Tu as raison, il ne faut pas oublier les fichiers de configuration qui permettent à ces deux scripts Python de se parler à travers le réseau Docker. Sans le Docker Compose et le Reverse Proxy, tes fichiers main.py et worker.py ne servent à rien.
+
+Voici les deux autres fichiers indispensables pour que l'étape 2 fonctionne :
+
+3. Le Fichier Docker Compose (L'orchestrateur)
+C'est lui qui définit les "tuyaux" entre l'API, RabbitMQ et le Worker.
+Emplacement : ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/docker-compose.yml
+
+YAML
+services:
+  # ... (db, api-auth, api-toys, redis restent identiques)
+
+  # L'API qui reçoit le HTTP et parle à RabbitMQ
+  api-heavy:
+    image: timo62559/woody_api:latest
+    user: root
+    command: sh -c "pip install pika redis && python3 /app/main.py"
+    volumes:
+      - ./api/main.py:/app/main.py
+      - ./api/woody.py:/app/woody.py
+    deploy:
+      replicas: 1
+
+  # Le cerveau de la file d'attente
+  rabbitmq:
+    image: rabbitmq:3-management
+    ports:
+      - "15672:15672" # Interface web
+      - "5672:5672"   # Port de communication
+    deploy:
+      replicas: 1
+
+  # L'ouvrier qui fait le travail dans l'ombre
+  worker:
+    image: timo62559/woody_api:latest
+    user: root
+    command: sh -c "pip install pika redis && python3 /app/worker.py"
+    volumes:
+      - ./worker/worker.py:/app/worker.py
+      - ./api/woody.py:/app/woody.py
+    depends_on:
+      - rabbitmq
+    deploy:
+      replicas: 1
+
+  # Le Proxy qui redirige tes requêtes vers api-heavy
+  reverse:
+    image: timo62559/woody_rp:latest
+    ports:
+      - "80:80"
+    volumes:
+      - ./reverse-proxy/default.conf:/etc/nginx/conf.d/default.conf
+    deploy:
+      replicas: 1
+4. Le Fichier de Configuration Nginx (L'aiguilleur)
+C'est lui qui dit : "Si l'URL contient /heavy, envoie ça vers le conteneur api-heavy".
+Emplacement : ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/reverse-proxy/default.conf
+
+Nginx
+server {
+    listen 80;
+
+    # Catalogue de jouets
+    location /api/products {
+        proxy_pass http://api-toys:5000;
+    }
+
+    # CALCUL LOURD ASYNC (Celui qui nous intéresse)
+    location /api/misc/heavy {
+        proxy_pass http://api-heavy:5000;
+    }
+
+    # Authentification et Commandes
+    location /api/orders {
+        proxy_pass http://api-auth:5000;
+    }
+
+    # Site Web (Front-end)
+    location / {
+        proxy_pass http://front:80;
+    }
+}
+
+
+
+
+
+
+# 1. On nettoie tout
+DOCKER_API_VERSION=1.41 docker compose down
+
+# 2. On lance tout en arrière-plan
+DOCKER_API_VERSION=1.41 docker compose up -d
+
+# 3. On suit l'installation de pika (très important)
+docker logs -f services-api-heavy-1
+
+
+
+
+Pour tester
+
+docker exec services-api-heavy-1 curl -I "http://localhost:5000/api/misc/heavy?name=victoire"
+
+202 obtenu
+
+<img width="951" height="374" alt="image" src="https://github.com/user-attachments/assets/03060b38-757f-4ad0-a7da-efaa8cb4802a" />
+
+
+message de etst
+
+docker exec services-redis-1 redis-cli get victoire_finale
+
+<img width="936" height="76" alt="image" src="https://github.com/user-attachments/assets/36f0f1aa-0a6b-4c1c-ad24-7279d6098bc2" />
+
+
+
+
