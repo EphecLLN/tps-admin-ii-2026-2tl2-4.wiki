@@ -58,7 +58,7 @@ Exemple de redirection de endpoint dans nginx
 Bien que les microservices présentent de nombreux avantages en matière de scalabilité, il est important de noter qu’ils ne constituent pas une solution miracle. La migration vers une architecture de microservices implique une planification, une conception et une mise en œuvre soigneuses. De plus, cela rajoute une complexité de gestion qui n’est parfois pas nécessaire.
 
 
-**On commence par mettre à Mise à jour le docker compose **
+**On commence par mettre à Mise à jour le docker compose**
 
      nano docker-compose.yml
 
@@ -248,7 +248,7 @@ N’hésitez pas à prendre connaissance de ce tutoriel RabbitMQ : [‘Hello Wor
 Si ca ne marche pas ou que RabbitMQ ne vous inspire pas, vous pouvez utiliser Mousquitto (si vous aimez le MQTT) ou Redis ou …
 
 
-**Le Fichier API **
+**Le Fichier API**
 
 Ce fichier reçoit la requête HTTP et dépose le message dans la file d'attente.
 
@@ -559,7 +559,7 @@ Prouvez dans votre Wiki le bon fonctionnement de cette limitation, en effectuant
 
 **La commande manquante**
 
-for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
+     for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
 
 PB JE N AI QUE DES 200 AU LIU DES 429
 
