@@ -106,6 +106,8 @@ services:
       - "80:80"
     deploy:
       replicas: 1
+    volumes:
+      - ./reverse-proxy/default.conf:/etc/nginx/conf.d/default.conf
 
   redis:
     image: redis:alpine
@@ -166,6 +168,95 @@ cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
 
 # Reconstruire et relancer les conteneurs avec les nouvelles configurations
 docker compose up -d --build
+
+
+
+
+
+nano ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/reverse-proxy/default.conf
+
+server {
+  listen 8080;
+
+  # 1. Routage vers le micro-service du catalogue
+  location /api/products {
+    proxy_pass http://api-toys:5000;
+  }
+
+  # 2. Routage vers le micro-service des calculs lourds
+  location /api/misc/heavy {
+    proxy_pass http://api-heavy:5000;
+  }
+
+  # 3. Routage vers le 3ème micro-service (Commandes)
+  location /api/orders {
+    proxy_pass http://api-auth:5000;
+  }
+
+  # Configuration par défaut pour le front-end
+  location / {
+    proxy_pass http://front:80;
+    limit_rate 300k;
+  }
+}
+
+
+
+cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+DOCKER_API_VERSION=1.41 docker compose up -d --build
+
+
+
+
+
+TERST
+
+
+curl -I http://localhost/api/products
+
+
+<img width="1055" height="182" alt="image" src="https://github.com/user-attachments/assets/66d20196-e086-4fd3-8437-034f69faaef6" />
+
+
+
+
+
+
+
+
+
+
+2. Communication Asynchrone
+Dans le contexte des micro-services et de la haute scalabilité, la communication asynchrone (entre les services) joue un rôle crucial.  La communication asynchrone est un mode d’échange de messages où l’émetteur ne bloque pas son exécution en attendant une réponse immédiate.
+
+Dans une architecture de microservices, cela implique généralement l’utilisation d’une file d’attente (queue) ou d’un bus d’événements : l’émetteur dépose le message dans la file et continue son traitement, tandis qu’un service récepteur (consommateur) traitera la demande plus tard. Cette approche permet de découpler les services, d’améliorer la tolérance aux pannes et de gérer les pics de charge sans bloquer l’ensemble du système.
+
+Dans le cadre de ce TP, nous allons utiliser RabbitMQ, qui est un service de messagerie (Message Broker) basé sur des files d’attente : des (micro)services peuvent envoyer des messages dans une file d’attente, et d’autres services peuvent lire ces messages et les prendre en charge.
+
+Ce système (RabbitMQ ou autre) permet de :
+
+Découpler vos services: vos micro-services deviennent donc plus indépendants.
+De rendre votre système plus résilient : si l’un des services lâche, votre application peut continuer.
+De gérer les pics (temporaire) de demande : un pic remplit juste la file d’attente sans ‘noyer’ le système.
+D’avoir une scalabilité indépendante : Par exemple un service peut remplir la file et 10 autres peuvent en traiter les messages.
+
+<img width="804" height="427" alt="image" src="https://github.com/user-attachments/assets/e49b7da3-6695-4f4f-bdfe-addd0e93839e" />
+
+
+
+
+
+
+
+Identifiez, dans les bottlenecks vus précédemment, ceux qui pourraient être améliorés grâce à un Message Broker (il y a des indices dans le code) : certaines parties du code sont lentes et bloquantes, il serait intéressant de les confier à un processus ou un service séparé (ex : container Python).
+Mettez en place un Message Broker RabbitMQ, et mesurez le gain en performance. Pour cela, vous devrez :
+Ajouter un container RabbitMQ, qui jouera le rôle de file d’attente
+Modifier le code “producteur de message” pour qu’il envoie un message au lieu d’appeler la fonction lourde qu’on souhaite découpler du code principal.
+Ajouter un ou plusieurs containers “consommateur”, dont le rôle sera de surveiller la file d’attente. Á la réception d’un message, le consommateur exécute la fonction “lente”. (Note : ces containers auront besoin de la librairie “woody.py” disponible dans le code de l’API).
+Validez votre implémentation : est-ce que l’utilisateur perçoit le gain en performance? Est-ce que l’opération “lente” est toujours correctement effectuée? Et est-ce que ce système tient la montée en charge? Documentez vos observations sur votre wiki.
+N’hésitez pas à prendre connaissance de ce tutoriel RabbitMQ : [‘Hello World’ officiel en python](https://www.rabbitmq.com/tutorials/tutorial-one-python)
+
+Si ca ne marche pas ou que RabbitMQ ne vous inspire pas, vous pouvez utiliser Mousquitto (si vous aimez le MQTT) ou Redis ou …
 
 
 
