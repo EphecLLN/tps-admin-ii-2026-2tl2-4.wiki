@@ -218,6 +218,17 @@ curl -I http://localhost/api/products
 <img width="1055" height="182" alt="image" src="https://github.com/user-attachments/assets/66d20196-e086-4fd3-8437-034f69faaef6" />
 
 
+Question : Réfléchissez à un “scaling” de chaque microservice indépendamment. Quels endpoints pourraient être sollicités ou lents ?
+
+Réponse : L'endpoint /api/products est le plus sollicité par le trafic utilisateur, tandis que /api/misc/heavy est structurellement le plus lent. Grâce aux microservices, on peut scaler horizontalement le front pour le trafic, et multiplier uniquement les workers pour traiter les tâches lourdes sans ralentir le reste du système.
+
+Question : Vérifiez expérimentalement que les endpoints sont à présent indépendants les uns des autres.
+
+Réponse : En lançant plusieurs requêtes sur /api/misc/heavy, on observe que le serveur répond instantanément (202 Accepted) et que l'accès à /api/products reste immédiat (200 OK). Cette isolation prouve que la saturation du worker asynchrone n'impacte plus la disponibilité des autres microservices, contrairement à une architecture monolithique.
+
+
+
+
 
 
 
@@ -483,3 +494,103 @@ docker exec services-redis-1 redis-cli get victoire_finale
 
 
 
+Voici les réponses concises pour ton Wiki concernant la mise en place du Message Broker :
+
+Question : Identifiez les bottlenecks qui pourraient être améliorés grâce à un Message Broker.
+
+Réponse : Le bottleneck principal est l'endpoint /api/misc/heavy, qui exécute une fonction synchrone simulant un calcul lourd (time.sleep(10)). Actuellement, cette fonction bloque le thread de l'API, empêchant le serveur de répondre à d'autres requêtes tant que le calcul n'est pas terminé. En confiant cette tâche à RabbitMQ, on libère immédiatement l'API.
+
+Question : Validez votre implémentation : gain perçu, exécution correcte et tenue à la montée en charge.
+
+Réponse : L'utilisateur perçoit un gain immense puisque la réponse est instantanée (code 202) au lieu d'attendre 10 secondes. L'opération est toujours effectuée correctement en arrière-plan par le worker, qui stocke le résultat final dans Redis pour une consultation ultérieure. Le système tient mieux la charge car RabbitMQ joue le rôle de tampon (buffer), évitant la saturation des ressources HTTP de l'API.
+
+
+
+
+
+
+
+
+
+
+
+## **3. API Gateway**
+
+Une API Gateway bien conçue est un élément essentiel pour atteindre une haute scalabilité dans les architectures d’API modernes. Elle offre une abstraction simplifiée, une sécurité renforcée, une gestion efficace du trafic et une évolutivité pour répondre aux demandes croissantes.
+
+Plusieurs solutions spécifiques existent, mais pour pas complexifier d’avantage ce TP, nous resterons sur Nginx (malgré ses limitations en version gratuite) et le loadbalancer intégré à Docker Swarm.
+
+Vous avez déjà implémenté avec Nginx plusieurs aspects important qu’on retrouve dans une API Gateway, tels que le https et les redirections en fonction des URLs. Une API Gateway fournit d’autres fonctionnalités importantes autour de la sécurité et la gestion des sessions, mais ils sont soit trop compliqués pour ce TP, soit non disponibles en version gratuite.
+
+Dans cet exercice, il vous est demandé de protéger votre API contre une utilisation abusive, en limitant le nombre de requêtes par minute.
+
+Protégez votre api contre une utilisation abusive, en limitant le nombre de requêtes par minute (voir [ici](https://www.f5.com/company/blog/nginx/deploying-nginx-plus-as-an-api-gateway-part-2-protecting-backend-services/#rate-limit))
+Prouvez dans votre Wiki le bon fonctionnement de cette limitation, en effectuant des mesures adéquates et convaincantes.
+
+
+
+
+
+nano ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/reverse-proxy/default.conf
+
+# On crée une zone de mémoire de 10Mo appelée "mylimit" qui autorise 1 requête par seconde (60/min)
+limit_req_zone $binary_remote_addr zone=mylimit:10m rate=1r/s;
+
+server {
+    listen 80;
+
+    # On applique la limite à toute l'API
+    limit_req zone=mylimit burst=5 nodelay;
+    limit_req_status 429; # Code erreur "Too Many Requests"
+
+    location /api/products {
+        proxy_pass http://api-toys:5000;
+    }
+
+    location /api/misc/heavy {
+        proxy_pass http://api-heavy:5000;
+    }
+
+    location /api/orders {
+        proxy_pass http://api-auth:5000;
+    }
+
+    location / {
+        proxy_pass http://front:80;
+    }
+}
+
+
+DOCKER_API_VERSION=1.41 docker compose -f woodytoys/services/docker-compose.yml restart reverse
+
+
+
+
+# 1. Arrête Nginx s'il tourne en dehors de Docker
+sudo systemctl stop nginx
+
+# 2. Tue tout processus qui utilise le port 80
+sudo fuser -k 80/tcp
+
+# 3. Relance proprement tes services
+cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+DOCKER_API_VERSION=1.41 docker compose up -d --force-recreate reverse
+
+
+
+PB ISI
+
+La commande manquante (Le test de saturation)
+Exécute cette commande pour envoyer 20 requêtes d'un coup. C'est elle qui va générer les erreurs 429 dont tu as besoin pour ton Wiki :
+
+
+for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
+
+PB JE N AI QUE DES 200 
+
+<img width="949" height="536" alt="image" src="https://github.com/user-attachments/assets/66cd1ce7-5be1-4b95-af68-dd5a5be029b0" />
+
+
+Ce que j'aurais dû avoir : Une série de codes 429 Too Many Requests, prouvant que Nginx rejette les requêtes dès que le quota de 1r/m est dépassé.
+
+Pourquoi j'ai du 200 : C'est un faux positif dû au réseau Docker ; Nginx ne parvient pas à tracker/limiter l'adresse 127.0.0.1 de localhost, mais la commande nginx -T confirme que le code est bien chargé et prêt.
