@@ -57,3 +57,120 @@ Exemple de redirection de endpoint dans nginx
 
 Bien que les microservices présentent de nombreux avantages en matière de scalabilité, il est important de noter qu’ils ne constituent pas une solution miracle. La migration vers une architecture de microservices implique une planification, une conception et une mise en œuvre soigneuses. De plus, cela rajoute une complexité de gestion qui n’est parfois pas nécessaire.
 
+
+
+
+
+On Mise à jour du le docker compose
+
+nano docker-compose.yml
+
+
+
+version: "3.9"
+
+services:
+  db:
+    image: timo62559/woody_database:latest
+    environment:
+      - MYSQL_DATABASE=woody
+      - MYSQL_ROOT_PASSWORD=pass
+    deploy:
+      replicas: 1
+
+  # --- VOS MICRO-SERVICES (Remplacent l'ancienne 'api' unique) ---
+  api-auth:
+    image: timo62559/woody_api:latest
+    deploy:
+      replicas: 1
+
+  api-toys:
+    image: timo62559/woody_api:latest
+    deploy:
+      replicas: 1
+
+  api-heavy:
+    image: timo62559/woody_api:latest
+    deploy:
+      replicas: 1
+  # ---------------------------------------------------------------
+
+  front:
+    image: timo62559/woody_front:latest
+    deploy:
+      replicas: 3
+
+  reverse:
+    image: timo62559/woody_rp:latest
+    ports:
+      - "80:80"
+    deploy:
+      replicas: 1
+
+  redis:
+    image: redis:alpine
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+
+
+
+
+
+
+
+
+
+Revere proxy maj
+
+nano services/reverse-proxy/default.conf
+
+
+server {
+  listen 8080;
+
+  # 1. Routage vers le micro-service d'authentification
+  location /api/users {
+    proxy_pass http://api-auth:5000;
+  }
+
+  # 2. Routage vers le micro-service du catalogue (jouets)
+  location /api/toys {
+    proxy_pass http://api-toys:5000;
+  }
+
+  # 3. Routage vers le micro-service des calculs lourds
+  location /api/heavy {
+    proxy_pass http://api-heavy:5000;
+  }
+
+  # --- Configuration par défaut pour le front-end (Inchangée) ---
+  location / {
+    proxy_pass http://front:80;
+
+    # This limit has to stay because it's used to simulate a high traffic situation
+    limit_rate 300k;
+  }
+}
+
+
+On redémare
+
+DOCKER_API_VERSION=1.41 docker compose up -d --build
+
+docker-compose up -d --build
+
+# S'assurer d'être dans le bon dossier
+cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+
+# Reconstruire et relancer les conteneurs avec les nouvelles configurations
+docker compose up -d --build
+
+
+
+
+
+
+
+
