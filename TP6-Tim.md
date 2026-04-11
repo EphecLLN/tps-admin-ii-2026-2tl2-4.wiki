@@ -1331,7 +1331,7 @@ nano db.env
      MARIADB_PASSWORD=Timo2006$$$$
      MYSQL_ROOT_PASSWORD=mypass
 
-**Commandes de Test **
+**Commandes de Test**
 
 export DOCKER_API_VERSION=1.41
 docker compose up -d --build
