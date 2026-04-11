@@ -745,6 +745,121 @@ docker exec mailserver supervisorctl restart amavis
 
 
 
+
+
+
+## **Serveur mail fiche récap**
+
+**Configuration Docker **
+
+nano ~/mail-server/docker-compose.yml
+
+     services:
+       mailserver:
+         image: ghcr.io/docker-mailserver/docker-mailserver:latest
+         container_name: mailserver
+         hostname: mail
+         domainname: l2-4.ephec-ti.be
+         env_file: mailserver.env
+         ports:
+           - "25:25"    # SMTP (Relais entre serveurs)
+           - "143:143"  # IMAP (Lecture STARTTLS)
+           - "587:587"  # Submission (Envoi sécurisé client STARTTLS)
+           - "993:993"  # IMAPS (Lecture SSL/TLS Implicite)
+         volumes:
+           - ./docker-data/dms/mail-data/:/var/mail/
+           - ./docker-data/dms/mail-state/:/var/mail-state/
+           - ./docker-data/dms/mail-logs/:/var/log/mail/
+           - ./docker-data/dms/config/:/tmp/docker-mailserver/
+           - /etc/localtime:/etc/localtime:ro
+           - /etc/letsencrypt:/etc/letsencrypt:ro
+         restart: always
+
+
+
+
+
+**Variables d'Environnement env**
+
+nano ~/mail-server/mailserver.env
+
+     # Configuration SSL/TLS
+     SSL_TYPE=letsencrypt
+
+     # Activation des filtres et sécurités
+     ENABLE_SPAMASSASSIN=1
+     ENABLE_CLAMAV=0
+     ENABLE_FAIL2BAN=1
+     ENABLE_DKIM=1
+     ENABLE_DMARC=1
+
+     # Logs et Debug (0 pour la production)
+     DMS_DEBUG=0
+
+     # Configuration SpamAssassin
+     SA_TAG=-999.0       # Pour marquer tous les spams durant les tests
+     SA_TAG2=5.0        # Seuil de score pour être considéré comme spam
+     SA_KILL=6.31       # Seuil pour rejet pur et simpl
+
+
+**Configuration DNS **
+
+nano ~/tps-admin-ii-2026-2tl2-4/dns/zones/db.l2-4.ephec-ti.be
+
+Code entier (à ajouter après tes records A et NS) 
+
+     Plaintext
+     ; --- Records pour le service Mail ---
+     mail IN  A   91.134.138.162
+     @    IN  MX  10 mail.l2-4.ephec-ti.be.
+
+     ; --- SPF : Autorisation d'envoi ---
+     @    IN  TXT "v=spf1 mx -all"
+
+     ; --- DKIM : Signature cryptographique (Clé publique) ---
+     mail._domainkey IN TXT ( "v=DKIM1; h=sha256; k=rsa;           p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArSRVrcohRpKTCOjOzZ/eu/+9A3/t9YXDxuCE4Ljs3TFy/mFvmk5T99GqAX+dF2OtT+/xSzVpr/GKLgse2ONKnCqjxLqDH9nWyG89gQ5ptIZ     jkmHnFvROIZN810/+F6PDMJ72HqSe2iiDoPw3EISHVm986iWWpPnNLJ40lF1+mn/gP4ixQw6mas1oiEFd1wI1WUL08K8qPkFjGdsQrOZk0kCwD9e0qdGUhbcmea6n5R8VIcWmYfNIGUgzAqsGddoWsYQc     Z/9u/V7CtOlLOAsLCzeP2PkVJbAcCmlLRRYvR/KDLnsL/o9r+ykNoxv9o3taZoG2nOuaulg6WxV32NhtwIDAQAB" )
+
+     ; --- DMARC : Politique de sécurité ---
+     _dmarc IN  TXT "v=DMARC1; p=none; rua=mailto:admin@l2-4.ephec-ti.be"
+
+
+**Relancer le serveur mail proprement :**
+
+cd ~/mail-server && docker compose down && docker compose up -d
+
+**Relancer le DNS pour appliquer les records :**
+
+docker restart bind9
+
+
+**Créer les comptes utilisateurs :**
+
+docker exec -it mailserver setup email add admin@l2-4.ephec-ti.be "Timo2006"
+
+**Alias postmaster obligatoire**
+
+docker exec -it mailserver setup alias add postmaster@l2-4.ephec-ti.be admin@l2-4.ephec-ti.be
+
+**Commandes de vérification **
+
+Vérifier les ports 
+
+ss -tuln | grep -E '25|143|587|993'
+
+**Vérifier la validité du certificat SSL 993**
+
+openssl s_client -connect mail.l2-4.ephec-ti.be:993 -quiet
+
+
+
+
+
+
+
+
+
+
+
 ## **Bonus**
 
 **Envoyer un mail depuis le vps**
@@ -762,3 +877,5 @@ mdp Timo2006
      --tls \
      --header "Subject: Test samedi " \
      --body "Ceci est un test d'envoi.samedi"
+
+
