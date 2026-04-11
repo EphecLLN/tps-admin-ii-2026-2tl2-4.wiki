@@ -753,11 +753,12 @@ login admin@l2-4.ephec-ti.be
 mdp Timo2006
 
 
+
      swaks --server mail.l2-4.ephec-ti.be --port 587 \
---to timothee.cuny@gmail.com \
---from admin@l2-4.ephec-ti.be \
---auth-user admin@l2-4.ephec-ti.be \
---auth-password Timo2006 \
---tls \
---header "Subject: Test Envoi VPS Timothee" \
---body "Ceci est un test d'envoi securise via STARTTLS sur le port 587."
+     --to timothee.cuny@outlook.com \
+     --from admin@12-4.ephec-ti.be \
+     --auth-user admin@12-4.ephec-ti.be \
+     --auth-password Timo2006 \
+     --tls \
+     --header "Subject: Test samedi " \
+     --body "Ceci est un test d'envoi.samedi"
