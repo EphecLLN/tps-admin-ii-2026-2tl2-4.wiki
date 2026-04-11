@@ -748,9 +748,9 @@ docker exec mailserver supervisorctl restart amavis
 
 
 
-## **Serveur mail fiche récap**
+## **Serveur mail Fiche récap**
 
-**Configuration Docker **
+**Configuration Docker**
 
 nano ~/mail-server/docker-compose.yml
 
@@ -802,7 +802,7 @@ nano ~/mail-server/mailserver.env
      SA_KILL=6.31       # Seuil pour rejet pur et simpl
 
 
-**Configuration DNS **
+**Configuration DNS**
 
 nano ~/tps-admin-ii-2026-2tl2-4/dns/zones/db.l2-4.ephec-ti.be
 
@@ -840,7 +840,7 @@ docker exec -it mailserver setup email add admin@l2-4.ephec-ti.be "Timo2006"
 
 docker exec -it mailserver setup alias add postmaster@l2-4.ephec-ti.be admin@l2-4.ephec-ti.be
 
-**Commandes de vérification **
+**Commandes de vérification**
 
 Vérifier les ports 
 
