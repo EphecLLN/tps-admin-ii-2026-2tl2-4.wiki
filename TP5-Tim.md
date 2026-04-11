@@ -762,7 +762,7 @@ J'ai utilisé l'IA pour certaine partie de mon code quand je bloqué trop ongtem
 
 
 
-## **Resumé des commandes utilisé**
+## **Resumé des commandes utilisé Mini Fiche**
 
 **1) Voir les conteneur en cours etc**
 
