@@ -751,8 +751,127 @@ http://blog.l2-4.ephec-ti.be/
 
 
 
-
-
-
-
 J'ai utilisé l'IA pour certaine partie de mon code quand je bloqué trop ongtemps sur une partie
+
+
+
+**## Resumé des commandes utilisé**
+
+1) Voir les conteneur en cours etc
+
+docker ps
+
+docker rm -f web-srv-tp app-srv-tp db-srv-tp
+
+rm -rf nomdossier
+
+2. Création de l'arborescence
+mkdir -p projet/config/ssl projet/logic projet/db/sql projet/site/www
+cd projet
+
+3. Configuration Nginx
+nano config/srv.conf
+
+server {
+    listen 80; # Port interne
+    server_name localhost;
+    root /var/www/html/www;
+    index index.php index.html;
+    location ~ \.php$ {
+        fastcgi_pass app-srv-tp:9000;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+    } }
+
+4. Docker Compose
+nano docker-compose.yml
+
+services:
+  # --- Base de données ---
+  db-tp:
+    image: mariadb:latest
+    container_name: db-srv-tp
+    environment:
+      MYSQL_ROOT_PASSWORD: mypass
+      MYSQL_DATABASE: woodytoys
+    networks:
+      - net-interro
+
+  # --- Moteur PHP (Build personnalisé) ---
+  app-tp:
+    build: ./logic
+    container_name: app-srv-tp
+    volumes:
+      - ./site:/var/www/html
+    networks:
+      - net-interro
+
+  # --- Serveur Web Nginx ---
+  web-tp:
+    image: nginx:latest
+    container_name: web-srv-tp
+    ports:
+      - "8080:80"
+      - "4443:443"
+    volumes:
+      - ./config/srv.conf:/etc/nginx/conf.d/default.conf
+      - ./config/ssl:/etc/nginx/ssl
+      - ./site:/var/www/html
+    networks:
+      - net-interro
+
+# --- Réseau isolé pour le projet ---
+networks:
+  net-interro:
+    driver: bridge
+
+5. Dockefile
+nano logic/Dockerfile
+
+FROM php:8.2-fpm
+# Installation des drivers pour la base de données
+RUN docker-php-ext-install pdo pdo_mysql mysqli
+WORKDIR /var/www/html
+5. Lancement et Fix API
+export DOCKER_API_VERSION=1.41
+docker compose up -d
+docker compose up -d --build
+
+
+6. Création des fichiers de test et Droits
+
+mkdir -p site/www
+echo "<h1>TP Admin II - OK</h1>" > site/www/index.html
+echo "<?php phpinfo(); ?>" > site/www/index.php
+chmod -R 755 ~/tps-admin-ii-2026-2tl2-4/projet/site
+chmod -R 755 site/
+
+7. Service Mail : Envoi sécurisé Swaks
+
+swaks --server mail.l2-4.ephec-ti.be --port 587 \
+--to timothee.cuny@outlook.com \
+--from admin@12-4.ephec-ti.be \
+--auth-user admin@12-4.ephec-ti.be \
+--auth-password Timo2006 \
+--tls \
+--header "Subject: Test samedi " \
+--body "Ceci est un test d'envoi.samedi"
+
+
+
+
+8. Commandes de Validation (Tests)
+# 1. Vérifier que les conteneurs sont bien lancés
+docker compose ps
+
+# 2. Tester l'accès au serveur Web (Port 8080)
+curl -I http://localhost:8080/index.html
+
+# 3. Tester la liaison Nginx <-> PHP (Port 8080)
+curl -I http://localhost:8080/index.php
+
+# 4. Vérifier l'envoi Mail dans les logs (La preuve ultime)
+docker logs mailserver | grep "admin@12-4.ephec-ti.be" | tail -n 20
+
+# 5. Tester la communication interne (Isolation)
+docker exec app-srv-tp php -r "echo gethostbyname('db-srv-tp');"
