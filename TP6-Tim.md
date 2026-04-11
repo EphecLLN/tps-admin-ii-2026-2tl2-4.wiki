@@ -1224,5 +1224,119 @@ Dans le cas de certificats Let’s Encrypt, la commande cerbotnous permet à nou
      docker exec -it web-server-tp5 nginx -s reload
 
 
-
 NB, utilisation de l'ia pour résoudre certain pb avec des lignes de code
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **Mini fiche sur l’ajout du HTTPS et redirection port**
+
+**Certificat SSL**
+
+     mkdir -p nginx/ssl
+     openssl req -x509 -nodes -days 365 -newkey rsa:2048 \
+       -keyout nginx/ssl/woodytoys.key \
+       -out nginx/ssl/woodytoys.crt \
+       -subj "/C=BE/L=Brussels/O=WoodyToys/CN=localhost"
+
+**Configuration Nginx**
+
+nano config/srv.conf
+
+     server {
+         listen 80;
+         server_name localhost;
+         # Redirection forcée vers HTTPS
+         return 301 https://$host$request_uri;
+     }
+
+     server {
+         listen 443 ssl;
+         server_name localhost;
+
+         # Certificats SSL
+         ssl_certificate /etc/nginx/ssl/woodytoys.crt;
+         ssl_certificate_key /etc/nginx/ssl/woodytoys.key;
+
+         # Protocoles sécurisés
+         ssl_protocols TLSv1.2 TLSv1.3;
+
+         root /var/www/html/www;
+         index index.php index.html;
+
+         location ~ \.php$ {
+             fastcgi_pass app-srv-tp:9000;
+             include fastcgi_params;
+             fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+         }
+     }
+
+
+**Docker Compose**
+nano docker-compose.yml
+
+     services:
+       db-tp:
+         image: mariadb:latest
+         container_name: db-srv-tp
+         env_file: db.env
+         networks:
+           - backend
+
+       app-tp:
+         build: ./logic
+         container_name: app-srv-tp
+         volumes:
+           - ./site:/var/www/html
+         env_file: db.env
+         networks:
+           - frontend
+           - backend
+
+       web-tp:
+         image: nginx:latest
+         container_name: web-srv-tp
+         ports:
+           - "8080:80"
+           - "8443:443"
+         volumes:
+           - ./config/srv.conf:/etc/nginx/conf.d/default.conf
+           - ./nginx/ssl:/etc/nginx/ssl
+           - ./site:/var/www/html
+         networks:
+           - frontend
+
+     networks:
+       frontend:
+         name: tp6_frontend
+       backend:
+         name: tp6_backend
+
+**Variables d'Environnement .env**
+
+nano db.env
+
+     MARIADB_HOST=db-srv-tp
+     MARIADB_DATABASE=woodytoys
+     MARIADB_USER=woodytoys
+     MARIADB_PASSWORD=Timo2006$$$$
+     MYSQL_ROOT_PASSWORD=mypass
+
+**Commandes de Test **
+
+export DOCKER_API_VERSION=1.41
+docker compose up -d --build
+
+**Vérifier la redirection HTTP -> HTTPS (Port 8080)**
+
+curl -I http://localhost:8080/www/index.html
+
