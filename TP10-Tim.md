@@ -382,3 +382,86 @@ Le stockage physique utilise des logs qui sont stockés dans le volume persistan
 
 
 
+
+
+**Info**
+
+**Logs structurés, timestamps et sources multiples**
+
+Elasticsearch fonctionne mieux avec des données structurées. Chaque “champ” dans le JSON (ex: @timestamp, level, message, extra.source_app, extra.event_timestamp) peut être indexé, donc utilisé comme index dans la DB afin d’augmenter les performances des requêtes.
+Cela permet de faire :
+
+des recherches ciblées, par ex : extra.source_app : "app2" and extra.user_id : "dev_user"
+des aggrégations, par ex. : compter le nombre d’erreurs par extra.error_code.
+des visualisations riches, dans Kibana.
+Par ailleurs, notre app.py ajoute deux champs dans le JSON, avec le préfixe “extra” (qui indique des informations propres à l’application) :
+
+extra.source_app pour identifier l’origine du log,
+et extra.event_timestamp pour enregistrer le moment où l’événement s’est produit du point de vue de l’application (potentiellement affecté par la désynchronisation de l’horloge et avant la latence d’envoi simulée).
+Lorsque le log est généré par l’application, il possède donc un premier timestamp extra.event_timestamp . A la réception de l’information en provenance d’un container Flask, Logstash va ajouter @timestamp, qui correspond au moment où il a reçu et traité le log.
+
+Rôle de Logstash dans le Pipeline
+
+Même si dans cet exercice notre logstash.conf est simple, Logstash est très puissant. Dans la section filter du fichier de config (actuellement commentée), on pourrait :
+
+Parser des logs non structurés : Si Flask écrivait du texte simple à la place de données JSON, Logstash pourrait utiliser des patterns pour extraire des champs.
+Enrichir les logs : Par exemple ajouter des informations basées sur l’IP source (géolocalisation), modifier des champs, ou encore en supprimer.
+Normaliser les données : S’assurer que les timestamps sont dans le bon format, ou que les niveaux de sévérité sont cohérents entre différentes sources de logs. Par exemple, on pourrait configurer Logstash pour utiliser extra.event_timestamp comme @timestamp principal si on le jugeait plus pertinent (voir exemple commenté dans logstash.conf).
+Logstash agit comme un ETL (Extract, Transform, Load) pour vos logs avant qu’ils n’atteignent Elasticsearch.
+
+
+
+
+
+
+
+
+
+
+
+
+## **Partie 2 : Génération et visualisation des logs**
+
+**Générez des logs : Ouvrez votre navigateur et visitez les URLs des deux applications Flask :**
+
+Application 1 (pas de décalage d’horloge simulé) :
+
+http://91.134.138.162:5001/
+
+http://91.134.138.162:5001/action
+
+http://91.134.138.162:5001/error
+
+
+
+<img width="1313" height="198" alt="image" src="https://github.com/user-attachments/assets/35a79151-9f41-4cd7-80c9-d9e749f0906f" />
+
+<img width="1446" height="155" alt="image" src="https://github.com/user-attachments/assets/afca3032-7ada-4743-bc5e-7bfc281e6fc2" />
+
+<img width="1203" height="197" alt="image" src="https://github.com/user-attachments/assets/fbe10960-f74f-4f2d-b362-1bb1d7e46a07" />
+
+
+
+
+
+
+
+**Application 2 (avec décalage d’horloge simulé d’une heure en arrière) :**
+
+http://91.134.138.162:5002/
+
+http://91.134.138.162:5002/action
+
+http://91.134.138.162:5002/error 
+
+
+<img width="1308" height="220" alt="image" src="https://github.com/user-attachments/assets/5bd38081-4a40-4e7e-a496-5ca3e3ed0bd1" />
+
+<img width="1282" height="212" alt="image" src="https://github.com/user-attachments/assets/a30b69f1-54ee-4b95-b7a3-8a74cc779d72" />
+
+<img width="1382" height="176" alt="image" src="https://github.com/user-attachments/assets/22e0b5a5-852d-4508-864d-e676e92d189d" />
+
+
+
+
+
