@@ -20,4 +20,284 @@ L’objectif de ce séance sera d’envoyer les logs provenant de deux instances
 
 ## **Partie 1 : Mise en place de l’environnement**
 
-Créez le répertoire principal elk-flask-exercice.
+**Créez le répertoire principal elk-flask-exercice.**
+
+     mkdir elk-flask-exercice
+
+     nano docker-compose.yml
+
+
+
+
+
+     services:
+       elasticsearch:
+         image: docker.elastic.co/elasticsearch/elasticsearch:7.17.9 # Utilisez une version compatible
+         container_name: elasticsearch
+         environment:
+           - discovery.type=single-node
+           - ES_JAVA_OPTS=-Xms256m -Xmx256m 
+           - xpack.security.enabled=false # Désactiver la sécurité pour la simplicité de l'exercice
+         ulimits:
+           memlock:
+             soft: -1
+             hard: -1
+           nofile:
+             soft: 65536
+            hard: 65536
+         volumes:
+           - es_data:/usr/share/elasticsearch/data
+         ports:
+           - "9200:9200" # Port API Elasticsearch
+         networks:
+           - elk_net
+
+       logstash:
+         image: docker.elastic.co/logstash/logstash:7.17.9
+         container_name: logstash
+         volumes:
+           - ./logstash/pipeline:/usr/share/logstash/pipeline:ro # Monte le pipeline de Logstash
+         ports:
+           - "5000:5000/tcp" # Port pour recevoir les logs de Flask
+        depends_on:
+           - elasticsearch
+         networks:
+           - elk_net
+         environment:
+             LS_JAVA_OPTS: "-Xms128m -Xmx128m" # Allouer de la mémoire
+
+       kibana:
+         image: docker.elastic.co/kibana/kibana:7.17.9
+         container_name: kibana
+         ports:
+           - "5601:5601" # Port UI Kibana
+         depends_on:
+           - elasticsearch
+         networks:
+           - elk_net
+         environment:
+           ELASTICSEARCH_HOSTS: '["http://elasticsearch:9200"]' # Dit à Kibana où trouver Elasticsearch
+
+       flask_app_1: # Anciennement flask_app
+         build: ./app
+         container_name: flask_app_1
+         ports:
+           - "5001:8000" # Application Flask 1 accessible sur http://localhost:5001
+         environment:
+           - LOGSTASH_HOST=logstash
+           - LOGSTASH_PORT=5000
+           - APP_INSTANCE_ID=app1 # Identifiant pour cette instance
+           - APP_TIMESTAMP_OFFSET_SECONDS=0 # Pas de décalage pour la première app
+         depends_on:
+           - logstash
+         networks:
+           - elk_net
+
+       flask_app_2: # Nouvelle instance de Flask
+         build: ./app # Utilise la même image
+         container_name: flask_app_2
+         ports:
+           - "5002:8000" # Application Flask 2 accessible sur http://localhost:5002
+         environment:
+           - LOGSTASH_HOST=logstash
+           - LOGSTASH_PORT=5000
+           - APP_INSTANCE_ID=app2 # Identifiant pour cette instance
+           - APP_TIMESTAMP_OFFSET_SECONDS=-3600 # Simule un décalage d'une heure en arrière
+         depends_on:
+           - logstash
+         networks:
+           - elk_net
+
+     volumes:
+       es_data: # Docker gère ce volume pour la persistance des données d'Elasticsearch
+
+     networks:
+       elk_net:
+         driver: bridge
+
+
+     
+
+
+**Ensuite on crée le logstash**
+
+
+     mkdir logstash
+
+     mkdir pipeline
+
+     nano logstash.conf
+
+
+
+     # logstash/pipeline/logstash.conf
+
+     input {
+       tcp {
+         port => 5000
+         codec => json_lines # On s'attend à recevoir des lignes JSON de Flask
+       }
+     }
+
+     # La section filter est optionnelle ici, mais c'est là qu'on pourrait
+     # parser des dates, ajouter/supprimer des champs, utiliser grok pour du texte non structuré, etc.
+     # Si on voulait s'assurer que event_timestamp devienne le @timestamp principal:
+     # filter {
+     #   if [extra][event_timestamp] {
+     #     date {
+     #       match => [ "[extra][event_timestamp]", "ISO8601" ]
+     #       target => "@timestamp"
+     #     }
+     #   }
+     # }
+
+     output {
+       elasticsearch {
+         hosts => ["http://elasticsearch:9200"] # Adresse du service Elasticsearch
+         index => "flask-logs-%{+YYYY.MM.dd}"  # Nom de l'index dans Elasticsearch (quotidien)
+       }
+       # Pour le débogage, on peut aussi afficher les logs dans la console de Logstash
+       # stdout { codec => rubydebug }
+     }
+     
+
+
+
+
+
+
+**Crée le dossier app**
+
+     mkdir app
+
+     cd app
+
+     nano Dockerfile
+
+     FROM python:3.9-slim
+     WORKDIR /app
+     COPY requirements.txt .
+     RUN pip install --no-cache-dir -r requirements.txt
+     COPY . .
+     EXPOSE 8000
+     CMD ["python", "app.py"]
+
+
+
+
+
+     nano requirementst.txt
+
+     python-logstash-async # Pour envoyer les logs à Logstash
+
+
+
+
+     nano app.py
+
+     import logging
+     import os
+     import time
+     import random
+     from datetime import datetime, timezone, timedelta
+     from flask import Flask
+     from logstash_async.handler import AsynchronousLogstashHandler
+
+     app = Flask(__name__)
+
+     # Configuration du logger pour envoyer à Logstash
+     logstash_host = os.environ.get('LOGSTASH_HOST', 'localhost')
+     logstash_port = int(os.environ.get('LOGSTASH_PORT', 5000))
+     app_instance_id = os.environ.get('APP_INSTANCE_ID', 'unknown_flask_app')
+     # Lire le décalage en secondes, par défaut 0
+     timestamp_offset_seconds = int(os.environ.get('APP_TIMESTAMP_OFFSET_SECONDS', 0))
+
+
+     # Créer un logger standard Python
+     logger = logging.getLogger(f'flask-logstash-logger-{app_instance_id}')
+     logger.setLevel(logging.INFO) # Capturer les logs à partir du niveau INFO
+
+     # Ajouter le handler Logstash
+     logstash_handler = AsynchronousLogstashHandler(
+         host=logstash_host,
+         port=logstash_port,
+         database_path=None # Désactiver la mise en cache sur disque pour la simplicité
+     )
+     logger.addHandler(logstash_handler)
+
+     def log_with_custom_fields(level, message, extra_fields=None):
+         # Simuler une latence réseau avant l'envoi du log
+         time.sleep(random.uniform(0, 2)) # Délai aléatoire entre 0 et 2 secondes
+
+         # Générer le timestamp de l'événement par l'application
+         # Appliquer le décalage simulé
+         event_time_utc = datetime.now(timezone.utc) + timedelta(seconds=timestamp_offset_seconds)
+            
+         base_log_data = {
+             'source_app': app_instance_id,
+             'event_timestamp': event_time_utc.isoformat() # Format ISO8601 avec Z pour UTC
+         }
+         if extra_fields:
+             base_log_data.update(extra_fields)
+            
+         if level == logging.INFO:
+             logger.info(message, extra=base_log_data)
+         elif level == logging.WARNING:
+             logger.warning(message, extra=base_log_data)
+         elif level == logging.ERROR:
+             # exc_info=True ne peut pas être passé directement via 'extra', donc on le gère ici
+             # Pour logger.error avec exc_info, il faut appeler logger.error directement.
+             # Cette fonction helper est simplifiée pour l'exemple.
+             # Pour une solution complète, il faudrait gérer exc_info séparément.
+             logger.error(message, extra=base_log_data)
+              # ... ajouter d'autres niveaux si nécessaire
+
+     @app.route('/')
+     def index():
+         log_with_custom_fields(
+             logging.INFO,
+             "Page d'accueil visitée.",
+             extra_fields={'client_ip': '127.0.0.1', 'endpoint': '/'}
+         )
+         return f"Hello from {app_instance_id}! Log INFO envoyé."
+
+     @app.route('/action')
+     def action():
+         log_with_custom_fields(
+             logging.WARNING,
+             "Une action sensible a été déclenchée.",
+             extra_fields={'user_id': 'dev_user', 'action_name': 'trigger_event'}
+         )
+         return f"Action effectuée par {app_instance_id}. Log WARNING envoyé."
+
+     @app.route('/error')
+     def error_route():
+         try:
+             x = 10 / 0
+         except ZeroDivisionError as e:
+             # Pour les erreurs avec traceback, il est préférable d'appeler logger.error directement
+             # car exc_info doit être un argument de la méthode de logging.
+             time.sleep(random.uniform(0, 2)) # Latence
+             event_time_utc = datetime.now(timezone.utc) + timedelta(seconds=timestamp_offset_seconds)
+             log_data = {
+                 'source_app': app_instance_id,
+                 'event_timestamp': event_time_utc.isoformat(),
+                 'error_code': 'DIV_BY_ZERO',
+                 'context': 'calculation_module'
+             }
+             logger.error(
+                 f"Une erreur de division par zéro s'est produite: {str(e)}",
+                 exc_info=True, # Ajoute automatiquement les informations de traceback
+                 extra=log_data
+             )
+         return f"Erreur intentionnelle générée et loguée par {app_instance_id}.", 500
+
+     if __name__ == '__main__':
+         # Le log de démarrage n'utilisera pas la latence simulée ni le timestamp d'événement pour la simplicité
+         startup_message = f"Application Flask {app_instance_id} (avec logs vers ELK) démarrée. Timestamp offset: {timestamp_offset_seconds}s."
+         logger.info(startup_message, extra={'source_app': app_instance_id})
+         print(startup_message) # Aussi sur la console pour le debug de docker-compose logs
+         app.run(host='0.0.0.0', port=8000, debug=False)
+
+     
+
