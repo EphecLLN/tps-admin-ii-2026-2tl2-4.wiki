@@ -540,6 +540,50 @@ extra.interpreter : /usr/local/bin/python
 Comme nous l'avons vu dans le fichier logstash.conf, la section filter est commentée (#). Par conséquent, extra.event_timestamp n'est pas transformé en champ de date reconnu par Kibana et reste une simple donnée textuelle ou vide, contrairement au @timestamp qui est le champ temporel de référence.
 
 
+Générez quelques logs depuis flask_app_1 (pas de décalage) puis immédiatement après, quelques logs depuis flask_app_2 (décalage d’une heure en arrière).
+Dans Kibana Discover, triez les logs par @timestamp (le plus récent en premier).
+
+Observez l’ordre des logs des deux applications.
+Maintenant, examinez attentivement les valeurs de @timestamp (heure de réception par Logstash) et extra.event_timestamp (heure de l’événement selon l’application) pour les logs de flask_app_2.
+
+
+
+FAIRE LES LOGH
+
+
+
+Quelle différence majeure observez-vous entre ces deux timestamps pour flask_app_2 ?
+On observe un décalage d'environ une heure entre les deux valeurs :
+
+@timestamp (généré par Logstash) indique l'heure réelle à laquelle le log a été reçu (ex: 18:25).
+
+extra.event_timestamp (généré par l'application) affiche une heure située une heure plus tôt (ex: 17:25), car l'environnement de flask_app_2 a été configuré avec un décalage simulé de -3600 secondes dans le fichier docker-compose.yml.
+
+Si vous deviez reconstituer la séquence exacte des événements tels qu’ils se sont produits chronologiquement dans le monde réel, et que les horloges de vos serveurs applicatifs n’étaient pas parfaitement synchronisées (comme simulé ici), lequel de ces timestamps (@timestamp ou extra.event_timestamp) serait le plus trompeur si utilisé seul ? Pourquoi ?
+Le timestamp le plus trompeur serait extra.event_timestamp.
+
+Pourquoi ? Parce qu'il reflète l'heure d'une horloge interne "fausse" ou mal réglée. Si on l'utilisait pour trier les logs, les actions de flask_app_2 sembleraient s'être déroulées bien avant celles de flask_app_1, alors qu'elles ont eu lieu au même moment. Le @timestamp de Logstash est ici plus fiable car il agit comme une horloge centrale unique pour tous les logs arrivants.
+
+Expliquez brièvement pourquoi il est crucial que tous les serveurs d’un système distribué aient leurs horloges synchronisées (par exemple, en utilisant NTP - Network Time Protocol).
+Il est crucial de synchroniser les horloges car, dans un système distribué, les événements sont corrélés. Sans synchronisation (via NTP) :
+
+Il est impossible de déterminer la causalité (quel service a provoqué l'erreur en premier).
+
+Le débogage devient complexe car les logs ne s'alignent pas chronologiquement.
+
+Les mécanismes de sécurité (comme l'expiration des jetons d'authentification) peuvent échouer.
+
+Dans notre cas, quel timestamp devient alors le plus fiable pour retracer l’ordre des événements ?
+Dans le cas où tous les serveurs sont synchronisés, le timestamp le plus fiable devient extra.event_timestamp.
+
+Une fois les horloges identiques partout, le timestamp généré à la source (par l'application) est le plus précis car il marque l'instant exact de l'événement, sans subir les délais de transmission réseau ou le temps de traitement de Logstash qui peuvent légèrement fausser le @timestamp.
+
+
+
+
+
+
+
 
 
 
