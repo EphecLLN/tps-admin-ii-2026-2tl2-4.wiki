@@ -300,4 +300,85 @@ L’objectif de ce séance sera d’envoyer les logs provenant de deux instances
          app.run(host='0.0.0.0', port=8000, debug=False)
 
      
+**Démarrez les services :**
+
+Vérifiez que vous avez suffisamment de ressources sur votre host (par exemple avec ‘htop’) et coupez les services que vous n’utilisez pas présentement.
+
+Ça peut être utile de vous créer une swap, car vous n’en avez pas sur votre VPS et votre ram est très limité:
+
+
+
+     sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=progress 
+     sudo chmod 600 /swapfile 
+     sudo mkswap /swapfile 
+     sudo swapon /swapfile 
+     echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+
+
+
+**Puis, depuis la racine de elk-flask-exercice, exécutez :**
+
+
+     export DOCKER_API_VERSION=1.41
+
+     docker compose up -d --build
+
+
+
+
+
+
+
+**Quelles sont les endpoints/routes disponibles au niveau des deux applications ?**
+
+Les deux applications possèdent les trois mêmes routes définies dans app.py :
+
+/ : Point d'entrée principal, il génère un log info
+
+/action : Simule une activité utilisateur il génère un log WARNING
+
+/error : Provoque une division par zéro il génère un log ERROR
+
+
+
+
+
+**Les deux applications ne sont pas exactement similaires. Quelles sont les différences entre les deux?**
+
+La différence réside dans les variables d'environnement injectées via le docker-compose.ym. L'une est identifiée comme app1, l'autre comme app2.
+
+flask_app_2 simule une horloge désynchronisée avec un décalage d'une heure en arrière, contrairement à flask_app_1 qui est à l'heure réelle.
+
+
+
+
+
+**Quels sont les logs générés par les applications Flask? Quel est leur format?**
+
+Les logs applicatifs sont INFO, WARNING et ERROR.
+
+Et le format est JSON.
+
+
+
+
+**Regardez les configurations des trois containers ELK. Quel est le flux de données depuis les deux applications ? Où sont physiquement stockés les logs? Sur base des configurations des trois éléments de la stack, quel est, dans notre architecture, le rôle exact de chacun?**
+
+
+Le flux de données les applications Flask envoient les logs en TCP sur le port 5000 vers Logstash, qui les transmet ensuite à Elasticsearch pour l'indexation.
+
+Le stockage physique utilise des logs qui sont stockés dans le volume persistant es_data rattaché au conteneur Elasticsearch.
+
+
+**Rôles :**
+
+**Logstash** est un collecteur et "nettoyeur" (ingère et transforme le JSON).
+
+**Elasticsearch** est un moteur de stockage et de recherche.
+
+**Kiban**a est une interface de visualisation (permet d'explorer les logs).
+
+
+
+
 
