@@ -64,7 +64,7 @@ L’objectif de ce séance sera d’envoyer les logs provenant de deux instances
          networks:
            - elk_net
          environment:
-             LS_JAVA_OPTS: "-Xms128m -Xmx128m" # Allouer de la mémoire
+             LS_JAVA_OPTS: "-Xms256m -Xmx256m" # Allouer de la mémoire
 
        kibana:
          image: docker.elastic.co/kibana/kibana:7.17.9
@@ -124,7 +124,11 @@ L’objectif de ce séance sera d’envoyer les logs provenant de deux instances
 
      mkdir logstash
 
+     cd logstash
+
      mkdir pipeline
+
+     cd pipeline
 
      nano logstash.conf
 
@@ -185,8 +189,7 @@ L’objectif de ce séance sera d’envoyer les logs provenant de deux instances
 
 
 
-
-     nano requirementst.txt
+     nano requirements.txt
 
      python-logstash-async # Pour envoyer les logs à Logstash
 
@@ -460,6 +463,81 @@ http://91.134.138.162:5002/error
 <img width="1282" height="212" alt="image" src="https://github.com/user-attachments/assets/a30b69f1-54ee-4b95-b7a3-8a74cc779d72" />
 
 <img width="1382" height="176" alt="image" src="https://github.com/user-attachments/assets/22e0b5a5-852d-4508-864d-e676e92d189d" />
+
+
+
+
+
+**Accédez à Kibana : Ouvrez http://91.134.138.162:5601 dans votre navigateur.**
+
+http://91.134.138.162:5601
+
+Configurez un “Index Pattern” dans Kibana (première fois seulement) : Lorsque Logstash envoie des données à ElasticSearch, ce dernier les regroupe dans des “index”, qui sont des conteneurs de document JSON partageant une ou des caractéristiques communes (par ex. tous les logs d’une même journée). Pour pouvoir traiter ensemble une série d’index, Kibana utilise la notion d’Index Pattern. Nous allons créer un pattern afin de pouvoir exploiter les logs de nos deux containers Flask.
+Cliquez sur le menu “hamburger” (☰) en haut à gauche, puis allez dans Management > Stack Management.
+Sous Kibana, cliquez sur Index Patterns.
+Cliquez sur Create index pattern.
+Dans le champ “Index pattern name”, tapez flask-logs-* (cela correspond à l’index que nous avons défini dans logstash.conf).
+Pour “Time field”, choisissez @timestamp (Logstash ajoute ce champ automatiquement et c’est généralement le plus fiable pour le tri chronologique général car il est centralisé).
+
+**Cliquez sur Create index pattern.**
+
+<img width="1765" height="671" alt="image" src="https://github.com/user-attachments/assets/61b98b1c-8681-4355-aff5-0be891e75594" />
+
+
+
+
+
+**Visualisez les logs :**
+
+Cliquez à nouveau sur le menu “hamburger” (☰).
+Sous Analytics, cliquez sur Discover.
+Vous devriez voir vos logs apparaître ! Si ce n’est pas le cas, vérifiez le sélecteur de plage de temps en haut à droite (ex: “Last 15 minutes”).
+Ajoutez les colonnes extra.source_app et extra.event_timestamp à la vue pour faciliter la comparaison. Cliquez sur un nom de champ dans la liste “Available fields” à gauche, puis sur l’icône “+” qui apparaît.
+
+<img width="1919" height="791" alt="image" src="https://github.com/user-attachments/assets/e37669bf-6b41-4b34-ad54-ad6a3c087810" />
+
+
+
+
+
+
+**Exploration de Kibana :**
+
+**Quels sont les valeurs des champs level, message, extra.source_app et du champ personnalisé extra.user_id ?**
+
+Pour un log généré par la visite de la page, les valeurs observées sont :
+
+level : INFO
+
+message : Visite de la page action sur app1
+
+extra.source_app : app1
+
+extra.user_id : user123
+
+
+
+
+
+**Cliquez sur un des documents de log pour l’étendre. En plus des champs de la question précédente, citez deux autres champs présents dans ce log, avec leurs valeurs.**
+
+En ouvrant le détail du log, on peut voir :
+
+extra.func_name : action_page 
+
+extra.interpreter : /usr/local/bin/python 
+
+(Alternative possible) : extra.logger_name : flask-logstash-logger-app1.
+
+
+
+
+
+**Notez en particulier la valeur de @timestamp et extra.event_timestamp**
+
+@timestamp : Apr 14, 2026 @ 18:25:58.432, C'est l'heure à laquelle le log a été indexé
+
+Comme nous l'avons vu dans le fichier logstash.conf, la section filter est commentée (#). Par conséquent, extra.event_timestamp n'est pas transformé en champ de date reconnu par Kibana et reste une simple donnée textuelle ou vide, contrairement au @timestamp qui est le champ temporel de référence.
 
 
 
