@@ -597,3 +597,88 @@ Une fois les horloges identiques partout, le timestamp généré à la source (p
 
 
 
+
+## **Partie 3 : Filtrage et recherche dans Kibana**
+
+Kibana utilise KQL (Kibana Query Language) dans sa barre de recherche (en haut de la page Discover).
+
+Filtrer par niveau : level : "ERROR" .
+
+Filtrer par champ personnalisé : extra.error_code : "DIV_BY_ZERO" (les champs de extra sont imbriqués).
+
+Filtrer par source applicative : extra.source_app : "app2"
+
+Filtrer par texte dans le message : message : "Page d'accueil" (recherche de phrase exacte) ou message : Page d'accueil (recherche des mots).
+
+Combiner : extra.source_app : "app1" and level : "ERROR" and extra.context : "calculation_module"
+
+
+
+
+
+**Isoler toutes les erreurs**
+
+level : "ERROR"
+
+<img width="1897" height="580" alt="image" src="https://github.com/user-attachments/assets/abc1a2d8-eda8-42aa-bf71-6222a642699b" />
+
+
+**Trouver un bug spécifique**
+
+extra.error_code : "DIV_BY_ZERO"
+
+<img width="1903" height="585" alt="image" src="https://github.com/user-attachments/assets/16472c77-913a-4d73-afc8-82f6d920910a" />
+
+
+**Voir les logs d'un seul serveur **
+
+extra.source_app : "app2"
+
+<img width="1886" height="585" alt="image" src="https://github.com/user-attachments/assets/5482c5d2-b644-4dfe-a609-ed40b35031be" />
+
+
+
+
+**Quelle requête KQL utiliseriez-vous dans Kibana pour afficher uniquement les messages de niveau WARNING de flask_app_2 qui contiennent la chaîne de caractères sensible dans le champ message ?**
+
+extra.source_app : "app2" and level : "WARNING" and message : "sensible"
+
+<img width="1896" height="565" alt="image" src="https://github.com/user-attachments/assets/09c2e7a6-339e-4b93-b27b-b548d201d32c" />
+
+
+
+
+**Quel est le principal avantage de stocker les logs dans Elasticsearch (par rapport à des fichiers texte sur chaque serveur) lorsque vous devez rechercher des erreurs spécifiques qui se sont produites sur plusieurs jours et sur plusieurs applications différentes (comme flask_app_1 et flask_app_2) ?**
+
+
+**Centralisation :** On ne fouille plus manuellement les fichiers sur chaque serveur via SSH ; tous les logs de app1 et app2 sont regroupés au même endroit.
+
+**Vitesse :** Contrairement à un grep sur du texte brut qui est très lent sur plusieurs jours, Elasticsearch utilise un index inversé qui permet de retrouver une erreur parmi des millions de logs en quelques millisecondes.
+
+**Filtrage :** Comme on stocke des objets JSON, on peut cibler précisément une application, un niveau d'erreur ou un utilisateur spécifique sans avoir à lire des lignes inutiles.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **Synchronisation des horloges et NTP**
+
+Dans cette architecture, le décalage temporel a été forcé pour les besoins de la démo. Dans une situation réelle, ce décalage peut se produire pour plusieurs raisons : désynchronisation des horloges, problème de configuration de fuseau horaire, …. Cela impacte plusieurs aspects : l’analyse des logs devient compliquée puisqu’il est difficile de corréler les événements. La gestion des certificats TLS ou les systèmes d’authentification, qui ont besoin de validation temporelle, peuvent également être impactés, avec des conséquences importantes sur le fonctionnement de l’infrastructure.
+Pour synchroniser les machines d’une infrastructure, il faut en pratique travailler sur deux dimensions :
+
+l’heure système, qui peut être synchronisée via NTP (voir ci-dessous). Il s’agit de l’heure “brute”, dite UTC (Temps Universel Coordonné).
+la configuration du fuseau horaire, donc le décalage par rapport au temps UTC.
+Le protocole NTP (Network Time Protocol) est un standard réseau conçu pour synchroniser l’heure des ordinateurs et des appareils sur un réseau avec une grande précision, souvent de l’ordre de la milliseconde. Il fonctionne selon une architecture hiérarchique où les clients se synchronisent avec des serveurs de référence (stratum 1) connectés à des sources d’heure atomique, qui eux-mêmes peuvent servir de références pour des serveurs de niveau inférieur. NTP compense intelligemment la latence réseau et les variations de fréquence des horloges pour maintenir une cohérence temporelle stable.
+
+Déployer un serveur NTP local garantit que tous les services de l’infrastructure partagent une source de temps unique accessible avec une latence quasi nulle, éliminant les dérives causées par la durée des échanges vers les serveurs NTP sur internet.
+
+
