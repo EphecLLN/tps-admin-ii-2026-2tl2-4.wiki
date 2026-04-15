@@ -630,7 +630,7 @@ extra.error_code : "DIV_BY_ZERO"
 <img width="1903" height="585" alt="image" src="https://github.com/user-attachments/assets/16472c77-913a-4d73-afc8-82f6d920910a" />
 
 
-**Voir les logs d'un seul serveur **
+**Voir les logs d'un seul serveur**
 
 extra.source_app : "app2"
 
