@@ -682,3 +682,65 @@ Le protocole NTP (Network Time Protocol) est un standard réseau conçu pour syn
 Déployer un serveur NTP local garantit que tous les services de l’infrastructure partagent une source de temps unique accessible avec une latence quasi nulle, éliminant les dérives causées par la durée des échanges vers les serveurs NTP sur internet.
 
 
+
+
+
+
+
+
+
+
+
+**Dans le cas de containers Docker qui partagent le noyau du même hôte, qu’en est-il de cette problématique de synchronisation ?**
+
+La problématique est inexistante ou minimale. Les containers Docker ne possèdent pas d'horloge matérielle propre ; ils lisent directement l'heure du noyau (kernel) de la machine hôte. Si l'hôte est à l'heure, tous les containers le sont automatiquement. Il est impossible de modifier l'heure à l'intérieur d'un container sans que cela ne change l'heure de l'hôte.
+
+
+
+
+**Même question dans le cas de containers appartenant à une stack Docker Swarm tournant sur plusieurs noeuds.**
+
+Les containers sont répartis sur plusieurs VPS différents, chaque hôte possède sa propre horloge interne. Si les horloges des nœuds dérivent (même de quelques secondes), cela fausse la chronologie des logs, invalide les jetons d'authentification (TTL) et peut corrompre la cohérence des bases de données distribuées.
+
+
+
+
+**Et enfin, qu’en est-il de machines virtuelles et de leur hyperviseur?**
+
+Les VM simulent un matériel complet, incluant une horloge RTC virtuelle. Elles sont sujettes au "Clock Drift" (dérive temporelle) car l'émulation de l'horloge peut être ralentie par la charge CPU de l'hyperviseur.
+
+La synchronisation se fait de deux manières :
+
+Via les outils de l'invité qui recalent périodiquement la VM sur l'heure de l'hyperviseur.
+
+Via un client NTP interne à la VM qui communique avec une source de temps externe.
+
+
+
+
+**Comment pourriez-vous assurer la synchronisation temporelle dans :**
+
+**l’infrastructure des TPs 4 à 7**
+
+Ces TPs traitent de services publics (DNS, Web, Mail). La synchronisation est essentielle pour la validité des certificats SSL/TLS (HTTPS) et la vérification des signatures (DKIM/SPF pour le mail).
+
+Configurer le service systemd-timesyncd ou chrony sur chaque serveur pour qu'il se synchronise sur des serveurs NTP publics fiables
+
+**l’infrastructure des TPs 8 et 9**
+
+Ces TPs introduisent la Haute Disponibilité et les Microservices. Ici, la synchronisation garantit que les messages dans le Message Broker (TP9) arrivent dans le bon ordre et que l'équilibrage de charge reste cohérent.
+
+Utiliser une source de temps commune pour tous les nœuds de l'infrastructure (le cluster Swarm). On utilise souvent un serveur NTP local au réseau pour réduire la latence, qui lui-même se synchronise sur une horloge.
+
+
+
+
+
+
+## **Fin de l’exercice**
+
+Vous avez maintenant deux applications Flask qui envoient leurs logs à une stack Elastic complète, et vous savez comment les visualiser et les interroger basiquement dans Kibana. Vous avez également exploré l’importance des timestamps et de la synchronisation des horloges.
+
+**Pour arrêter et supprimer les conteneurs, les volumes et les réseaux :**
+
+     docker-compose down -v
