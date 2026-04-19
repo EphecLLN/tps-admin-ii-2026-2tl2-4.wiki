@@ -6,7 +6,7 @@ L'infrastructure a été segmentée en deux réseaux (frontend/backend) pour aug
 
 **Problème  :** 
 
-Le site products.php http://www.l2-4.ephec-ti.be/products.php affiche "file not found"
+Le site products.php http://www.l2-4.ephec-ti.be/products.php affiche "file not found" et / ou une erreur php, mais le pb n'est pas le php
 
 La commande devrait afficher une ip et pas "mariadb-tp6"
 
