@@ -41,6 +41,8 @@ cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/
 
 **4. Realncer l'infrastructure**
 
+**5. Verifier que le port 80 est bien lancé**
+
 
 
 ### **4. Résultat attendu vs observé**
