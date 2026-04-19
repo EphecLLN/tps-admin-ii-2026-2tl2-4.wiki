@@ -1,8 +1,18 @@
 ### **1. Description du bug**
 
-**Contexte** : L'infrastructure a été segmentée en deux réseaux (frontend/backend) pour augmenter la sécurité.
+**Contexte** : 
 
-**Problème :** Le site products.php http://www.l2-4.ephec-ti.be/products.php affiche "file not found"
+L'infrastructure a été segmentée en deux réseaux (frontend/backend) pour augmenter la sécurité.
+
+**Problème  :** 
+
+Le site products.php http://www.l2-4.ephec-ti.be/products.php affiche "file not found"
+
+La commande devrait afficher une ip et pas "mariadb-tp6"
+
+     sudo docker exec php-app-tp6 php -r "echo gethostbyname('mariadb-tp6');"
+
+
 
 
 ### **2. Description du système**
