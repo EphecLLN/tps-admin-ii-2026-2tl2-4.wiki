@@ -14,7 +14,6 @@ La commande devrait afficher une ip et pas "mariadb-tp6"
 
 
 
-
 ### **2. Description du système**
 
 •	Services : nginx-tp6 (frontal), php-tp6 (exécution), et mariadb-tp6 (base de données MariaDB 11.1).
@@ -36,9 +35,11 @@ php doit faire le pont entre les deux.
 
 cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/
 
-**2. Ouvrir le docker compose yml et le réparer**
+**2. Ouvrir le docker compose yml et le modifier**
 
-**3. Realncer l'infrastructure**
+**3. Modifié le "defaut.conf" ici "cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx/"**
+
+**4. Realncer l'infrastructure**
 
 
 
