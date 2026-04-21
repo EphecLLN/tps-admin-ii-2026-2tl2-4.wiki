@@ -1,16 +1,13 @@
-# Bug report
-
-*Cette section doit être publiée dans la section "Issues" de votre repository Github*
-
-*Elle contiendra les éléments suivants :* 
-
-## Titre de l'issue
-*Le titre de l'issue est explicite et donne une bonne idée du bug et de son contexte.* 
+Nom du groupe : 2TL2-4
+Noms des auteurs du bug report : Timothee
 
 ## 1. Description du bug
+Le catalogue de woodytoys a un probleme, le tableau comme ci dessous ne s'affiche plus. Maintenant, seul une erreur php est afficher.
+<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/085b24c9-4a61-43be-954c-ed2b50d56ae2" />
 
-Nom du groupe : 
-Noms des auteurs du bug report : 
+<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/e852ba36-80b1-4f50-8993-e318adca0913" />
+
+
 
 *Cette section contient un texte descriptif du bug, avec notamment des screenshots illustrant les symptômes, et pour chaque symptôme : 
 	*- le résultat normalement attendu*
