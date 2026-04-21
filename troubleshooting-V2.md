@@ -5,10 +5,10 @@ Utilisation d'IAG : Reverso (correction orthographe)
 ## 1. Description du bug
 Le catalogue de *WoodyToys* a un problème, le tableau comme ci-dessous ne s'affiche plus. Maintenant, seule une erreur PHP est affichée.
 
-Résultat attendu :  
+**Résultat attendu :**  
 <img width="1924" height="526" alt="image" src="https://github.com/user-attachments/assets/af55ee22-f75d-42da-ab1f-8513547cf118" />
 
-Résultat obtenu :  
+**Résultat obtenu :**  
 <img width="1924" height="195" alt="image" src="https://github.com/user-attachments/assets/f119d5ca-f906-4cda-a5f4-99d4bdea69f5" />
 
 ## 2. Description du système
@@ -39,6 +39,7 @@ Client → nginx → php → mariadb.
 
 ### Lancement des services :  
 Tous les services sont lancés par le composant se trouvant dans **~/tps-admin-ii-2026-2tl2-4/projet-ngnix/**, donc déplacez-vous dans le bon dossier pour exécuter les commandes suivantes.  
+
 **Supprimer les anciens containers et network :**  
 ```
 sudo docker rm -f nginx-tp6 php-app-tp6 mariadb-tp6
