@@ -1,12 +1,12 @@
 ## **TP11 IA : Construire un agent IA depuis zéro**
 
-**Objectif **: 
+**Objectif :**
 
 Comprendre pourquoi chaque composant d’un agent existe, en le construisant vous-même.
 
 Avant chaque bloc de code, lisez l’encart “Avant de coder”. Avant de passer à l’étape suivante, lisez “Ce que tu viens de construire”.
 
-Note sur l’état de ce TP
+**Note sur l’état de ce TP**
 
 Ce TP a été conçu et itéré pour fonctionner sur du matériel contraint — un VPS avec peu de RAM, un petit modèle, sans GPU. Plusieurs outils ont été testés et abandonnés en cours de route (npx/MCP Inspector, différentes versions d’AutoGen, d’autres frameworks d’orchestration) avant d’arriver à ce que vous avez sous les yeux.
 
@@ -17,7 +17,7 @@ Ne restez pas bloqués. L’objectif est de construire un agent — voire du mul
 Et surtout : vos retours ont beaucoup de valeur. Ce qui a marché, ce qui a bloqué, ce qui était flou, ce qui vous a surpris — positif ou négatif. Ces retours serviront directement à améliorer le TP pour les prochaines sessions.
 
 
-**Ce que vous savez déjà : **
+**Ce que vous savez déjà :**
 
 Vous êtes administrateurs système. Les mécanismes ci-dessous vous sont familiers — ils réapparaissent sous une autre forme dans ce TP :
 
@@ -90,5 +90,66 @@ Si vous voyez du JSON avec qwen2.5:1.5b dedans, c’est bon.
 
 <img width="1449" height="160" alt="image" src="https://github.com/user-attachments/assets/87f3f1ae-96a4-4577-ab6f-1d18f2167891" />
 
+
+
+
+
+
+
+
+
+
+
+## **Étape 1 : Premier appel API**
+
+Avant de coder
+
+Ollama écoute sur le port 11434 et expose une API REST. Vérifiez-le avant d’écrire du Python :
+
+     curl http://localhost:11434/api/generate -d '{
+       "model": "qwen2.5:1.5b",
+       "prompt": "Dis bonjour en une phrase.",
+       "stream": false
+     }'
+
+Vous obtenez du JSON avec un champ response. C’est un POST HTTP, comme n’importe quelle API.
+
+(Note : /api/generate prend un prompt simple. Dans le code Python du TP, on utilisera /api/chat qui prend un tableau de messages, ce qui permet de gérer l’historique.)
+
+
+<img width="1453" height="255" alt="image" src="https://github.com/user-attachments/assets/6bfd5030-84de-4f7f-b8b1-41fc192c7437" />
+
+
+**Ce que tu viens de réaliser**
+
+Le modèle tourne sur votre machine. Aucune requête ne part sur internet — vérifiez avec Wireshark si vous doutez. C’est pour cette raison que les hôpitaux et les administrations font tourner les LLMs en local.
+
+
+
+
+
+## **Questions de réflexion**
+
+**Le compteur de messages augmente indéfiniment. Que se passe-t-il quand la liste dépasse la fenêtre de contexte du modèle ? Quelles stratégies permettraient de limiter la taille sans perdre les informations importantes ?**
+
+Chaque modèle a une limite de "tokens" (mots) qu'il peut traiter d'un coup. Si la liste dépasse cette limite, les messages les plus anciens sont tout simplement ignorés ou le modèle renvoie une erreur. L'IA perd alors le "fil" du début de la conversation.
+
+La stratégies de limitation et que l'on ne garde que les $N$ derniers messages (par exemple les 10 plus récents) et on supprime les anciens au fur et à mesure.
+
+
+
+**Imaginez que la conversation dure 2 heures et contient 200 échanges. L’utilisateur pose une question sur quelque chose dit au début. Renvoyer les 200 messages entiers est coûteux — comment feriez-vous pour ne renvoyer que les messages pertinents pour la question en cours ? Quel mécanisme vous permettrait de mesurer cette pertinence ?**
+
+La solution d'utiliser une recherche sémantique au lieu d'envoyer tout l'historique. On stocke les messages dans une base de données spéciale.
+
+On transforme chaque message en une série de nombres appelée vecteur. Ces nombres représentent le "sens" mathématique du texte.
+  
+  Quand l'utilisateur pose une question, on calcule son vecteur.
+
+  Puis on compare ce vecteur avec ceux des 200 anciens messages.
+
+  Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question (on appelle cela la similarité cosinus).
+
+Donc on n'envoie au modèle que la question actuelle + les 3 messages du passé les plus "pertinents", même s'ils datent d'il y a 2 heures.
 
 
