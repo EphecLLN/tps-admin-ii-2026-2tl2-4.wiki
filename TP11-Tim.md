@@ -153,3 +153,14 @@ On transforme chaque message en une série de nombres appelée vecteur. Ces nomb
 Donc on n'envoie au modèle que la question actuelle + les 3 messages du passé les plus "pertinents", même s'ils datent d'il y a 2 heures.
 
 
+
+
+
+
+## **Étape 3 : Appels d’outils et sortie structurée**
+
+Avant de coder
+
+Un LLM génère du texte, rien d’autre. Ce qui donne l’illusion d’action, c’est votre script qui surveille ce texte et déclenche quelque chose quand il voit un mot-clé. Le modèle produit une instruction, votre code l’exécute.
+
+Mais si l’IA génère <Get_Time> au lieu de <GET_TIME>, votre code ne voit rien. C’est pourquoi les systèmes agentiques forcent une sortie structurée (JSON). Vous allez d’abord voir le problème, puis sa solution.
