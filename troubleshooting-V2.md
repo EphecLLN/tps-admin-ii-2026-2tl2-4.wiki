@@ -38,14 +38,14 @@ tps-admin-ii-2026-2tl2-4/
 Client → nginx → php → mariadb.
 
 ### Lancement des services :  
-Tous les services sont lancés par le composant se trouvant dans **~/tps-admin-ii-2026-2tl2-4/projet-ngnix/**, donc déplacez-vous dans le bon dossier pour exécuter les commandes suivantes.
-**Supprimer les anciens containers et network :  **
+Tous les services sont lancés par le composant se trouvant dans **~/tps-admin-ii-2026-2tl2-4/projet-ngnix/**, donc déplacez-vous dans le bon dossier pour exécuter les commandes suivantes.  
+**Supprimer les anciens containers et network :**  
 ```
 sudo docker rm -f nginx-tp6 php-app-tp6 mariadb-tp6
 sudo docker network rm frontend_final backend_final
 ```
 
-**Lancer le compose : **
+**Lancer le compose :**  
 ```
 export DOCKER_API_VERSION=1.41
 sudo -E docker compose -p tp6-final up -d --build
