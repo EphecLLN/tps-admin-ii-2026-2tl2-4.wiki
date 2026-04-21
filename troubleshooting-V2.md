@@ -3,9 +3,12 @@ Noms des auteurs du bug report : Timothee
 
 ## 1. Description du bug
 Le catalogue de woodytoys a un probleme, le tableau comme ci dessous ne s'affiche plus. Maintenant, seul une erreur php est afficher.
-<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/085b24c9-4a61-43be-954c-ed2b50d56ae2" />
 
-<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/e852ba36-80b1-4f50-8993-e318adca0913" />
+Résultat attendu :  
+<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/41831ecc-9325-42e9-b44e-dae2b7ae18eb" />
+
+Résultat obtenu :  
+<img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/6a9f3732-dfc9-484f-a50c-621ea9413134" />
 
 ## 2. Description du système
 ```
