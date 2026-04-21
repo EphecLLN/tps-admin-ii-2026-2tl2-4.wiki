@@ -7,13 +7,25 @@ Le catalogue de woodytoys a un probleme, le tableau comme ci dessous ne s'affich
 
 <img width="1924" height="1121" alt="image" src="https://github.com/user-attachments/assets/e852ba36-80b1-4f50-8993-e318adca0913" />
 
-
-
-*Cette section contient un texte descriptif du bug, avec notamment des screenshots illustrant les symptômes, et pour chaque symptôme : 
-	*- le résultat normalement attendu*
-	*- le résultat obtenu (bug)*
-
 ## 2. Description du système
+```
+tps-admin-ii-2026-2tl2-4/
+├── projet-ngnix/
+    ├── nginix/
+    │   └── default.conf
+    │
+    ├── html/
+    │   ├── blog/
+    │   └── www/
+    │
+    ├── php/
+    ├── db/
+    │   └── sql/
+    │       └── woodytoys.sql
+    │
+    └── docker-compose.yaml
+```
+
 
 *Cette section décrit précisément la configuration dans lequel le bug se produit :* 
 -  *Schéma réseau de l'infrastructure impliquée*
