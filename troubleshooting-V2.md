@@ -1,8 +1,9 @@
-Nom du groupe : 2TL2-4
-Noms des auteurs du bug report : Timothee
+Nom du groupe : 2TL2-4  
+Noms des auteurs du bug report : Timothee  
+Utilisation d'IAG : Reverso (correction orthographe)  
 
 ## 1. Description du bug
-Le catalogue de woodytoys a un probleme, le tableau comme ci dessous ne s'affiche plus. Maintenant, seul une erreur php est afficher.
+Le catalogue de *WoodyToys* a un problème, le tableau comme ci-dessous ne s'affiche plus. Maintenant, seule une erreur PHP est affichée.
 
 Résultat attendu :  
 <img width="1924" height="526" alt="image" src="https://github.com/user-attachments/assets/af55ee22-f75d-42da-ab1f-8513547cf118" />
@@ -37,18 +38,19 @@ tps-admin-ii-2026-2tl2-4/
 Client → nginx → php → mariadb.
 
 ### Lancement des services :  
-__**Supprimer les anciens container et network :  **__
+Tous les services sont lancés par le composant se trouvant dans **~/tps-admin-ii-2026-2tl2-4/projet-ngnix/**, donc déplacez-vous dans le bon dossier pour exécuter les commandes suivantes.
+**Supprimer les anciens containers et network :  **
 ```
 sudo docker rm -f nginx-tp6 php-app-tp6 mariadb-tp6
 sudo docker network rm frontend_final backend_final
 ```
 
-__**Lancer le compose : **__
+**Lancer le compose : **
 ```
 export DOCKER_API_VERSION=1.41
 sudo -E docker compose -p tp6-final up -d --build
 ```
 
 ## 3. Etapes pour reproduire le bug 
-
-*Donnez ici les instructions pour que l'équipe menant l'enquête puisse constater le bug documenté, au départ de votre infrastructure démarrée sur base de la procédure de la section précédente.* 
+Une fois les services lancés, nous pouvons nous rendre sur le site `http://www.l2-4.ephec-ti.be/products.php` et constater l'erreur sur la page au lieu du tableau.  
+<img width="1924" height="195" alt="image" src="https://github.com/user-attachments/assets/f119d5ca-f906-4cda-a5f4-99d4bdea69f5" />
