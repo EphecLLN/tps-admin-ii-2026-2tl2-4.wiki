@@ -144,11 +144,11 @@ La solution d'utiliser une recherche sémantique au lieu d'envoyer tout l'histor
 
 On transforme chaque message en une série de nombres appelée vecteur. Ces nombres représentent le "sens" mathématique du texte.
   
-  Quand l'utilisateur pose une question, on calcule son vecteur.
+  - Quand l'utilisateur pose une question, on calcule son vecteur.
 
-  Puis on compare ce vecteur avec ceux des 200 anciens messages.
+  - Puis on compare ce vecteur avec ceux des 200 anciens messages.
 
-  Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question.
+  - Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question.
 
 Donc on n'envoie au modèle que la question actuelle + les 3 messages du passé les plus "pertinents", même s'ils datent d'il y a 2 heures.
 
