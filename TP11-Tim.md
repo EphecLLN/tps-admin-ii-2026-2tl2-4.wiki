@@ -148,7 +148,7 @@ On transforme chaque message en une série de nombres appelée vecteur. Ces nomb
 
   Puis on compare ce vecteur avec ceux des 200 anciens messages.
 
-  Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question (on appelle cela la similarité cosinus).
+  Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question.
 
 Donc on n'envoie au modèle que la question actuelle + les 3 messages du passé les plus "pertinents", même s'ils datent d'il y a 2 heures.
 
