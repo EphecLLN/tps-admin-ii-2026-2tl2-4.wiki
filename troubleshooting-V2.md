@@ -11,6 +11,7 @@ Résultat obtenu :
 <img width="1924" height="195" alt="image" src="https://github.com/user-attachments/assets/f119d5ca-f906-4cda-a5f4-99d4bdea69f5" />
 
 ## 2. Description du système
+### Architecture : 
 ```
 tps-admin-ii-2026-2tl2-4/
 ├── projet-ngnix/
@@ -28,13 +29,25 @@ tps-admin-ii-2026-2tl2-4/
     │
     └── docker-compose.yaml
 ```
+### Logiciels et versions : 
+- nginx-tp6 -> frontal, 
+- php-tp6 -> exécution, 
+- mariadb-tp6 -> base de données MariaDB (11.1)
 
+Client → nginx → php → mariadb.
 
-*Cette section décrit précisément la configuration dans lequel le bug se produit :* 
--  *Schéma réseau de l'infrastructure impliquée*
-- *logiciels utilisés (avec leur version)*
-- *configurations utilisées (pointeurs vers les fichiers)*
-- *instructions pour lancer l'infrastructure, au départ d'un clone de votre repository sur les VPS de l'équipe menant l'enquête.* 
+### Lancement des services :  
+__**Supprimer les anciens container et network :  **__
+```
+sudo docker rm -f nginx-tp6 php-app-tp6 mariadb-tp6
+sudo docker network rm frontend_final backend_final
+```
+
+__**Lancer le compose : **__
+```
+export DOCKER_API_VERSION=1.41
+sudo -E docker compose -p tp6-final up -d --build
+```
 
 ## 3. Etapes pour reproduire le bug 
 
