@@ -128,39 +128,70 @@ Le modèle tourne sur votre machine. Aucune requête ne part sur internet — v�
 
 
 
+
 ## **Questions de réflexion**
 
-**Le compteur de messages augmente indéfiniment. Que se passe-t-il quand la liste dépasse la fenêtre de contexte du modèle ? Quelles stratégies permettraient de limiter la taille sans perdre les informations importantes ?**
+**Deux avantages et deux inconvénients du LLM local face à une API cloud ?**
 
-Chaque modèle a une limite de "tokens" (mots) qu'il peut traiter d'un coup. Si la liste dépasse cette limite, les messages les plus anciens sont tout simplement ignorés ou le modèle renvoie une erreur. L'IA perd alors le "fil" du début de la conversation.
+**Avantages :**
 
-La stratégies de limitation et que l'on ne garde que les $N$ derniers messages (par exemple les 10 plus récents) et on supprime les anciens au fur et à mesure.
+Les données ne quittent jamais l'infrastructure du VPS ce qui garenti la confidentialité. 
+
+Une fois que l'on as payé le matériel, ont peux faire 1 million de requêtes sans payer de frais de "tokens" supplémentaires.
 
 
+**Inconvénients :**
 
-**Imaginez que la conversation dure 2 heures et contient 200 échanges. L’utilisateur pose une question sur quelque chose dit au début. Renvoyer les 200 messages entiers est coûteux — comment feriez-vous pour ne renvoyer que les messages pertinents pour la question en cours ? Quel mécanisme vous permettrait de mesurer cette pertinence ?**
+Un modèle local (comme qwen2.5:1.5b) sera toujours moins "intelligent" et moins riche en connaissances qu'un modèle cloud massif comme GPT-4o qui tourne sur des milliers de GPU.
 
-La solution d'utiliser une recherche sémantique au lieu d'envoyer tout l'historique. On stocke les messages dans une base de données spéciale.
-
-On transforme chaque message en une série de nombres appelée vecteur. Ces nombres représentent le "sens" mathématique du texte.
-  
-  - Quand l'utilisateur pose une question, on calcule son vecteur.
-
-  - Puis on compare ce vecteur avec ceux des 200 anciens messages.
-
-  - Le système sélectionne les 3 ou 4 messages dont le vecteur est le plus proche de celui de la question.
-
-Donc on n'envoie au modèle que la question actuelle + les 3 messages du passé les plus "pertinents", même s'ils datent d'il y a 2 heures.
+C'est à nous (l'admin sys) de gérer la disponibilité du service, les mises à jour et de s'assurer que le matériel ne sature pas.
 
 
 
+**Un hôpital veut déployer un assistant IA pour ses médecins. Quelles contraintes légales et techniques orienteraient le choix vers un LLM local plutôt que cloud ?**
+
+Les contraintes Légales (RGPD / Secret Médical) car les données de santé sont extrêmement protégées. Envoyer des diagnostics ou des noms de patients sur un cloud public est souvent interdit ou nécessite des contrats de conformité. Le fait d'avoir les données en local garantit que les données reste dans l'enceinte sécurisée de l'hôpital.
+
+Les contraintes Techniques sont qu'en cas de coupure internet, un médecin doit toujours pouvoir accéder à son assistant. Le fait d'étre en local assure un service fonctionnel même en mode dégradé (réseau interne uniquement).
+
+
+**À l’inverse, une startup de 3 personnes qui lance un chatbot client — même raisonnement ?**
+
+Dans cxe cas le raisonnement est inversé, car pour une petite startup, le choix s'orientera presque toujours vers le Cloud.
+
+Ils n'ont pas le budget pour acheter des serveurs avec GPU ni le temps de gérer l'administration système complexe. Une API cloud se branche, elle en 5 minutes.
+
+Ils ont besoin du modèle le plus "intelligent" possible pour satisfaire leurs clients immédiatement, sans se soucier des limites de RAM d'un petit VPS. 
 
 
 
-## **Étape 3 : Appels d’outils et sortie structurée**
 
-Avant de coder
 
-Un LLM génère du texte, rien d’autre. Ce qui donne l’illusion d’action, c’est votre script qui surveille ce texte et déclenche quelque chose quand il voit un mot-clé. Le modèle produit une instruction, votre code l’exécute.
 
-Mais si l’IA génère <Get_Time> au lieu de <GET_TIME>, votre code ne voit rien. C’est pourquoi les systèmes agentiques forcent une sortie structurée (JSON). Vous allez d’abord voir le problème, puis sa solution.
+
+
+
+
+## **Étape 2 : Mémoire de conversation**
+
+**Prérequis :**
+
+Les étapes suivantes utilisent Python. Créez un environnement virtuel pour isoler les dépendances :
+
+## **PB ICI J4AJOUTE CA**
+     sudo apt update && sudo apt install -y python3.11-venv
+
+     # Supprime le dossier .venv raté s'il existe
+     rm -rf .venv
+
+     # Crée le nouvel environnement
+     python3 -m venv .venv
+
+     # Active l'environnement (le prompt devrait changer et afficher (.venv))
+     source .venv/bin/activate
+
+**iIC ON REPREND**
+
+     python3 -m venv .venv
+     source .venv/bin/activate   # à relancer à chaque nouvelle session terminal
+     pip install requests mcp
