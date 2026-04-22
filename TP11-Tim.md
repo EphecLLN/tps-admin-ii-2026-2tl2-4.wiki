@@ -734,3 +734,189 @@ Solution utiliser des Index.
 
 L'index ne suffit pas car il ne sait pas traiter des qualificatifs comme "sympa". Le mot "sympa" n'est pas une donnée structurée ; il peut se cacher dans un commentaire client ("accueil chaleureux"). Pour trouver cela, il faut une Base de données Vectorielle capable de chercher par intention ou par contexte plutôt que par mot-clé fixe.
 
+
+
+
+
+
+
+
+
+**Étape 5 : Boucle ReAct et validation humaine (HITL)**
+
+**Avant de coder**
+
+**Différence fondamentale entre un chatbot et un agent :**
+
+Chatbot : question → réponse (1 aller-retour)
+
+Agent : question → [réflexion → action → observation] × N → réponse finale
+
+Cette boucle s’appelle ReAct (Reason + Act). Elle a été formalisée dans un papier de recherche publié par Google DeepMind et Princeton en 2022. C’est l’architecture de base de la quasi-totalité des agents IA modernes.
+
+Mais l’autonomie totale est dangereuse : un agent connecté à une API payante peut boucler indéfiniment et vous coûter une fortune. Deux garde-fous s’imposent : une limite d’itérations (max_iterations), et une approbation humaine avant chaque action critique (HITL — Human-In-The-Loop).
+
+
+
+**Avant d’écrire les conditions de la boucle : En français, quelles sont les deux conditions qui doivent être vraies pour que la boucle continue ? Et laquelle doit devenir fausse pour qu’elle s’arrête normalement ?**
+
+
+
+**Les deux conditions pour continuer :**
+
+L'objectif n'est pas encore atteinn, le modèle considère qu'il a encore besoin d'informations ou d'actions.
+
+La limite de sécurité n'est pas franchie, le nombre d'itérations effectuées est toujours inférieur au nombre maximum autorisé (max_iterations), ce qui évite les boucles infinies coûteuses.
+
+**La condition qui doit devenir fausse :**
+
+La boucle s'arrête dès que le modèle génère une réponse finale (RESPOND). À ce moment-là, la condition "l'agent doit effectuer une action" devient fausse, car le problème est résolu.
+
+
+
+
+
+
+
+
+
+
+**On modifie assistant.py**
+
+**Remplacez la logique de traitement par cette boucle dans assistant.py :**
+
+
+     import requests
+     import json
+     import datetime
+
+     # Configuration
+     OLLAMA_URL = "http://localhost:11434/api/chat"
+     MODEL = "qwen2.5:1.5b"
+     MAX_ITERATIONS = 3  # Garde-fou pour éviter les boucles infinies
+
+     # System Prompt structuré pour le mode Agent
+     messages = [
+         {
+             "role": "system", 
+             "content": """Tu es un agent CRM autonome. Pour CHAQUE message, réponds UNIQUEMENT en JSON.
+     Actions disponibles :
+     - {"action": "GET_TIME"} : Pour obtenir l'heure actuelle.
+     - {"action": "SEARCH_CLIENT", "nom": "nom"} : Pour chercher un client dans la base.
+     - {"action": "RESPOND", "message": "texte"} : Pour donner ta réponse finale à l'utilisateur.
+
+     Procédure : Réfléchis étape par étape. Si tu as besoin d'une info, utilise l'action appropriée."""
+         }
+     ]
+
+     print("=== Agent ReAct CRM Démarré (HITL Activé) ===")
+
+     while True:
+         user_input = input("\n[VOUS]: ")
+         if user_input.lower() in ['quit', 'exit']:
+             break
+
+         messages.append({"role": "user", "content": user_input})
+    
+         # --- DÉBUT DE LA BOUCLE REACT ---
+         it_count = 0
+         final_answer_reached = False
+
+         while it_count < MAX_ITERATIONS and not final_answer_reached:
+             it_count += 1
+        
+             # Appel au LLM
+             payload = {"model": MODEL, "messages": messages, "stream": False, "format": "json"}
+             try:
+                 response = requests.post(OLLAMA_URL, json=payload).json()
+                 raw_reply = response["message"]["content"]
+                 data = json.loads(raw_reply)
+            
+                 # 1. Cas : Demande d'outil (Action)
+                 if data["action"] in ["GET_TIME", "SEARCH_CLIENT"]:
+                     print(f"  [RÉFLEXION] L'agent veut exécuter : {data['action']}")
+                
+                     # Validation Humaine (HITL)
+                     confirm = input(f"  [HITL] Autoriser l'action {data['action']} ? (y/n): ")
+                     if confirm.lower() != 'y':
+                         print("  [STOP] Action refusée par l'utilisateur.")
+                         break
+
+                     # Exécution de l'action
+                     resultat_outil = ""
+                     if data["action"] == "GET_TIME":
+                         resultat_outil = datetime.datetime.now().strftime("%H:%M:%S")
+                
+                     elif data["action"] == "SEARCH_CLIENT":
+                         nom = data.get("nom", "")
+                         with open("clients.csv", "r") as f:
+                             found = [l.strip() for l in f if nom.lower() in l.lower()]
+                             resultat_outil = " | ".join(found) if found else "Client introuvable."
+
+                     print(f"  [OBSERVATION] Résultat : {resultat_outil}")
+                
+                     # On ajoute le résultat à l'historique et on reboucle
+                     messages.append({"role": "assistant", "content": raw_reply})
+                     messages.append({"role": "user", "content": f"[SYSTÈME] Résultat de l'action : {resultat_outil}. Continue."})
+
+                 # 2. Cas : Réponse Finale (Sortie de boucle)
+                 elif data["action"] == "RESPOND":
+                     print(f"\n[AGENT]: {data['message']}")
+                     messages.append({"role": "assistant", "content": raw_reply})
+                     final_answer_reached = True
+
+             except Exception as e:
+                 print(f"  [ERREUR] : {e}")
+                 break
+    
+         if it_count >= MAX_ITERATIONS:
+             print("  [LOG] Limite d'itérations atteinte pour cette question.")
+
+     
+
+
+
+**Ce que tu viens de construire**
+
+Les logs montrent la boucle ReAct en action : réflexion → outil → observation → réflexion. C’est l’algorithme décrit dans le papier “ReAct: Synergizing Reasoning and Acting in Language Models” (Yao et al., 2022, Google DeepMind / Princeton) — la base de la quasi-totalité des agents IA modernes.
+
+
+**Ca marche**
+
+<img width="1083" height="355" alt="image" src="https://github.com/user-attachments/assets/22a51882-6945-4e08-b161-197e3575aae7" />
+
+
+
+## **Questions de réflexion**
+
+**Refusez (“n”) une action lors du HITL. Que fait l’agent ? Pourquoi ce comportement est-il essentiel dans un système connecté à des ressources critiques comme une base de prod ou un système de paiement ?**
+
+Comportement de l'agent, si on refuse l'action, l'agent s'arrête (la boucle while est interrompue par le break). Il ne peut pas inventer le résultat de l'outil et ne peut donc pas formuler de réponse finale basée sur des données qu'il n'a pas reçues.
+
+Importance pour les ressource, le HITL (Human-In-The-Loop) agit comme un pare-feu biologique. C'est essentiel pour éviter qu'une "hallucination" ou une erreur de logique de l'IA ne déclenche une action irréversible, comme la suppression d'une table en production ou un virement bancaire erroné. L'humain garde le dernier mot sur l'écriture (Write), tandis que l'IA gère la lecture et la proposition (Read/Suggest).
+
+
+
+**Actuellement, c’est vous qui lisez la réponse finale et décidez si elle est correcte. Comment automatiseriez-vous cette vérification ? Quel type d’agent ou de mécanisme pourrait évaluer la qualité d’une réponse sans intervention humaine — et sur quels critères ?**
+
+On peut utiliser un second agent, souvent un modèle plus puissant (comme GPT-4o ou Claude 3.5), dont le seul rôle est de critiquer la réponse du premier pour l'automatisation.
+
+On utilise des frameworks d'évaluation (comme RAGAS ou G-Eval). **Les critères sont généralement :**
+
+- La Fidélité  : La réponse est-elle bien basée sur les documents fournis (le CSV) ?
+
+- La Pertinence : Répond-elle vraiment à la question de l'utilisateur ?
+
+- L'absence d'hallucination : L'agent a-t-il inventé des informations non présentes dans le contexte ?
+
+
+
+
+
+**L’agent boucle jusqu’à max_iterations. Si chaque itération coûte 500ms et que vous avez 1 000 utilisateurs simultanés, quelle infrastructure faudrait-il pour que le système reste réactif ? Ce problème existe-t-il avec un simple chatbot sans boucle ?**
+
+Infrastructure nécessaire : Avec 1 000 utilisateurs et des boucles ReAct, la charge GPU est multipliée par le nombre d'itérations. Il faudrait un cluster de serveurs avec équilibrage de charge (Load Balancing) et une file d'attente de requêtes (Message Queue). Côté matériel, cela nécessiterait plusieurs nœuds équipés de GPU performants (type NVIDIA H100 ou A100) pour traiter l'inférence en parallèle.
+
+Comparaison avec un chatbot simple : Ce problème est beaucoup moins grave avec un chatbot sans boucle. Un chatbot classique fait un seul appel (500ms). L'agent ReAct, s'il fait 3 itérations, bloque les ressources pendant 1500ms minimum pour un seul utilisateur. La boucle ReAct demande donc une puissance de calcul bien plus importante et une gestion très fine de la concurrence.
+
+
