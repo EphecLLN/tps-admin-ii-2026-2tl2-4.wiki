@@ -407,6 +407,14 @@ Ajoutez print(messages) juste avant l’appel API. Ce que vous voyez s’affiche
 Le compteur de messages augmente indéfiniment. Que se passe-t-il quand la liste dépasse la fenêtre de contexte du modèle ? Quelles stratégies permettraient de limiter la taille sans perdre les informations importantes ?
 Imaginez que la conversation dure 2 heures et contient 200 échanges. L’utilisateur pose une question sur quelque chose dit au début. Renvoyer les 200 messages entiers est coûteux — comment feriez-vous pour ne renvoyer que les messages pertinents pour la question en cours ? Quel mécanisme vous permettrait de mesurer cette pertinence ?
 
+Si nous faisons trop de requete, la fenêtre de contexte peut vite être saturer. a cause de cela, les informations peuvent être écraser et donc oublier. il est possible aussi qu'il ne sois plus possible de parler dans cette même fenêtre.
+
+voici les stratigie qui sont utiliser pour éviter cela : 
+- le plus simple est de faire une fenetre glissante. cela consiste a oublier volontairement les vieux message. mais donc on ne peut pas réutiliser des information qui ont été dite il y a longtemps.
+- une autre technique consiste a compresser les message de la fenetre.
+- une autres mettode consiste a stoquer les inforation en externe sur une db et de ne repasser que les information pertinante.
+- il est aussi possible que faire un résumer de l'ancienne fenêtre de contexte et de le mettre dans une nouvelle vide.
+
 
 
 
