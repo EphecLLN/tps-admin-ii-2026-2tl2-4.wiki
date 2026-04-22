@@ -211,7 +211,10 @@ Un LLM est amnésique par conception. Chaque appel API repart de zéro — le mo
 
 
 
-Avant d’écrire la moindre ligne : Comment feriez-vous, en Python pur, pour qu’un programme “se souvienne” de ce qui a été dit lors des appels précédents à une fonction ? Décrivez la structure de données que vous utiliseriez.
+Avant d’écrire la moindre ligne : Comment feriez-vous, en Python pur, pour qu’un programme “se souvienne” de ce qui a été dit lors des appels précédents à une fonction ? Décrivez la structure de données que vous utiliseriez.  
+
+Pour qu'un program se souvienne de ce qui a été dit précédement, on peut stoquer les information dans un objet comme les utilisateur, le contexte et le résumer. cela permet de donner les information des ancienne discutions.
+
 
 
 
