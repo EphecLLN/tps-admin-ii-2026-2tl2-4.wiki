@@ -1,4 +1,4 @@
-## **Bug Report : Catalogue WoodyToys **
+## **Bug Report : Catalogue WoodyToys**
 
 ## **1. Description du bug**
 
