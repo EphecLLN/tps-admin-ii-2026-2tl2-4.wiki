@@ -400,3 +400,6 @@ while True:
 Ajoutez print(messages) juste avant l’appel API. Ce que vous voyez s’afficher, c’est la totalité de ce que le modèle “sait” de votre conversation — une liste Python. Tous les chatbots, ChatGPT inclus, fonctionnent comme ça sous le capot.
 
 <img width="996" height="378" alt="image" src="https://github.com/user-attachments/assets/349675de-1999-4b54-90d4-d0c63c72f519" />
+
+
+
