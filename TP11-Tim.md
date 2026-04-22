@@ -406,3 +406,65 @@ Ajoutez print(messages) juste avant l’appel API. Ce que vous voyez s’affiche
 
 Le compteur de messages augmente indéfiniment. Que se passe-t-il quand la liste dépasse la fenêtre de contexte du modèle ? Quelles stratégies permettraient de limiter la taille sans perdre les informations importantes ?
 Imaginez que la conversation dure 2 heures et contient 200 échanges. L’utilisateur pose une question sur quelque chose dit au début. Renvoyer les 200 messages entiers est coûteux — comment feriez-vous pour ne renvoyer que les messages pertinents pour la question en cours ? Quel mécanisme vous permettrait de mesurer cette pertinence ?
+
+
+
+
+
+## **3a — Le problème : le parsing de chaîne est fragile**
+
+Modifiez le System Prompt et ajoutez la gestion d’outil dans assistant.py :
+
+**Dans assistant.py**
+
+
+import requests
+import datetime
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
+
+# Configuration du système pour forcer un mot-clé
+messages = [
+    {
+        "role": "system", 
+        "content": "Si l'utilisateur demande l'heure, réponds UNIQUEMENT par le texte <GET_TIME>. Ne dis rien d'autre."
+    }
+]
+
+print("=== Test de fragilité (Parsing Texte) ===")
+
+while True:
+    user_input = input("\nVous: ")
+    if user_input.lower() in ['quit', 'exit']:
+        break
+
+    messages.append({"role": "user", "content": user_input})
+
+    payload = {"model": MODEL, "messages": messages, "stream": False}
+    response = requests.post(OLLAMA_URL, json=payload).json()
+    
+    bot_reply = response["message"]["content"]
+    
+    # Affichage de la sortie brute pour debug
+    print(f"  [DEBUG RAW LLM]: '{bot_reply}'")
+
+    if "<GET_TIME>" in bot_reply:
+        heure = datetime.datetime.now().strftime("%H:%M:%S")
+        print(f"  [OUTIL] Heure système → {heure}")
+        
+        messages.append({
+            "role": "user",
+            "content": f"[SYSTÈME - Résultat Outil] Heure : {heure}. Formule ta réponse finale."
+        })
+        
+        response2 = requests.post(OLLAMA_URL, json={"model": MODEL, "messages": messages, "stream": False}).json()
+        final_reply = response2["message"]["content"]
+        messages.append({"role": "assistant", "content": final_reply})
+        print(f"\nAgent: {final_reply}")
+    else:
+        # Si le modèle a raté le mot-clé exact, on tombe ici
+        messages.append({"role": "assistant", "content": bot_reply})
+        print(f"\nAgent (Raté) : {bot_reply}")
+
+**Demandez l’heure 3 fois de suite. Notez les sorties brutes du modèle avant le if. Sont-elles identiques ?**
