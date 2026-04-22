@@ -227,65 +227,59 @@ Ces trois rôles sont identiques sur OpenAI, Anthropic et Ollama — c’est un 
 
 **Créez assistant.py :**
 
+On crée un dossier nomé ia
 
+import requests
 
-        import requests
+# Configuration
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
 
-        # Configuration de l'accès à Ollama
-        OLLAMA_URL = "http://localhost:11434/api/chat"
-        MODEL = "qwen2.5:1.5b"
+# Initialisation de la mémoire (Buffer applicatif)
+messages = [
+    {
+        "role": "system", 
+        "content": "Tu es un assistant technique concis. Réponds en 2 phrases maximum."
+    }
+]
 
-        # Initialisation de la mémoire (la liste de messages)
-        # On commence par le rôle "system" pour définir le comportement de l'IA
-        messages = [
-            {
-                "role": "system", 
-                "content": "Tu es un assistant technique concis. Réponds en 2 phrases maximum."
-            }
-        ]
+print("=== Assistant IA Démarré (tapez 'quit' pour quitter) ===")
 
-        print("=== Assistant IA Démarré (tapez 'quit' pour quitter) ===")
-
-        while True:
-            # 1. Récupérer la saisie de l'utilisateur
-            user_input = input("\nVous: ")
+while True:
+    # Lecture de l'entrée utilisateur
+    user_input = input("\nVous: ")
     
-            # Condition de sortie
-            if user_input.lower() in ['quit', 'exit']:
-                print("Fermeture de l'assistant...")
-                break
+    if user_input.lower() in ['quit', 'exit']:
+        print("Fin de session.")
+        break
 
-            # 🎯 COMPLÉTÉ (2) : On ajoute le message de l'utilisateur à l'historique
-            # Le rôle "user" indique que c'est l'humain qui parle
-            messages.append({"role": "user", "content": user_input})
+    # 🎯 ÉTAPE 2 : On ajoute le message de l'utilisateur à la liste
+    messages.append({"role": "user", "content": user_input})
 
-            # Préparation de la requête pour l'API
-            payload = {
-                "model": MODEL, 
-                "messages": messages, 
-                "stream": False
-            }
+    # Préparation de l'envoi (on envoie TOUTE la liste messages)
+    payload = {
+        "model": MODEL, 
+        "messages": messages, 
+        "stream": False
+    }
 
-            try:
-                # Envoi de la requête POST à Ollama
-                response = requests.post(OLLAMA_URL, json=payload)
-                response.raise_for_status() # Vérifie si la requête a réussi
+    try:
+        # Envoi de la requête à l'API Ollama
+        response = requests.post(OLLAMA_URL, json=payload)
+        response.raise_for_status()
         
-                # Extraction de la réponse du JSON
-                result = response.json()
-                bot_reply = result["message"]["content"]
+        # Récupération de la réponse
+        data = response.json()
+        bot_reply = data["message"]["content"]
         
-                # Affichage de la réponse de l'IA
-                print(f"\nAgent: {bot_reply}")
+        print(f"\nAgent: {bot_reply}")
 
-                # 🎯 COMPLÉTÉ (3) : On ajoute la réponse de l'IA à l'historique
-                # Le rôle "assistant" permet au modèle de se souvenir de ce qu'il a dit
-                messages.append({"role": "assistant", "content": bot_reply})
+        # 🎯 ÉTAPE 3 : On ajoute la réponse de l'IA à la liste pour le prochain tour
+        messages.append({"role": "assistant", "content": bot_reply})
         
-            except Exception as e:
-                print(f"\nErreur de connexion : {e}")
-                print("Assurez-vous que le conteneur Ollama est bien démarré.")
-
+    except Exception as e:
+        print(f"\nErreur : {e}")
+        break
 
 
 
@@ -330,4 +324,79 @@ Le rôle "assistant".
 Dites “Je m’appelle Alice”, puis “Comment je m’appelle ?”. L’agent doit s’en souvenir.
 
 
+     cd ia 
+     python3 assistant.py
 
+
+Ca a marché
+
+<img width="932" height="229" alt="image" src="https://github.com/user-attachments/assets/b30aa4e8-1695-4491-8d24-5aa1a44c7d21" />
+
+
+
+
+**Ensuite, ajoutez cette ligne dans la boucle et relancez :**
+
+print(f"  [DEBUG] Historique : {len(messages)} messages en mémoire")
+
+Observez le compteur croître à chaque échange.
+
+
+
+import requests
+
+# Configuration
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
+
+# Initialisation de la mémoire
+messages = [
+    {
+        "role": "system", 
+        "content": "Tu es un assistant technique concis. Réponds en 2 phrases maximum."
+    }
+]
+
+print("=== Assistant IA Démarré (tapez 'quit' pour quitter) ===")
+
+while True:
+    user_input = input("\nVous: ")
+    
+    if user_input.lower() in ['quit', 'exit']:
+        print("Fin de session.")
+        break
+
+    # Ajout du message utilisateur
+    messages.append({"role": "user", "content": user_input})
+
+    # 🔍 LIGNE DE DEBUG : Observer la croissance de la mémoire
+    print(f"  [DEBUG] Historique : {len(messages)} messages en mémoire")
+
+    payload = {
+        "model": MODEL, 
+        "messages": messages, 
+        "stream": False
+    }
+
+    try:
+        response = requests.post(OLLAMA_URL, json=payload)
+        response.raise_for_status()
+        
+        data = response.json()
+        bot_reply = data["message"]["content"]
+        
+        print(f"\nAgent: {bot_reply}")
+
+        # Ajout de la réponse assistant
+        messages.append({"role": "assistant", "content": bot_reply})
+        
+    except Exception as e:
+        print(f"\nErreur : {e}")
+        break
+
+
+**Ce que tu viens de construire**
+
+Ajoutez print(messages) juste avant l’appel API. Ce que vous voyez s’afficher, c’est la totalité de ce que le modèle “sait” de votre conversation — une liste Python. Tous les chatbots, ChatGPT inclus, fonctionnent comme ça sous le capot.
+
+<img width="996" height="378" alt="image" src="https://github.com/user-attachments/assets/349675de-1999-4b54-90d4-d0c63c72f519" />
