@@ -195,3 +195,29 @@ Les étapes suivantes utilisent Python. Créez un environnement virtuel pour iso
      python3 -m venv .venv
      source .venv/bin/activate   # à relancer à chaque nouvelle session terminal
      pip install requests mcp
+
+
+
+
+
+
+
+
+
+Avant de coder
+
+Un LLM est amnésique par conception. Chaque appel API repart de zéro — le modèle n’a aucun souvenir de l’appel précédent. La “mémoire” de ChatGPT n’est pas dans le modèle — c’est une liste de messages que l’application renvoie à chaque appel. Quand vous cliquez “Nouvelle conversation”, cette liste est vidée.
+
+
+
+
+Avant d’écrire la moindre ligne : Comment feriez-vous, en Python pur, pour qu’un programme “se souvienne” de ce qui a été dit lors des appels précédents à une fonction ? Décrivez la structure de données que vous utiliseriez.
+
+
+
+
+
+Les trois rôles de l’API Ollama : | Rôle | Qui parle | Quand l’utiliser | |——|———–|—————–| | "system" | Personne — c’est vous, le développeur | Instructions permanentes données au modèle (personnalité, règles, format) | | "user" | L’humain qui utilise le programme | Ce que l’utilisateur vient de taper | | "assistant" | Le modèle lui-même | Ce que le modèle a répondu lors d’un tour précédent |
+
+Ces trois rôles sont identiques sur OpenAI, Anthropic et Ollama — c’est un standard de fait.
+
