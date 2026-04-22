@@ -228,7 +228,7 @@ Ces trois rôles sont identiques sur OpenAI, Anthropic et Ollama — c’est un 
 **Créez assistant.py :**
 
 On crée un dossier nomé ia
-
+```py
 import requests
 
 # Configuration
@@ -280,7 +280,7 @@ while True:
     except Exception as e:
         print(f"\nErreur : {e}")
         break
-
+```
 
 
 
@@ -337,12 +337,12 @@ Ca a marché
 
 **Ensuite, ajoutez cette ligne dans la boucle et relancez :**
 
-print(f"  [DEBUG] Historique : {len(messages)} messages en mémoire")
+     print(f"  [DEBUG] Historique : {len(messages)} messages en mémoire")
 
 Observez le compteur croître à chaque échange.
 
 
-
+```py
 import requests
 
 # Configuration
@@ -393,7 +393,7 @@ while True:
     except Exception as e:
         print(f"\nErreur : {e}")
         break
-
+```
 
 **Ce que tu viens de construire**
 
