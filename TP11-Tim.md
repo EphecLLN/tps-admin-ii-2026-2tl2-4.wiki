@@ -402,4 +402,7 @@ Ajoutez print(messages) juste avant l’appel API. Ce que vous voyez s’affiche
 <img width="996" height="378" alt="image" src="https://github.com/user-attachments/assets/349675de-1999-4b54-90d4-d0c63c72f519" />
 
 
+## **Questions de réflexion**
 
+Le compteur de messages augmente indéfiniment. Que se passe-t-il quand la liste dépasse la fenêtre de contexte du modèle ? Quelles stratégies permettraient de limiter la taille sans perdre les informations importantes ?
+Imaginez que la conversation dure 2 heures et contient 200 échanges. L’utilisateur pose une question sur quelque chose dit au début. Renvoyer les 200 messages entiers est coûteux — comment feriez-vous pour ne renvoyer que les messages pertinents pour la question en cours ? Quel mécanisme vous permettrait de mesurer cette pertinence ?
