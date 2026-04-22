@@ -555,8 +555,8 @@ Le modèle a dit “GET_TIME”, votre code a lu l’horloge et lui a renvoyé l
 
 ## **Questions de réflexion**
 
-Demandez l’heure 5 fois avec l’approche 3a (string matching), puis 5 fois avec 3b (JSON). Comparez la fiabilité. Qu’est-ce que ça implique pour un système en production où l’agent gère des actions critiques comme un virement bancaire ou un envoi d’email ?
-Les LLMs récents (GPT-4o, Claude 3.5) supportent le “function calling natif” : au lieu de produire du JSON à parser, ils retournent directement un objet structuré {function: "get_time", arguments: {}} que le SDK intercepte automatiquement. Quel est l’avantage de cette approche sur ce que vous venez de coder manuellement ?
+**Demandez l’heure 5 fois avec l’approche 3a (string matching), puis 5 fois avec 3b (JSON). Comparez la fiabilité. Qu’est-ce que ça implique pour un système en production où l’agent gère des actions critiques comme un virement bancaire ou un envoi d’email ?**
+**Les LLMs récents (GPT-4o, Claude 3.5) supportent le “function calling natif” : au lieu de produire du JSON à parser, ils retournent directement un objet structuré {function: "get_time", arguments: {}} que le SDK intercepte automatiquement. Quel est l’avantage de cette approche sur ce que vous venez de coder manuellement ?**
 
 3a (string matching) : 
 - peu fiable
@@ -567,4 +567,170 @@ Les LLMs récents (GPT-4o, Claude 3.5) supportent le “function calling natif�
 - peut être mal formé
 
 <img width="1255" height="441" alt="image" src="https://github.com/user-attachments/assets/daf1c08a-85a2-4aee-a1b1-a27a8dcc3da8" />
+
+
+
+
+
+
+## **Étape 4 : RAG par grep**
+
+**Avant de coder**
+
+RAG signifie Retrieval-Augmented Generation. Derrière ce nom, une idée simple : chercher une information dans une source externe, et la coller dans le prompt avant que le LLM réponde. Pas de magie vectorielle requise — un simple grep suffit pour commencer. La sophistication vient après, quand les requêtes deviennent sémantiques.
+
+**Avant d’écrire le code : Si vous deviez implémenter “chercher un client par nom dans un fichier CSV” en bash pur, comment feriez-vous ? La version Python que vous allez écrire est exactement équivalente.**
+
+Pour implémenter cette recherche en bash, j'utiliserais la commande : 
+
+     grep -i "nom_du_client" clients.csv 
+
+pour extraire les lignes correspondantes sans tenir compte de la casse.
+Cette méthode permet de filtrer rapidement les données textuelles brutes pour ne conserver que les informations pertinentes.
+Le résultat de cette commande serait ensuite injecté directement dans le prompt du LLM pour lui donner le contexte nécessaire à sa réponse.
+
+
+**1. Créez clients.csv :**
+
+     nano clients.csv
+
+     1,Jean Dupont,Premium,Paris
+     2,Alice Martin,Standard,Lyon
+     3,Bob Lee,Premium,Marseille
+     4,Sophie Renard,Standard,Bordeaux
+     5,Marc Girard,Enterprise,Paris
+
+
+
+**Dans assistant.py**
+
+**2. Mettez à jour le System Prompt :**
+
+**3. Ajoutez le cas SEARCH_CLIENT dans votre bloc de traitement :**
+
+
+     import requests
+     import json
+     import datetime
+
+     # Configuration
+     OLLAMA_URL = "http://localhost:11434/api/chat"
+     MODEL = "qwen2.5:1.5b"
+
+     # Initialisation avec le System Prompt mis à jour pour le CRM
+     messages = [
+         {
+             "role": "system", 
+             "content": """Tu es un assistant CRM. Pour CHAQUE message, réponds UNIQUEMENT en JSON valide.
+     Format si l'utilisateur veut l'heure              : {"action": "GET_TIME"}
+     Format si l'utilisateur parle d'un client         : {"action": "SEARCH_CLIENT", "nom": "nom ou mot-clé"}
+     Format pour toute autre réponse                   : {"action": "RESPOND", "message": "ta réponse"}"""
+         }
+     ]
+
+     print("=== Agent IA CRM (RAG par grep) Démarré ===")
+
+     while True:
+         user_input = input("\nVous: ")
+         if user_input.lower() in ['quit', 'exit']:
+             break
+
+         messages.append({"role": "user", "content": user_input})
+
+         payload = {"model": MODEL, "messages": messages, "stream": False, "format": "json"}
+    
+         try:
+             response = requests.post(OLLAMA_URL, json=payload).json()
+             raw_reply = response["message"]["content"]
+             messages.append({"role": "assistant", "content": raw_reply})
+
+             data = json.loads(raw_reply)
+
+            # CAS 1 : L'HEURE
+             if data["action"] == "GET_TIME":
+                 heure = datetime.datetime.now().strftime("%H:%M:%S")
+                 print(f"  [OUTIL] Heure → {heure}")
+                 messages.append({"role": "user", "content": f"[SYSTÈME] Heure : {heure}. Formule ta réponse en JSON."})
+            
+                 res_heure = requests.post(OLLAMA_URL, json={"model": MODEL, "messages": messages, "stream": False, "format": "json"}).json()
+                 final_heure = json.loads(res_heure["message"]["content"])
+                 messages.append({"role": "assistant", "content": res_heure["message"]["content"]})
+                 print(f"\nAgent: {final_heure.get('message', final_heure)}")
+
+             # CAS 2 : RECHERCHE CLIENT (RAG)
+             elif data["action"] == "SEARCH_CLIENT":
+                 nom_recherche = data.get("nom", "")
+                 print(f"  [OUTIL] Recherche de '{nom_recherche}' dans clients.csv...")
+
+                 # Simulation d'un grep en Python
+                 resultat = "Client non trouvé."
+                 with open("clients.csv", "r") as f:
+                     lignes_trouvees = []
+                     for ligne in f:
+                         if nom_recherche.lower() in ligne.lower():
+                             lignes_trouvees.append(ligne.strip())
+                
+                     if lignes_trouvees:
+                         resultat = " | ".join(lignes_trouvees)
+
+                 # 🎯 COMPLÉTÉ (5) : Injection du contexte (Augmentation)
+                 # L'objectif est de donner la donnée brute au LLM pour qu'il l'interprète.
+                 messages.append({
+                     "role": "user",
+                     "content": f"[SYSTÈME - Résultat RAG] Infos trouvées : {resultat}. Formule ta réponse finale en JSON."
+                 })
+
+                 res_rag = requests.post(OLLAMA_URL, json={"model": MODEL, "messages": messages, "stream": False, "format": "json"}).json()
+                 final_rag = json.loads(res_rag["message"]["content"])
+                 messages.append({"role": "assistant", "content": res_rag["message"]["content"]})
+                 print(f"\nAgent: {final_rag.get('message', final_rag)}")
+
+             # CAS 3 : RÉPONSE SIMPLE
+             elif data["action"] == "RESPOND":
+                 print(f"\nAgent: {data['message']}")
+
+         except Exception as e:
+             print(f"  [⚠️ ERREUR] : {e} | Réponse brute : {raw_reply}")
+
+
+
+
+
+**Test : Dites “Donne-moi les infos sur Bob Lee.” Puis “Qui sont les clients Premium ?”**
+
+**Ca a marché**
+
+<img width="1403" height="217" alt="image" src="https://github.com/user-attachments/assets/81fd4b60-7615-4282-bc4f-da87376b6da4" />
+
+
+**Ce que tu viens de construire**
+
+L’agent vient de chercher dans un fichier et de reformuler la réponse en langage naturel. C’est le principe de base de tous les assistants CRM ou support IA. La différence avec les systèmes de prod : ils utilisent une base vectorielle au lieu du grep, pour gérer les requêtes sémantiques du type “le client premium de la capitale”.
+
+
+
+
+
+
+**Testez ces trois questions et notez si l’agent trouve le bon client : “Infos sur Bob Lee” / “le client VIP de Marseille” / “le client haut de gamme du Sud”. Lesquelles fonctionnent ? Pourquoi les autres échouent-elles ? Quel type de système permettrait de comprendre que “VIP” et “Premium” désignent la même chose, ou que “le Sud” peut correspondre à Marseille ?**
+
+Ce qui fonctionne : Seul "Infos sur Bob Lee" fonctionne.
+
+<img width="1131" height="415" alt="image" src="https://github.com/user-attachments/assets/6cd96285-f9ee-487b-a176-5707cbf65750" />
+
+
+Les autres échouent car le script utilise un grep Python qui cherche une correspondance de caractères exacte. Dans le fichier CSV, le mot "VIP" n'existe pas (c'est écrit "Premium") et le mot "Sud" n'existe pas non plus (c'est écrit "Marseille"). Le grep ne comprend pas le sens des mots, il ne voit que des suites de lettres.
+
+Il faudrait utiliser la recherche sémantique basée sur des Embeddings. Ce système transforme les mots en vecteurs mathématiques. Dans cet espace, les concepts "VIP" et "Premium" sont proches, ce qui permet à l'IA de faire le lien même si les mots sont différents.
+
+
+
+
+**Notre grep parcourt le fichier ligne par ligne. Si la base fait 500 000 clients, combien de lignes faut-il lire en moyenne avant de trouver ? Comment les bases de données résolvent-elles ce problème d’ordinaire — et pourquoi cette solution classique ne suffit pas quand la requête est “le client sympa de Lyon” ?**
+
+Il faut lire en moyenne la moitié du fichier, soit 250 000 lignes. C'est inefficace et lent pour de gros volumes.
+
+Solution utiliser des Index. 
+
+L'index ne suffit pas car il ne sait pas traiter des qualificatifs comme "sympa". Le mot "sympa" n'est pas une donnée structurée ; il peut se cacher dans un commentaire client ("accueil chaleureux"). Pour trouver cela, il faut une Base de données Vectorielle capable de chercher par intention ou par contexte plutôt que par mot-clé fixe.
 
