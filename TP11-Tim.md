@@ -425,7 +425,7 @@ Modifiez le System Prompt et ajoutez la gestion d’outil dans assistant.py :
 
 **Dans assistant.py**
 
-
+```py
 import requests
 import datetime
 
@@ -474,6 +474,7 @@ while True:
         # Si le modèle a raté le mot-clé exact, on tombe ici
         messages.append({"role": "assistant", "content": bot_reply})
         print(f"\nAgent (Raté) : {bot_reply}")
+```
 
 **Demandez l’heure 3 fois de suite. Notez les sorties brutes du modèle avant le if. Sont-elles identiques ?**
 
@@ -483,7 +484,7 @@ while True:
 
 ## **3b — La solution : forcer une sortie JSON**
 
-
+```py
 import requests
 import json
 import datetime
@@ -538,7 +539,7 @@ while True:
 
     except (json.JSONDecodeError, KeyError) as e:
         print(f"  [⚠️ ERREUR] Réponse non-JSON ou format invalide : {raw_reply}")
-
+```
 
 
 
