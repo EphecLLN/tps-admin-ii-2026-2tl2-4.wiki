@@ -211,11 +211,9 @@ Un LLM est amnésique par conception. Chaque appel API repart de zéro — le mo
 
 
 
-Avant d’écrire la moindre ligne : Comment feriez-vous, en Python pur, pour qu’un programme “se souvienne” de ce qui a été dit lors des appels précédents à une fonction ? Décrivez la structure de données que vous utiliseriez.  
+**Avant d’écrire la moindre ligne : Comment feriez-vous, en Python pur, pour qu’un programme “se souvienne” de ce qui a été dit lors des appels précédents à une fonction ? Décrivez la structure de données que vous utiliseriez. ** 
 
 Pour qu'un program se souvienne de ce qui a été dit précédement, on peut stoquer les information dans un objet comme les utilisateur, le contexte et le résumer. cela permet de donner les information des ancienne discutions.
-
-
 
 
 
@@ -223,4 +221,113 @@ Pour qu'un program se souvienne de ce qui a été dit précédement, on peut sto
 Les trois rôles de l’API Ollama : | Rôle | Qui parle | Quand l’utiliser | |——|———–|—————–| | "system" | Personne — c’est vous, le développeur | Instructions permanentes données au modèle (personnalité, règles, format) | | "user" | L’humain qui utilise le programme | Ce que l’utilisateur vient de taper | | "assistant" | Le modèle lui-même | Ce que le modèle a répondu lors d’un tour précédent |
 
 Ces trois rôles sont identiques sur OpenAI, Anthropic et Ollama — c’est un standard de fait.
+
+
+
+
+**Créez assistant.py :**
+
+
+
+        import requests
+
+        # Configuration de l'accès à Ollama
+        OLLAMA_URL = "http://localhost:11434/api/chat"
+        MODEL = "qwen2.5:1.5b"
+
+        # Initialisation de la mémoire (la liste de messages)
+        # On commence par le rôle "system" pour définir le comportement de l'IA
+        messages = [
+            {
+                "role": "system", 
+                "content": "Tu es un assistant technique concis. Réponds en 2 phrases maximum."
+            }
+        ]
+
+        print("=== Assistant IA Démarré (tapez 'quit' pour quitter) ===")
+
+        while True:
+            # 1. Récupérer la saisie de l'utilisateur
+            user_input = input("\nVous: ")
+    
+            # Condition de sortie
+            if user_input.lower() in ['quit', 'exit']:
+                print("Fermeture de l'assistant...")
+                break
+
+            # 🎯 COMPLÉTÉ (2) : On ajoute le message de l'utilisateur à l'historique
+            # Le rôle "user" indique que c'est l'humain qui parle
+            messages.append({"role": "user", "content": user_input})
+
+            # Préparation de la requête pour l'API
+            payload = {
+                "model": MODEL, 
+                "messages": messages, 
+                "stream": False
+            }
+
+            try:
+                # Envoi de la requête POST à Ollama
+                response = requests.post(OLLAMA_URL, json=payload)
+                response.raise_for_status() # Vérifie si la requête a réussi
+        
+                # Extraction de la réponse du JSON
+                result = response.json()
+                bot_reply = result["message"]["content"]
+        
+                # Affichage de la réponse de l'IA
+                print(f"\nAgent: {bot_reply}")
+
+                # 🎯 COMPLÉTÉ (3) : On ajoute la réponse de l'IA à l'historique
+                # Le rôle "assistant" permet au modèle de se souvenir de ce qu'il a dit
+                messages.append({"role": "assistant", "content": bot_reply})
+        
+            except Exception as e:
+                print(f"\nErreur de connexion : {e}")
+                print("Assurez-vous que le conteneur Ollama est bien démarré.")
+
+
+
+
+
+
+**Les deux append ont la même structure : {"role": ..., "content": ...}.**
+
+**Pour (2) : qui parle à ce moment-là ? **
+
+C'est l'humain (l'utilisateur du programme).
+
+
+**L’humain. Quel rôle lui correspond dans le tableau ci-dessus ? **
+
+Le rôle "user"
+
+
+
+**Et content, c’est quoi exactement ?**
+
+C'est la variable user_input. Elle contient le texte brut que tu as tapé dans ton terminal juste après le prompt Vous:
+
+
+
+**Pour (3) : qui vient de parler ?**
+
+**Qui vient de parler ?**
+
+C'est le modèle (le LLM qwen2.5).
+
+
+
+**Quel rôle lui correspond ? **
+
+Le rôle "assistant".
+
+
+
+
+**Test :** 
+
+Dites “Je m’appelle Alice”, puis “Comment je m’appelle ?”. L’agent doit s’en souvenir.
+
+
 
