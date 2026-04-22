@@ -53,6 +53,8 @@ Il n'est actuellement connecté qu'au réseau frontend.
 
 ## **Fichier 2 : nginx/default.conf**
 
+     cd ~/tps-admin-ii-2026-2tl2-4/projet-ngnix/nginx
+
 Le chemin (root) et le passage du script (SCRIPT_FILENAME) sont mal configurés.
 
 
