@@ -56,7 +56,7 @@ Il n'est actuellement connecté qu'au réseau frontend.
 Le chemin (root) et le passage du script (SCRIPT_FILENAME) sont mal configurés.
 
 
-**4. Procédure de remise en route**
+## **4. Procédure de remise en route**
 
 Une fois les fichiers modifiés, suivez ces étapes pour appliquer les changements :
 
