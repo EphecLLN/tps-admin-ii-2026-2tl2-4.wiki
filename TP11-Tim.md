@@ -558,7 +558,13 @@ Le modèle a dit “GET_TIME”, votre code a lu l’horloge et lui a renvoyé l
 Demandez l’heure 5 fois avec l’approche 3a (string matching), puis 5 fois avec 3b (JSON). Comparez la fiabilité. Qu’est-ce que ça implique pour un système en production où l’agent gère des actions critiques comme un virement bancaire ou un envoi d’email ?
 Les LLMs récents (GPT-4o, Claude 3.5) supportent le “function calling natif” : au lieu de produire du JSON à parser, ils retournent directement un objet structuré {function: "get_time", arguments: {}} que le SDK intercepte automatiquement. Quel est l’avantage de cette approche sur ce que vous venez de coder manuellement ?
 
+3a (string matching) : 
+- peu fiable
+- dépend de texte
 
+3b (JSON) : 
+- structuré
+- peut être mal formé
 
 <img width="1255" height="441" alt="image" src="https://github.com/user-attachments/assets/daf1c08a-85a2-4aee-a1b1-a27a8dcc3da8" />
 
