@@ -468,3 +468,83 @@ while True:
         print(f"\nAgent (Raté) : {bot_reply}")
 
 **Demandez l’heure 3 fois de suite. Notez les sorties brutes du modèle avant le if. Sont-elles identiques ?**
+
+
+<img width="1046" height="615" alt="image" src="https://github.com/user-attachments/assets/93bc0045-b197-4783-bb4c-301d809d62a2" />
+
+
+## **3b — La solution : forcer une sortie JSON**
+
+
+import requests
+import json
+import datetime
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
+
+messages = [
+    {"role": "system", "content": """Tu es un assistant. Pour CHAQUE message, réponds UNIQUEMENT en JSON valide, rien d'autre.
+Format si l'utilisateur veut l'heure : {"action": "GET_TIME"}
+Format pour toute autre réponse   : {"action": "RESPOND", "message": "ta réponse ici"}"""}]
+
+print("=== Agent IA en mode JSON (Étape 3b) ===")
+
+while True:
+    user_input = input("\nVous: ")
+    if user_input.lower() in ['quit', 'exit']:
+        break
+
+    messages.append({"role": "user", "content": user_input})
+
+    # "format": "json" force Ollama à produire du JSON syntaxiquement valide
+    payload = {"model": MODEL, "messages": messages, "stream": False, "format": "json"}
+    
+    try:
+        response = requests.post(OLLAMA_URL, json=payload).json()
+        raw_reply = response["message"]["content"]
+        messages.append({"role": "assistant", "content": raw_reply})
+
+        # --- DÉBUT DU BLOC À COMPLÉTER (4) ---
+        data = json.loads(raw_reply) # On transforme le texte JSON en dictionnaire Python
+
+        if data["action"] == "GET_TIME":
+            import datetime
+            heure = datetime.datetime.now().strftime("%H:%M:%S")
+            print(f"  [OUTIL] Heure système → {heure}")
+            
+            # On réinjecte la donnée réelle pour que l'IA puisse conclure
+            messages.append({"role": "user", "content": f"[SYSTÈME] Heure : {heure}. Formule ta réponse en JSON."})
+            
+            response2 = requests.post(OLLAMA_URL, json={"model": MODEL, "messages": messages, "stream": False, "format": "json"}).json()
+            final_data = json.loads(response2["message"]["content"])
+            
+            # On enregistre la réponse finale dans l'historique
+            messages.append({"role": "assistant", "content": response2["message"]["content"]})
+            print(f"\nAgent: {final_data.get('message', final_data)}")
+
+        elif data["action"] == "RESPOND":
+            # On affiche simplement le message prévu par l'IA
+            print(f"\nAgent: {data['message']}")
+        # --- FIN DU BLOC À COMPLÉTER (4) ---
+
+    except (json.JSONDecodeError, KeyError) as e:
+        print(f"  [⚠️ ERREUR] Réponse non-JSON ou format invalide : {raw_reply}")
+
+
+
+
+**Ce que tu viens de construire**
+
+Le modèle a dit “GET_TIME”, votre code a lu l’horloge et lui a renvoyé le résultat. Le LLM produit du texte, votre code agit. C’est le principe de base de tous les agents IA : assistants vocaux, agents de code, automates CRM.
+
+
+
+
+
+
+
+## **Questions de réflexion**
+
+Demandez l’heure 5 fois avec l’approche 3a (string matching), puis 5 fois avec 3b (JSON). Comparez la fiabilité. Qu’est-ce que ça implique pour un système en production où l’agent gère des actions critiques comme un virement bancaire ou un envoi d’email ?
+Les LLMs récents (GPT-4o, Claude 3.5) supportent le “function calling natif” : au lieu de produire du JSON à parser, ils retournent directement un objet structuré {function: "get_time", arguments: {}} que le SDK intercepte automatiquement. Quel est l’avantage de cette approche sur ce que vous venez de coder manuellement ?
