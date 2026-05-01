@@ -42,7 +42,11 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 *Analysez ces flux sous l'angle de la sécurité.*
 
 - *Quels flux sont nécessaires et pourquoi ?*
+
+
 - *Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?*
+
+
 - *Comment assurez-vous l'intégrité et la confidentialité de ces flux ?*
 
 ---
