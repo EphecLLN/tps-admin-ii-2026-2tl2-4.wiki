@@ -7,7 +7,11 @@
 ### Déclaration d'usage de l'IA
 
 Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (nom de l'outil et type d'usage).  Si un outil a été utilisé pour généré du texte, ce texte doit être explicitement identifié, et le prompt/conversation doit être référencé (ex : lien vers une page wiki contentant les échénages avec le chatbot).
+**Modele d'IA :**
+- Chat GPT
+- Gemini
 
+**Utilisation :**
 - Vérification d'orthographe.
 - Aide pour trouver des mot clés pour certaines réponsse.
 - Aide pour la réalisation de tableau en markdown
