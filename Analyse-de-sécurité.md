@@ -49,27 +49,6 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 | ...              | ...                  | ...       | ...      | ...             | ...                      |
 
 
-
-<html>
-<body>
-<!--StartFragment--><html><head></head><body>
-Source | Destination | Protocole | Port | Sens | Justification
--- | -- | -- | -- | -- | --
-Client Web | Reverse Proxy | HTTPS | 443 | Entrant | Accès utilisateur sécurisé
-Reverse Proxy | Front-end | HTTP | 80 | Interne | Distribution du trafic
-Front-end | API Auth | HTTP | 8080 | Interne | Authentification
-Front-end | API Toys | HTTP | 8080 | Interne | Catalogue
-API Toys | MySQL | TCP | 3306 | Interne | Accès DB
-API Auth | MySQL | TCP | 3306 | Interne | Auth users
-API Heavy | RabbitMQ | TCP | 5672 | Interne | File de tâches
-Worker | RabbitMQ | TCP | 5672 | Interne | Consommation
-Worker | Redis | TCP | 6379 | Interne | Cache
-API | Redis | TCP | 6379 | Interne | Optimisation
-
-</body></html><!--EndFragment-->
-</body>
-</html>
-
 ### 2.4. Analyse  des Flux
 
 *Analysez ces flux sous l'angle de la sécurité.*
