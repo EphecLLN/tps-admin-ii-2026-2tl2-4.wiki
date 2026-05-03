@@ -122,7 +122,20 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 
 ## 4. Monitoring et maintenance
 
-*Quels outils et processus seront utilisés pour surveiller l'infrastructure ? Comment être prévenus en cas de problème? Comment s'assurer que les contre-mesures sont toujours fonctionnelles ?*
+**Quels outils et processus seront utilisés pour surveiller l'infrastructure ?**
+
+Pour surveiller l’infrastructure Docker on peut utiliser Prometheus pour récolter les données comme l’utilisation de la ram etc. Et avec Grafan on peut afficher les données sous forme de graphique . Nous pourrions aussi utiliser cAdvisor qui est un outil développer par google qui s’adapte sur docker pour analyser l’utilisation des ressources.
+
+
+
+**Comment être prévenus en cas de problème?**
+
+Pour être prévenu en cas de problème, on peut configurer Prometheus avec des règles qui permettent, s’il y a un pb sur un serveur d’envoyer une notification par mail aux admin.
+
+
+**Comment s'assurer que les contre-mesures sont toujours fonctionnelles ?**
+
+Pour s’assurer que les contres mesure soit toujours fonctionnelles ont peut faire des « stress test » avec Locust pour simuler plusieurs utilisateurs en même temps qui accède au même site. Cela permet de vérifier que le swarm effectue bien son travail de répartition. Ont peu aussi consulter régulièrement les logs du reverse proxy. Enfin on peut aussi crée des sauvegardes et la restaure une fois par mois pour être sur qu’elle fonctionne
 
 ---
 
