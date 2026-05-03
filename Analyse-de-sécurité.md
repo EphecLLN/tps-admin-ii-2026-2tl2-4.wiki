@@ -180,8 +180,15 @@ Pour s’assurer que les contres mesure soit toujours fonctionnelles ont peut fa
 
 ### 5.1. Plan de Continuité d'Activité (BCP)
 
-*Comment l'entreprise maintient-elle ses opérations en cas de perturbations ?*
+**Comment l'entreprise maintient-elle ses opérations en cas de perturbations ?**
 
+L’entreprise maintien son services en ligne de vente en cas de perturbation avec plusieurs méthodes :
+
+La haute disponibilité qui est compoosé de 3 serveurs, qui ont pour effet que si un serveur tombe en panne, les autres prennent le relais. 
+
+Le reverse proxy permet quant à lui de repartir les clients sur les diffèrent serveur pour ne pas encombrer un serveur en particulier. 
+
+Enfin la base de données redémarre automatiquement en cas de pb sans perdre les données.
 
 
 
