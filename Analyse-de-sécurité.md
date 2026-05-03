@@ -28,7 +28,7 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 
 Nous avons choisit d’utiliser la segmentation avec le réseau interne de docker qui permet d’isoler les conteneurs. L’application est découpée selon diffèrent rôle : back-end, front-end.
 
-Le vps est configuré avec 3 manager. le manager 1 avec l ip 91.134.138.162 puis les deux autres vps servent de réplication manager 2 91.134.137.17 et manager 3 avec 91.134.137.241. Le but est de repartir le trafic entre les vps, et d’avoir toujours un vps actif si l’un deux tombe en panne, c’est le principe de haute disponibilité.
+Le swarm est configuré avec 3 manager (3vps). le manager 1 avec l ip 91.134.138.162 puis les deux autres vps servent de réplication manager 2 91.134.137.17 et manager 3 avec 91.134.137.241. Le but est de repartir le trafic entre les vps, et d’avoir toujours un vps actif si l’un deux tombe en panne, c’est le principe de haute disponibilité.
 
 Pour la sécurité, nous avons utilisé le par feu UFW par défaut qui permet de tout bloquer depuis l’extérieur sauf le port 80 que nous utilisons pour le web. Cela permet que la abse de données ne soit jamais exposé sur internet.
 
