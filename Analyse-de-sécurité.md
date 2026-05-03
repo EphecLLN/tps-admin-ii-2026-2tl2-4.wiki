@@ -10,6 +10,7 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 **Modele d'IA :**
 - Chat GPT
 - Gemini
+- Reverso
 
 **Utilisation :**
 - Vérification d'orthographe.
