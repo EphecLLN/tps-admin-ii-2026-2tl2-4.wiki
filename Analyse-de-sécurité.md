@@ -163,9 +163,13 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 
 | #   | Bien            | Vulnérabilité                             | Menace                    | Probabilité | Impact                                         | Estimation du risque | Contre-mesure                                                 |
 | --- | --------------- | ----------------------------------------- | ------------------------- | ----------- | ---------------------------------------------- | -------------------- | ------------------------------------------------------------- |
-| 1   | Base de données | Défaillance du système de stockage        | Perte de données          | Moyenne     | Fort                                           | Elevé                | Backup hors site                                              |
+| 1   | Base de données | Défaillance du système de stockage        | Perte de données          | Moyenne     | Fort                                           | Elevé                | Mise en place de Backup                                              |
 | 2   | Base de données | Entrées utilisateurs non validées         | Injections SQL            | Moyen       | Faible (pas d'information critique dans la DB) | Moyen                | Sécurisation des champs d'input                               |
-| 3   | Serveur         | Accès non limité depuis le réseau interne | Intrusion dans le système | moyenne     | Fort                                           | Elevé                | Sécurisation des accès administrateur et ségrégation en VLANs |
+| 3   | Serveur         | Accès non limité depuis le réseau interne | Intrusion dans le système | moyenne     | Fort                                           | Elevé                | Sécurisation des VPS et isolation des services |
+| 4 | Serveur | Perte d'une machine hote | Plus d'accès au VPS manager | moyenne | Faible (container "autonome") | Faible | Donner l'acces de tout les VPS à tout le groupe |
+| 5 | Serveur | Attaque par déni de service | Déni de service | Faible | Faible (OVH protège nos VPS) | Faible | Augmenter les réplicas des nos container et ajouter des managers |
+| 6 | Serveur | Erreur humaine | Perte de l'infrastructure | Faible | Elevé | Moyenne | Mise en place de ficher / scripts de configurations pour tout rétablir rapidement |
+
 
 
 
