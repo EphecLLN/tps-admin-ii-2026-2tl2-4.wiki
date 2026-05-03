@@ -73,45 +73,49 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 
 ### 2.4. Analyse  des Flux
 
-*Analysez ces flux sous l'angle de la sécurité.*
+**Analysez ces flux sous l'angle de la sécurité.**
 
-- *Quels flux sont nécessaires et pourquoi ?*
+- **Quels flux sont nécessaires et pourquoi ?**
 
 Les flux de communication dans l’architecture sont essentiels au bon fonctionnement du système.
-* HTTPS : 
+** HTTPS :** 
 Le flux HTTPS est obligatoire car il représente l’entrée principale des utilisateurs vers l’application. Il permet l’accès sécurisé au site web via Internet , Il protège les données sensibles (login, commandes) .
 
-* Flux Front-end → APIs : 
+**Flux Front-end → APIs :**
 Ces flux sont nécessaires car ils assurent la logique métier de l’application.
 
-* APIs ↔ Base de données (MySQL) : 
+**APIs ↔ Base de données (MySQL) :** 
 il permet de stocker les utilisateurs.
 
-*  API / Worker ↔ RabbitMQ : 
+**API / Worker ↔ RabbitMQ :**
  ce flux permet  d’éviter de bloquer l’application , d’améliorer la performance , de gérer des traitements lourds en arrière-plan.
 
-*  APIs / Frontend ↔ Redis : 
+**APIs / Frontend ↔ Redis :** 
 Ce flux améliore fortement les performances du système.
 
 
-- *Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?*
+- **Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?**
 
 Afin de réduire la surface d’attaque, plusieurs flux ont été volontairement bloqués :
 
-* Accès direct Internet → MySQL : 
+**Accès direct Internet → MySQL :** 
+
 Comme MySQL contient des données sensibles ,aucun accès externe n’est autorisé pour éviter les fuites de données ou attaques directes.
 
-* Accès direct Internet → Redis : 
+**Accès direct Internet → Redis**
+
  pour éviter la lecture ou modification de données temporaires critiques.
 
-* Accès direct Internet → RabbitMQ : 
+**Accès direct Internet → RabbitMQ :**
+ 
 pour empêcher l’envoi de messages malveillants.
 
-* Accès direct Internet → APIs internes :
+**Accès direct Internet → APIs internes :**
+
  pour centraliser le contrôle et filtrer les requêtes.
 
 
-- *Comment assurez-vous l'intégrité et la confidentialité de ces flux ?*
+- **Comment assurez-vous l'intégrité et la confidentialité de ces flux ?**
 
 La sécurité des flux repose sur plusieurs mécanismes complémentaires :
 
