@@ -88,11 +88,25 @@ API | Redis | TCP | 6379 | Interne | Optimisation
 
 ### 3.1. Identification des Biens
 
-*Listez les actifs critiques de l'infrastructure WoodyToys (serveurs, bases de données, données utilisateurs, code source, etc.), et expliquez brièvement en quoi ils sont importants à protéger*
+**Listez les actifs critiques de l'infrastructure WoodyToys (serveurs, bases de données, données utilisateurs, code source, etc.), et expliquez brièvement en quoi ils sont importants à protéger**
 
-- **Actif 1 :** [Nom/Description]
-- **Actif 2 :** [Nom/Description]
-- ...
+
+**Actif 1 : La base de données** 
+
+Le conteneur db stocke les informations des clients et le catalogue des jouet wooditoy. C’est un point critique car les données ne doivent pas être volé lors d’une fuite de données.
+
+
+**Actif 2 : Les serveurs VPS**
+
+Il y a 3 machines vps, qui agissent comme 3 managers qui exécute docker avec les différents conteneurs repartis entre elles. Cela permet donc que si un vps est cassé que les autres prennent le relais automatiquement.
+
+
+**Actif 3 : Le nom de domaine http://www.l2-4.ephec-ti.be**
+
+Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile à retenir. Le risque et qu’un pirate prennent le control de nom de domaine et le redirige vers un autre site.
+
+
+
 
 ### 3.2. Analyse de risques
 
