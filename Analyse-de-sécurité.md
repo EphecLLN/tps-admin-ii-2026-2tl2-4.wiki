@@ -24,7 +24,7 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 
 ### 1.2. Justification du schéma
 
-*Expliquez vos choix architecturaux. Pourquoi cette segmentation ? Pourquoi ces adresses IP ? Vous pouvez déjà faire le lien avec l'analyse de sécurité qui vient après.*
+**Expliquez vos choix architecturaux. Pourquoi cette segmentation ? Pourquoi ces adresses IP ? Vous pouvez déjà faire le lien avec l'analyse de sécurité qui vient après.**
 
 Nous avons choisit d’utiliser la segmentation avec le réseau interne de docker qui permet d’isoler les conteneurs. L’application est découpée selon diffèrent rôle : back-end, front-end.
 
