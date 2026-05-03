@@ -77,6 +77,13 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 
 - *Quels flux sont nécessaires et pourquoi ?*
 
+Les flux de communication dans l’architecture sont essentiels au bon fonctionnement du système.
+# HTTPS : Le flux HTTPS est obligatoire car il représente l’entrée principale des utilisateurs vers l’application. Il permet l’accès sécurisé au site web via Internet , Il protège les données sensibles (login, commandes) .
+Flux Front-end → APIs : Ces flux sont nécessaires car ils assurent la logique métier de l’application.
+APIs ↔ Base de données (MySQL) : il permet de stocker les utilisateurs.
+ API / Worker ↔ RabbitMQ : ce flux permet  d’éviter de bloquer l’application , d’améliorer la performance , de gérer des traitements lourds en arrière-plan.
+ APIs / Frontend ↔ Redis : Ce flux améliore fortement les performances du système.
+
 
 - *Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?*
 
