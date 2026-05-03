@@ -49,13 +49,6 @@ Pour la sécurité, nous avons utilisé le par feu UFW par défaut qui permet de
 *Listez et décrivez tous les flux de données qui circulent dans l'architecture. Vous pouvez pour cela utiliser un tableau tel que celui ci-dessous.  
 Une représentation des flux sous forme de flèches par dessus le schéma réseau est également nécessaire.*  
 
-| Source           | Destination          | Protocole | Port     | Sens            | Justification            |
-| :--------------- | :------------------- | :-------- | :------- | :-------------- | :----------------------- |
-| [Ex: Client Web] | [DMZ - Web Server]   | HTTPS     | 443/tcp  | Entrant         | Accès utilisateur public |
-| [Ex: Web Server] | [Zone Interne - App] | TCP       | 8080/tcp | Entrant/Sortant | Communication API        |
-| ...              | ...                  | ...       | ...      | ...             | ...                      |
-
-
 | Source        | Destination   | Protocole | Port | Sens    | Justification              |
 | ------------- | ------------- | --------- | ---- | ------- | -------------------------- |
 | Client Web    | Reverse Proxy | HTTPS     | 443  | Entrant | Accès utilisateur sécurisé |
