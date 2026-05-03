@@ -244,8 +244,19 @@ Enfin la base de données redémarre automatiquement en cas de pb sans perdre le
 
 *Comment restaurer l'application et les données après un incident majeur ?*
 
-- **Objectifs :**
-  - **RTO (Recovery Time Objective) : *valeur + justification*
-  - **RPO (Recovery Point Objective) : *valeur + justification*
-- **Stratégie de sauvegarde :**
-- **Procédure de reprise :** *Décrivez ce que vous feriez concrètement si l'application utilisée dans les TPs est victime d'une attaque.  Comment rétablir le service?*  
+- **Objectifs :
+  - **RTO (Recovery Time Objective) :  
+Le temps nécessaire pour tout rétablir devrait tourner dans les alentours de 15 / 30 minutes.  
+Grâce au Docker Swarm, le système devrait se rétablir tout seul grâce aux autres deux. Mais dans le cas d'un problème plus important, il est nécessaire de prévoir un peu plus de temps. Si le problème provient directement du swarm, il faudra alors une intervention humaine qui prendra plus de temps. 
+
+  - **RPO (Recovery Point Objective) : 
+24h me semble suffisant, étant donné que nous sommes dans une petite entreprise, nous pouvons donc nous permettre de ne pas faire de backup très souvent.
+
+- **Stratégie de sauvegarde :
+Nous mettons tous nos fichiers de configuration dans des wikis GitHub, ce qui nous permet de très facilement les remettre en place. En plus des fichiers de configuration, tout est sauvegardé dans notre repository, ce qui nous permet de pouvoir facilement apporter des modifications ou revenir à un état précédent depuis n'importe quel VPS.  
+Nous pouvons aussi faire des backups de la DB (toutes les 24h pour respecter le RPO)
+
+- **Procédure de reprise :
+La première chose à faire est d'identifier le problème pour l'isoler et éviter qu'il touche d'autres parties de l'infrastructure. Pour trouver la source de l'attaque, nous pouvons regarder les logs.  
+Une fois la menace isolée, nous pouvons regarder l'état des sauvegardes pour relancer le tout et récupérer les sauvegardes.  
+Ensuite, nous devons vérifier que tout a bien retrouvé son état d'origine et que le même problème ne risque plus d'arriver.
