@@ -10,6 +10,7 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 
 - Vérification d'orthographe.
 - Aide pour trouver des mot clés pour certaines réponsse.
+- Aide pour la réalisation de tableau en markdown
 ---
 
 ## 1.  Présentation de l'infrastructure sécurisée
