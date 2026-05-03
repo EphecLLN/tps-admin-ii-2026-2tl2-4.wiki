@@ -26,6 +26,8 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 - *Les adresses IP et les ports.  Pour ces derniers, représentez également ceux qui sont publiés sur l'Internet.  
 
 
+<img width="1327" height="119" alt="image" src="https://github.com/user-attachments/assets/0099f1ca-2bf9-409c-8328-63eb2f32c843" />
+
 
 
 
