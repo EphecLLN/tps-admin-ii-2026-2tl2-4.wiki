@@ -8,6 +8,8 @@
 
 Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (nom de l'outil et type d'usage).  Si un outil a été utilisé pour généré du texte, ce texte doit être explicitement identifié, et le prompt/conversation doit être référencé (ex : lien vers une page wiki contentant les échénages avec le chatbot).
 
+- Vérification d'orthographe.
+- Aide pour trouver des mot clés pour certaines réponsse.
 ---
 
 ## 1.  Présentation de l'infrastructure sécurisée
@@ -22,6 +24,10 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 - *Les liens réseaux ad-hoc.*
 - *Les adresses IP et les ports.  Pour ces derniers, représentez également ceux qui sont publiés sur l'Internet.  
 
+
+
+
+
 ### 1.2. Justification du schéma
 
 **Expliquez vos choix architecturaux. Pourquoi cette segmentation ? Pourquoi ces adresses IP ? Vous pouvez déjà faire le lien avec l'analyse de sécurité qui vient après.**
@@ -31,6 +37,7 @@ Nous avons choisit d’utiliser la segmentation avec le réseau interne de docke
 Le swarm est configuré avec 3 manager (3vps). le manager 1 avec l ip 91.134.138.162 puis les deux autres vps servent de réplication manager 2 91.134.137.17 et manager 3 avec 91.134.137.241. Le but est de repartir le trafic entre les vps, et d’avoir toujours un vps actif si l’un deux tombe en panne, c’est le principe de haute disponibilité.
 
 Pour la sécurité, nous avons utilisé le par feu UFW par défaut qui permet de tout bloquer depuis l’extérieur sauf le port 80 que nous utilisons pour le web. Cela permet que la abse de données ne soit jamais exposé sur internet.
+
 
 
 
@@ -62,6 +69,13 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 | Worker        | Redis         | TCP       | 6379 | Interne | Cache                      |
 | API           | Redis         | TCP       | 6379 | Interne | Optimisation               |
 
+
+
+
+
+
+
+
 ### 2.4. Analyse  des Flux
 
 *Analysez ces flux sous l'angle de la sécurité.*
@@ -75,6 +89,13 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 - *Comment assurez-vous l'intégrité et la confidentialité de ces flux ?*
 
 ---
+
+
+
+
+
+
+
 
 ## 3. Analyse de Sécurité
 
@@ -100,6 +121,10 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 
 
 
+
+
+
+
 ### 3.2. Analyse de risques
 
 *Pour chaque bien identifié, listez les vulnérabilités techniques et les menaces associées.  Evaluez ensuite le risque associé et proposez des contre-mesures adéquates.  Pour cela, complétez le tableau. N'hésitez pas à justifier vos choix en complément du tableau*.
@@ -109,6 +134,12 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 | 1   | Base de données | Défaillance du système de stockage        | Perte de données          | Moyenne     | Fort                                           | Elevé                | Backup hors site                                              |
 | 2   | Base de données | Entrées utilisateurs non validées         | Injections SQL            | Moyen       | Faible (pas d'information critique dans la DB) | Moyen                | Sécurisation des champs d'input                               |
 | 3   | Serveur         | Accès non limité depuis le réseau interne | Intrusion dans le système | moyenne     | Fort                                           | Elevé                | Sécurisation des accès administrateur et ségrégation en VLANs |
+
+
+
+
+
+
 
 ### 3.3.  Choix des contre-mesures et risques résiduels
 
@@ -120,12 +151,17 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 
 ---
 
+
+
+
+
+
+
 ## 4. Monitoring et maintenance
 
 **Quels outils et processus seront utilisés pour surveiller l'infrastructure ?**
 
 Pour surveiller l’infrastructure Docker on peut utiliser Prometheus pour récolter les données comme l’utilisation de la ram etc. Et avec Grafan on peut afficher les données sous forme de graphique . Nous pourrions aussi utiliser cAdvisor qui est un outil développer par google qui s’adapte sur docker pour analyser l’utilisation des ressources.
-
 
 
 **Comment être prévenus en cas de problème?**
@@ -139,11 +175,23 @@ Pour s’assurer que les contres mesure soit toujours fonctionnelles ont peut fa
 
 ---
 
+
+
+
+
+
+
+
 ## 5. Continuité d'Activité et Reprise (BCP / DRP)
 
 ### 5.1. Plan de Continuité d'Activité (BCP)
 
 *Comment l'entreprise maintient-elle ses opérations en cas de perturbations ?*
+
+
+
+
+
 
 ### 5.2. Plan de Reprise après Sinistre (DRP)
 
