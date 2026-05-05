@@ -178,8 +178,32 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 **Sélection des contre-mesures :**
 *Sur base de vos risques priorisés et en tenant compte d'un budget limité (PME), choisissez, parmi les contre-mesures, celles qu'il est raisonnable de mettre en place.  
 
+
+Dans un contexte de PME, seules les mesures les plus importantes ont été retenues :
+
+**Firewall strict **: seul le port 443 (HTTPS) est accessible depuis Internet, les autres services (DB, Redis, RabbitMQ) sont internes
+
+**HTTPS (TLS) :** sécurisation des échanges entre client et serveur
+
+Backups réguliers : sauvegarde automatique de la base de données hors site
+
+Validation des entrées : protection contre les injections SQL
+
+Isolation Docker (overlay network) : limitation des communications entre services
+
+Authentification API : accès sécurisé via tokens
+
+Docker Swarm: redémarrage automatique et répartition des services
+
 **Risques résiduels  :**
 *Quels sont les risques qui ne seront pas couvert par des contre-mesures?  En quoi est-ce acceptable?
+
+Certains risques restent présents mais acceptables pour une PME car leur probabilité est faible,leur impact est limité et le coût pour les éliminer complètement serait trop élevé :
+
+Panne totale des VPS : faible probabilité, coût élevé à éviter
+Attaques zero-day : imprévisibles, limitées par les mises à jour
+Erreurs humaines : compensées par les backups
+Compromission DNS : risque faible mais existant
 
 ---
 
