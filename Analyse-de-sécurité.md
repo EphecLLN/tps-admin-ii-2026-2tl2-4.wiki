@@ -73,9 +73,9 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 
 ### 2.4. Analyse  des Flux
 
-*Analysez ces flux sous l'angle de la sécurité.*
+# *Analysez ces flux sous l'angle de la sécurité.*
 
-- *Quels flux sont nécessaires et pourquoi ?*
+## - *Quels flux sont nécessaires et pourquoi ?*
 
 Les flux de communication dans l’architecture sont essentiels au bon fonctionnement du système.
 * HTTPS : 
@@ -94,7 +94,7 @@ il permet de stocker les utilisateurs.
 Ce flux améliore fortement les performances du système.
 
 
-- *Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?*
+## - *Quels flux ont été bloqués ou restreints pour réduire la surface d'attaque (principe du moindre privilège) ?*
 
 Afin de réduire la surface d’attaque, plusieurs flux ont été volontairement bloqués :
 
@@ -111,7 +111,7 @@ pour empêcher l’envoi de messages malveillants.
  pour centraliser le contrôle et filtrer les requêtes.
 
 
-- *Comment assurez-vous l'intégrité et la confidentialité de ces flux ?*
+## - *Comment assurez-vous l'intégrité et la confidentialité de ces flux ?*
 
 La sécurité des flux repose sur plusieurs mécanismes complémentaires :
 
