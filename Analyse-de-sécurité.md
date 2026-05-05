@@ -73,7 +73,7 @@ Une représentation des flux sous forme de flèches par dessus le schéma résea
 
 ### 2.4. Analyse  des Flux
 
-# *Analysez ces flux sous l'angle de la sécurité.*
+###  *Analysez ces flux sous l'angle de la sécurité.*
 
 ## - *Quels flux sont nécessaires et pourquoi ?*
 
