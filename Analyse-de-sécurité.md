@@ -8,6 +8,8 @@ Auteur du rapport : Timothée William Oumou
 
 Utilisation d'IAG : Reverso (correction orthographe)
 
+Le lien dépend de votre vps
+
 http://www.l2-4.ephec-ti.be/products.php
 
 **Site avec le pb :** 
