@@ -1,3 +1,6 @@
+# VPS hors service: 
+*Désolé, à cause d'un problème, arrivé en dernière minute, il n'est plus possible de réaliser le bug. Nous sommes en attente de l'aide des profs pour le régler. Pensez à vérifier régulièrement que tout refonctionne. 
+bonne journée et encore désolé.*
 ## **Bug Report : Catalogue WoodyToys**
 
 ## **1. Description du bug**
