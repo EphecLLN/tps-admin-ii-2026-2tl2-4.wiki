@@ -102,3 +102,85 @@ Ce qu'il faut chercher dans les logs :
 "BIO_new_file... no such file or directory" : Nginx ne trouve pas les certificats SSL.
 
 Note sur les certificats : Dans ton premier message, on voit que les certificats sont dans ~/tps-admin-ii-2026-2tl1-3/certs, mais tu lances Docker depuis ~/tps-admin-ii-2026-2tl1-3/tp6_web. Vérifie dans le fichier docker-compose.yml si le chemin vers les certificats est correct (il devrait probablement pointer vers ../certs/).
+
+
+**Comande pour voir les log du pb**
+Dans leur rapport, le groupe explique vouloir une architecture sécurisée :
+Nginx est dans le réseau dmz.
+PHP devrai être le pont entre dmz et db_net.
+
+MariaDB est dans db_net.
+docker inspect tp6_web-php-1 | grep -A 20 "Networks"
+
+
+
+
+**Puis on chage ca par ca**
+
+ sudo nano ~/tps-admin-ii-2026-2tl1-3/tp6_web/docker-compose.yml
+
+services:
+  db:
+    image: mariadb:11.1
+    env_file:
+      - ./db.env
+    environment:
+      - MARIADB_ROOT_PASSWORD=mypass
+    networks:
+      - db_net
+    volumes:
+      - ./woodytoys.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+      - ./config/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf:ro
+
+  php:
+    build:
+      context: .
+      dockerfile: php.Dockerfile
+    env_file:
+      - ./db.env
+    networks:
+      - dmz      # Ajouté : pour parler à Nginx
+      - db_net   # Conservé : pour parler à la DB
+    volumes:
+      - ./html:/var/www/html
+
+  web:
+    image: nginx:1.25
+    ports:
+      - "8080:80"
+      - "4433:443"
+    networks:
+      - dmz
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./html:/var/www/html:ro
+      - ./certs:/etc/ssl/certs:ro
+    depends_on:
+      - php
+      - db
+
+networks:
+  dmz:
+  db_net:
+
+volumes:
+  db_data:
+
+
+
+Pourquoi cette modification règle le bug ?
+Le rôle de "Passerelle" : Le container php a maintenant un pied dans chaque réseau. Il peut recevoir les requêtes de Nginx via dmz et aller chercher les données dans MariaDB via db_net.
+
+Sécurité préservée : La base de données (db) reste isolée dans db_net. Elle n'a toujours aucun accès direct au réseau dmz, ce qui respecte la consigne de sécurité du TP.
+
+Résolution DNS : Nginx pourra maintenant résoudre le nom d'hôte php car Docker enregistre le nom des services dans le DNS interne de chaque réseau commun.
+
+Pour appliquer les changements :
+Une fois le fichier enregistré :
+
+Fais un docker compose down pour nettoyer les anciens réseaux.
+
+Relance avec docker compose up -d --build.
+
+Vérifie que tout tourne avec docker compose ps.
