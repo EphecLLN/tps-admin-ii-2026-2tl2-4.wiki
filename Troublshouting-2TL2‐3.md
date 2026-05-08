@@ -50,3 +50,55 @@
 3. *...* 
 ## Vérification
 - *Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.*  
+
+
+
+
+
+
+
+
+
+
+
+
+
+# **Partie que j'ai essaye, on a clone le depot des autres puis j'ia fait ca qui etait pas bien precise et pb avec le .env**
+
+La solution :
+Tu dois créer ce fichier manuellement dans le dossier tp6_web. Voici une commande rapide pour créer un fichier avec des valeurs par défaut pour tester :
+
+Bash
+cat <<EOF > ~/tps-admin-ii-2026-2tl1-3/tp6_web/db.env
+MYSQL_ROOT_PASSWORD=root
+MYSQL_DATABASE=woodytoys
+MYSQL_USER=user
+MYSQL_PASSWORD=password
+EOF
+2. Relancer l'infrastructure
+Maintenant que le fichier .env existe, réessaie la commande :
+
+Bash
+docker compose up -d --build
+3. Pourquoi docker inspect a échoué ?
+L'erreur no such object: [NOM_DU_CONTAINER_WEB] vient du fait que tu as copié-collé ma variable d'exemple textuellement. Il faut remplacer [NOM_DU_CONTAINER_WEB] par le nom réel généré par Docker.
+
+Une fois que le up aura fonctionné, tape ceci pour voir les noms exacts :
+
+Bash
+docker compose ps
+Le nom ressemblera probablement à tp6_web-web-1. C'est ce nom là qu'il faudra inspecter.
+
+4. Analyse du Bug Report (Anticipation)
+Le groupe mentionne : "Le container web (Nginx) crash instantanément".
+Une fois que tu auras réussi à lancer le projet avec le fichier .env, si le container web passe en Exited, fais ceci pour voir la cause réelle :
+
+Bash
+docker compose logs web
+Ce qu'il faut chercher dans les logs :
+
+"host not found in upstream" : Nginx ne trouve pas le container php sur le réseau dmz.
+
+"BIO_new_file... no such file or directory" : Nginx ne trouve pas les certificats SSL.
+
+Note sur les certificats : Dans ton premier message, on voit que les certificats sont dans ~/tps-admin-ii-2026-2tl1-3/certs, mais tu lances Docker depuis ~/tps-admin-ii-2026-2tl1-3/tp6_web. Vérifie dans le fichier docker-compose.yml si le chemin vers les certificats est correct (il devrait probablement pointer vers ../certs/).
