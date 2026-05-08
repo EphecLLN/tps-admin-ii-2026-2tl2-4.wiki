@@ -16,13 +16,6 @@ Le bug était simple à reproduire, les étapes étaient expliquées une par une
 - Et de build les dockers composes.
 
 ## 2. Analyse du problème
-
-*Dans cette section, vous listez systématiquement tous les symptômes collectés.  Pour chaque étape, vous donnez, brièvement mais précisément :* 
-- *la commande ou l'outil utilisé, et dans quel contexte (machine source et machine cible notamment)*
-- *le résultat obtenu  (screenshot)*
-- *la conclusion que vous tirez de cette étape d'analyse*
-*Pensez à choisir vos outils de manière adéquate, et n'oubliez pas d'aller consulter les logs, de faire des traces Wireshark et de tester les connectivités à toutes les couches (ping, netstat, nmap, dig, ... )*
-
 On nous invitais tester `docker compos ps -a` et `docker compose logs web`.  
 ### docker compose ps -a  
 <img width="1200" height="223" alt="image" src="https://github.com/user-attachments/assets/3d83b106-1733-4114-a274-cb1d48f862fa" />  
@@ -46,25 +39,7 @@ web-1  | nginx: [emerg] cannot load certificate "/etc/ssl/certs/nginx-selfsigned
 ```
 En regardant les logs, on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`), ce qui a surement fait crashé les containers. Le probleme viens surement des network, les container n'arrive pas tous a communiquer entre eux.
 
-### *Exemple de premier symptôme*
-- *Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```.* 
-- *Résultat obtenu : 100% de perte, request timeout*
-- *Conclusions :* 
-	- *Le ping a pu partir vers une adresse IP => La résolution DNS a renvoyé une adresse*
-	- *Le ping n'est pas revenu => l'hôte est down ou les messages ICMP sont filtrés.*  
-### *Second symptome*
-- *Commande : ....*
-- *Résultat obtenu : ...* 
-- *Conclusions : ....* 
-
-## 3. Explication du problème 
-
-*Détaillez ici ce qui posait problème  :* 
-- *Le bug en lui-même : ligne de config erronnée, opération non effectuée, ...* 
-	- *Ex : le serveur DNS n'a pas été redémarré après modification du fichier de zone*
-- *L'explication : pourquoi cette erreur a mené aux symptômes observés.*  
-	- *Ex : Tant que les configurations ne sont pas rechargées par ex. par un redémarrage, le serveur continue sur la version du fichier de zone qu'il a en mémoire, sans tenir compte des changements effectués sur le disque.*  
-
+## 3. Explication du problème  
 Pour mieux comprendre, on peux se rendre dans le docker compose et on vois que le container php n'est que dans le network `db_net`. Il ne peut donc pas communiquer avec la DMZ.
 ```yml
 php:
@@ -77,10 +52,9 @@ php:
     - db_net
 ```
 
-À cause de cela, le container Web ne peux pas récupérer le certificat
+À cause de cela, le container Web ne peux pas récupérer le certificat ce qui cause le bug.
 
 # 4. Correction du bug
-*Donner les étapes pour corriger le bug.* 
 Pour cela, il nous suffit de rajouter le network `dmz` pour le container php dans le compose.
 ```yml
 php:
