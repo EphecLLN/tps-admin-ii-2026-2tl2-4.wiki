@@ -104,11 +104,15 @@ MYSQL_DATABASE=woodytoys
 MYSQL_USER=user
 MYSQL_PASSWORD=password
 EOF
+
+
+
 2. Relancer l'infrastructure
 Maintenant que le fichier .env existe, réessaie la commande :
 
 Bash
 docker compose up -d --build
+
 3. Pourquoi docker inspect a échoué ?
 L'erreur no such object: [NOM_DU_CONTAINER_WEB] vient du fait que tu as copié-collé ma variable d'exemple textuellement. Il faut remplacer [NOM_DU_CONTAINER_WEB] par le nom réel généré par Docker.
 
