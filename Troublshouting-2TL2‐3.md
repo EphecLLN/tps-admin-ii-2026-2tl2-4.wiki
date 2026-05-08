@@ -9,11 +9,11 @@
 - Lien vers l'issue Github du bug considéré
 
 ## 1. Retour sur la reproduction du bug
-Le bug était simple a reproduire, les étapes était expliquer une par une et était claire. Il suffisait de : 
-- cloner le repository
-- générer une clef (la commande était donné)
-- faire le fichier .env (non expliquer)
-- et de build les dockers composes.
+Le bug était simple à reproduire, les étapes étaient expliquées une par une et étaient claires. Il suffisait de : 
+- cloner le repository,
+- générer une clef (la commande était donnée),
+- faire le fichier .env (non expliquer),
+- Et de build les dockers composes.
 
 ## 2. Analyse du problème
 
@@ -22,6 +22,27 @@ Le bug était simple a reproduire, les étapes était expliquer une par une et �
 - *le résultat obtenu  (screenshot)*
 - *la conclusion que vous tirez de cette étape d'analyse*
 *Pensez à choisir vos outils de manière adéquate, et n'oubliez pas d'aller consulter les logs, de faire des traces Wireshark et de tester les connectivités à toutes les couches (ping, netstat, nmap, dig, ... )*
+
+On nous invitais tester `docker compos ps -a` et `docker compose logs web`.  
+**docker compose ps -a :**
+<img width="1200" height="223" alt="image" src="https://github.com/user-attachments/assets/3d83b106-1733-4114-a274-cb1d48f862fa" />  
+On y vois que dans les deux composes, des containers sent en status `Exited`.
+
+**docker compose logs web :**
+```
+debian@manager2:~/tps-admin-ii-2026-2tl1-3/tp6_web$ docker compose logs web
+web-1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+web-1  | /docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+web-1  | 10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+web-1  | 10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+web-1  | /docker-entrypoint.sh: Sourcing /docker-entrypoint.d/15-local-resolvers.envsh
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+web-1  | /docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
+web-1  | 2026/05/08 09:26:10 [emerg] 1#1: cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
+web-1  | nginx: [emerg] cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
+```
 
 ### *Exemple de premier symptôme*
 - *Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```.* 
