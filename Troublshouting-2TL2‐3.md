@@ -4,8 +4,8 @@
 
 # Rapport de résolution de bug 
 
-- Nom du groupe : 
-- Auteurs du rapport : 
+**Groupe :** 2T2-4  
+**Composition du groupe :** Timothee, Oumou, William  
 - Lien vers l'issue Github du bug considéré
 
 ## 1. Retour sur la reproduction du bug
