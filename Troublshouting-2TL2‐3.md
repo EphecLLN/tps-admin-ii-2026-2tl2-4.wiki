@@ -9,8 +9,12 @@
 - Lien vers l'issue Github du bug considéré
 
 ## 1. Retour sur la reproduction du bug
+Le bug était simple a reproduire, les étapes était expliquer une par une et était claire. Il suffisait de : 
+- cloner le repository
+- générer une clef (la commande était donné)
+- faire le fichier .env (non expliquer)
+- et de build les dockers composes.
 
-*Décrivez brièvement comment s'est passé la reproduction du bug sur votre infrastructure.  Avez-vous facilement pu le constater? La procédure donnée par le groupe auteur du bug était-elle suffisante?* 
 ## 2. Analyse du problème
 
 *Dans cette section, vous listez systématiquement tous les symptômes collectés.  Pour chaque étape, vous donnez, brièvement mais précisément :* 
