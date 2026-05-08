@@ -6,7 +6,7 @@
 
 **Groupe :** 2T2-4  
 **Composition du groupe :** Timothee, Oumou, William  
-- Lien vers l'issue Github du bug considéré
+- [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl1-3/issues/2#issue-4316045197) du bug considéré  
 
 ## 1. Retour sur la reproduction du bug
 Le bug était simple à reproduire, les étapes étaient expliquées une par une et étaient claires. Il suffisait de : 
@@ -43,6 +43,7 @@ web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
 web-1  | 2026/05/08 09:26:10 [emerg] 1#1: cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 web-1  | nginx: [emerg] cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 ```
+Ici on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`)
 
 ### *Exemple de premier symptôme*
 - *Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```.* 
