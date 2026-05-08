@@ -24,11 +24,12 @@ Le bug était simple à reproduire, les étapes étaient expliquées une par une
 *Pensez à choisir vos outils de manière adéquate, et n'oubliez pas d'aller consulter les logs, de faire des traces Wireshark et de tester les connectivités à toutes les couches (ping, netstat, nmap, dig, ... )*
 
 On nous invitais tester `docker compos ps -a` et `docker compose logs web`.  
-**docker compose ps -a :**
+### docker compose ps -a  
 <img width="1200" height="223" alt="image" src="https://github.com/user-attachments/assets/3d83b106-1733-4114-a274-cb1d48f862fa" />  
-On y vois que dans les deux composes, des containers sent en status `Exited`.
+Apres avoir regarder les containers des 2 compose, on y vois que dans les deux composes, des containers sont en status `Exited`.  
+Donc quelque chose fait crashé les containers.
 
-**docker compose logs web :**
+### docker compose logs web :  
 ```
 debian@manager2:~/tps-admin-ii-2026-2tl1-3/tp6_web$ docker compose logs web
 web-1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
@@ -43,7 +44,7 @@ web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
 web-1  | 2026/05/08 09:26:10 [emerg] 1#1: cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 web-1  | nginx: [emerg] cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 ```
-Ici on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`)
+En regardant les logs, on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`), ce qui a surement fait crashé les containers. Le probleme viens surement des network, les container n'arrive pas tous a communiquer entre eux.
 
 ### *Exemple de premier symptôme*
 - *Commande : depuis un poste client sur Internet, effectuer un ```ping www.lx-y.ephec-ti.be```.* 
@@ -64,8 +65,36 @@ Ici on vois qu'il n'a pas réussi a charger le certificats (`cannot load certifi
 - *L'explication : pourquoi cette erreur a mené aux symptômes observés.*  
 	- *Ex : Tant que les configurations ne sont pas rechargées par ex. par un redémarrage, le serveur continue sur la version du fichier de zone qu'il a en mémoire, sans tenir compte des changements effectués sur le disque.*  
 
+Pour mieux comprendre, on peux se rendre dans le docker compose et on vois que le container php n'est que dans le network `db_net`. Il ne peut donc pas communiquer avec la DMZ.
+```yml
+php:
+  build: 
+    context: .
+    dockerfile: php.Dockerfile
+  env_file:
+    - ./db.env
+  networks:
+    - db_net
+```
+
+À cause de cela, le container Web ne peux pas récupérer le certificat
+
 # 4. Correction du bug
 *Donner les étapes pour corriger le bug.* 
+Pour cela, il nous suffit de rajouter le network `dmz` pour le container php dans le compose.
+```yml
+php:
+  build:
+    context: .
+    dockerfile: php.Dockerfile
+  env_file:
+    - ./db.env
+  networks:
+    - dmz
+    - db_net
+```
+
+Une fois le compose corriger, nous pouvons le relancer `docker compose down` puis `docker-compose up -d --build`
 
 # 5. Validation
 
