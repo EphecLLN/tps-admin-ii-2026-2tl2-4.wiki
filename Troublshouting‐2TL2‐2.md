@@ -1,9 +1,9 @@
 
 # Rapport de résolution de bug 
 
-- Nom du groupe : 
-- Auteurs du rapport : 
-- Lien vers l'issue Github du bug considéré
+- Nom du groupe : 2TL2-4
+- Auteurs du rapport : Timothee, Oumou et William
+- [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl2-2/issues/2) du bug considéré
 
 ## 1. Retour sur la reproduction du bug
 
