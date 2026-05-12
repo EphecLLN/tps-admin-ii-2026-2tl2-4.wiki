@@ -74,3 +74,10 @@ Test IP : sudo docker exec php-app-tp6 php -r "echo gethostbyname('mariadb-tp6')
 Test Web : Accédez à http://www.l2-4.ephec-ti.be/products.php
 
 
+
+
+**Reproduction du bug chez vous**
+
+Copié tt les fichiers chez vous sur votre VPS.
+
+Lancer les 3 containers et accéder a la page web product, vous devriez avoir le pb à vous de le solutioner.
