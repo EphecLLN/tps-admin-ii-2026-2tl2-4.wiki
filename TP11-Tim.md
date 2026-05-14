@@ -920,3 +920,114 @@ Infrastructure nécessaire : Avec 1 000 utilisateurs et des boucles ReAct, la ch
 Comparaison avec un chatbot simple : Ce problème est beaucoup moins grave avec un chatbot sans boucle. Un chatbot classique fait un seul appel (500ms). L'agent ReAct, s'il fait 3 itérations, bloque les ressources pendant 1500ms minimum pour un seul utilisateur. La boucle ReAct demande donc une puissance de calcul bien plus importante et une gestion très fine de la concurrence.
 
 
+
+
+
+
+
+
+
+
+
+
+## **Recap :** 
+
+**Construire un Agent IA (ReAct & RAG)**
+
+**Capacité :** Il peut réfléchir, utiliser des outils (Heure, Grep) et accéder à des données privées (clients.csv).
+
+**Sécurité :** L'humain garde le contrôle grâce au HITL (Human-In-The-Loop).
+
+**Installation de l'Infrastructure**
+
+Avant de coder, il faut lancer le service Ollama 
+```
+# 1. Lancer le serveur Ollama via Docker
+docker run -d -v ollama:/root/.ollama -p 11434:11434 -e OLLAMA_KEEP_ALIVE=-1 --name ollama ollama/ollama
+
+# 2. Créer un fichier de Swap (2Go) pour éviter que le VPS plante par manque de RAM
+sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
+
+# 3. Charger le modèle dans la mémoire (Qwen 1.5b est le plus léger)
+docker exec -it ollama ollama run qwen2.5:1.5b
+(Une fois que le modèle a chargé, ECRIRE /bye pour sortir tout en le laissant tourner en arrière-plan).
+```
+
+**Préparation de l'Environnement Python**
+```
+# 1. Installer le paquet venv si besoin
+sudo apt update && sudo apt install -y python3-venv
+
+# 2. Créer et activer l'environnement
+mkdir ~/ia-tp11 && cd ~/ia-tp11
+python3 -m venv .venv
+source .venv/bin/activate
+
+# 3. Installer les deux librairies nécessaires
+pip install requests mcp
+
+
+**Création de la Base de Données (RAG)**
+```
+nano clients.csv
+# Colle ces lignes dedans :
+1,Jean Dupont,Premium,Paris
+2,Alice Martin,Standard,Lyon
+3,Bob Lee,Premium,Marseille
+```
+
+**Le Code de l'Agent (assistant.py)**
+
+nano assistant.py 
+```
+import requests
+import json
+import datetime
+
+# Config
+URL = "http://localhost:11434/api/chat"
+MODEL = "qwen2.5:1.5b"
+
+# Historique avec le "System Prompt"
+messages = [{"role": "system", "content": """Tu es un agent CRM. Réponds UNIQUEMENT en JSON.
+Actions dispo : 
+- {"action": "GET_TIME"}
+- {"action": "SEARCH_CLIENT", "nom": "nom"}
+- {"action": "RESPOND", "message": "ta réponse"}"""}]
+
+while True:
+    user_input = input("\n[VOUS]: ")
+    if user_input.lower() in ['quit', 'exit']: break
+    messages.append({"role": "user", "content": user_input})
+
+    it = 0
+    while it < 3: # Max 3 réflexions par question
+        it += 1
+        res = requests.post(URL, json={"model": MODEL, "messages": messages, "stream": False, "format": "json"}).json()
+        data = json.loads(res["message"]["content"])
+
+        if data["action"] in ["GET_TIME", "SEARCH_CLIENT"]:
+            # HITL : Validation Humaine
+            if input(f"  [HITL] Autoriser {data['action']} ? (y/n): ") != 'y': break
+
+            if data["action"] == "GET_TIME":
+                out = datetime.datetime.now().strftime("%H:%M:%S")
+            elif data["action"] == "SEARCH_CLIENT":
+                with open("clients.csv", "r") as f:
+                    found = [l.strip() for l in f if data.get('nom', '').lower() in l.lower()]
+                    out = " | ".join(found) if found else "Inconnu"
+            
+            print(f"  [OBSERVATION]: {out}")
+            messages.append({"role": "assistant", "content": json.dumps(data)})
+            messages.append({"role": "user", "content": f"Résultat: {out}. Continue."})
+        
+        elif data["action"] == "RESPOND":
+            print(f"\n[AGENT]: {data['message']}")
+            messages.append({"role": "assistant", "content": json.dumps(data)})
+            break
+```
+
+**Lancement  de olama l’IA**
+
+     python3 assistant.py
+
