@@ -568,3 +568,134 @@ PB JE N AI QUE DES 200 AU LIU DES 429
 
 Ce que j'aurais dû avoir Une série de codes 429 Too Many Requests, prouvant que Nginx rejette les requêtes dès que le quota de 1r/m est dépassé.
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **Recap :**
+
+**Découper :** Séparer l'API en 3 microservices indépendants.
+
+**Déléguer :** Utiliser RabbitMQ pour que les calculs de 10 secondes ne bloquent plus l'utilisateur.
+
+**Protéger :** Limiter le nombre de requêtes pour éviter de saturer les serveurs.
+
+**Le nouveau docker-compose.yml**
+
+Modifier le fichier dans ~/tps-admin-ii-2026-2tl2-4/woodytoys/services/ pour créer les microservices et RabbitMQ.
+```version: "3.9"
+services:
+  # Base de données
+  db:
+    image: timo62559/woody_database:latest
+    deploy:
+      replicas: 1
+
+  # Microservice 1 : Authentification et Commandes
+  api-auth:
+    image: timo62559/woody_api:latest
+    deploy:
+      replicas: 1
+
+  # Microservice 2 : Catalogue (Jouets)
+  api-toys:
+    image: timo62559/woody_api:latest
+    deploy:
+      replicas: 2
+
+  # Microservice 3 : Celui qui envoie les calculs lourds à RabbitMQ
+  api-heavy:
+    image: timo62559/woody_api:latest
+    command: sh -c "pip install pika redis && python3 /app/main.py"
+    deploy:
+      replicas: 1
+
+  # File d'attente (Le Broker)
+  rabbitmq:
+    image: rabbitmq:3-management
+    deploy:
+      replicas: 1
+
+  # L'ouvrier qui fait le calcul lourd en arrière-plan
+  worker:
+    image: timo62559/woody_api:latest
+    command: sh -c "pip install pika redis && python3 /app/worker.py"
+    deploy:
+      replicas: 2 # On peut mettre 2 workers pour aller plus vite !
+
+  redis:
+    image: redis:alpine
+    deploy:
+      replicas: 1
+```
+
+
+**Configuration du Reverse Proxy (Aiguillage)**
+
+Dans services/reverse-proxy/default.conf pour rediriger les URLs vers les bons microservices et activer la protection.
+```
+# Zone de mémoire pour limiter le trafic (1 requête par seconde)
+limit_req_zone $binary_remote_addr zone=mylimit:10m rate=1r/s;
+server {
+    listen 8080;
+
+    # Protection contre les abus sur toute l'API
+    limit_req zone=mylimit burst=5 nodelay;
+    limit_req_status 429;
+    # 1. Vers le microservice Jouets
+    location /api/products {
+        proxy_pass http://api-toys:5000;
+    }
+    # 2. Vers le microservice Calculs Lourds (Async)
+    location /api/misc/heavy {
+        proxy_pass http://api-heavy:5000;
+    }
+    # 3. Vers le microservice Auth/Orders
+    location /api/orders {
+        proxy_pass http://api-auth:5000;
+    }
+    # 4. Vers le Front-end
+    location / {
+        proxy_pass http://front:80;
+    }
+}
+```
+
+**Commandes pour tout lancer**
+
+     cd ~/tps-admin-ii-2026-2tl2-4/woodytoys/services
+
+**Nettoyer et relancer proprement**
+
+     docker stack rm woodystack
+
+**Attendre 10 secondes que tout s'arrête**
+
+     docker stack deploy -c docker-compose.yml woodystack
+
+
+**Les tests de validation**
+
+Test 1 : L'asynchronisme (Le but de RabbitMQ) Lance une requête lourde. Tu dois recevoir une réponse immédiate (202 Accepted).
+
+     curl -I "http://localhost/api/misc/heavy?name=tim"
+
+Test 2 : La montée en charge (Le but du Scaling) Vérifie que tes 2 workers se partagent le travail dans les logs :
+     docker service logs -f woodystack_worker
+
+Test 3 : La protection (Le but du Rate Limit) Bourrine le serveur avec 20 requêtes. Tu dois voir des erreurs 429 apparaître.
+     for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
+
