@@ -744,3 +744,106 @@ Vous avez maintenant deux applications Flask qui envoient leurs logs à une stac
 **Pour arrêter et supprimer les conteneurs, les volumes et les réseaux :**
 
      docker-compose down -v
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **Recap :** 
+
+**Centralisation des logs (Stack ELK)**
+
+L'objectif est de ne plus avoir à se connecter sur chaque serveur pour lire des fichiers textes. On crée un cerveau central qui aspire, trie et affiche les logs de toute l'infrastructure.
+
+**Centraliser :** Regrouper les logs de app1 et app2 au même endroit.
+
+**Surveiller :** Voir en temps réel les erreurs (404, 500, crash).
+
+**Corréler :** Comprendre l'ordre des événements, même si les serveurs n'ont pas la même heure (importance du NTP).
+
+**Préparation du VPS**
+
+La stack ELK est très gourmande en mémoire vive (RAM). Sans swap, le VPS risque de planter.
+```
+# 1. Créer un fichier swap de 2 Go
+sudo dd if=/dev/zero of=/swapfile bs=1M count=2048 status=progress
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+
+# 2. Créer le dossier du projet
+mkdir elk-flask-exercice && cd elk-flask-exercice
+```
+
+**Configuration (Les 3 piliers)**
+
+**Le Docker-Compose**
+
+Il définit les 5 services : Elasticsearch (la base de données), Logstash (le trieur), Kibana (l'interface), et 2 Apps Flask qui génèrent les logs.
+
+**Le Pipeline Logstash (logstash.conf)**
+
+C'est ici qu'on définit comment on reçoit les logs.
+```
+# Fichier : logstash/pipeline/logstash.conf
+input {
+  tcp { port => 5000 codec => json_lines } # Flask envoie du JSON ici
+}
+output {
+  elasticsearch { 
+    hosts => ["http://elasticsearch:9200"] 
+    index => "flask-logs-%{+YYYY.MM.dd}" # Un index par jour
+  }
+}
+```
+**3. L'application Flask (app.py)**
+Elle utilise AsynchronousLogstashHandler pour envoyer les logs en arrière-plan vers le port 5000 du conteneur Logstash.
+
+Commandes pour tout lancer
+# Lancer l'infrastructure (build obligatoire pour l'app Flask)
+export DOCKER_API_VERSION=1.41
+docker compose up -d --build
+
+# Vérifier que tout tourne (ES met du temps à démarrer)
+docker ps
+
+**Validation et Recherche (Kibana)**
+
+Une fois lancé, sur http://<_IP>:5601.
+
+Créer l'Index Pattern :  dans Stack Management > Index Patterns et crée flask-logs-*.
+
+Découvrir (Discover) : C'est ici les logs.
+
+**Requêtes KQL :**
+
+Filtrer les erreurs : level : "ERROR"
+
+Isoler une application : extra.source_app : "app2"
+
+
+**Le point sur le temps (NTP)**
+
+Le TP simule un décalage d'une heure sur app2.
+
+**Le problème :** Si les horloges ne sont pas synchronisées via NTP, les logs s'affichent dans le désordre. On ne peut pas savoir quel service a fait planter l'autre.
+
+**La solution :** NTP garantit que tous les nœuds (Docker Swarm, VMs) partagent la même heure atomique.
+
+
+**Nettoyage pour arreter**
+
+      docker compose down -v
+
