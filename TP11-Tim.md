@@ -984,11 +984,11 @@ import requests
 import json
 import datetime
 
-# Config
+
 URL = "http://localhost:11434/api/chat"
 MODEL = "qwen2.5:1.5b"
 
-# Historique avec le "System Prompt"
+
 messages = [{"role": "system", "content": """Tu es un agent CRM. Réponds UNIQUEMENT en JSON.
 Actions dispo : 
 - {"action": "GET_TIME"}
@@ -1001,7 +1001,7 @@ while True:
     messages.append({"role": "user", "content": user_input})
 
     it = 0
-    while it < 3: # Max 3 réflexions par question
+    while it < 3: 
         it += 1
         res = requests.post(URL, json={"model": MODEL, "messages": messages, "stream": False, "format": "json"}).json()
         data = json.loads(res["message"]["content"])
