@@ -691,11 +691,11 @@ server {
 
 Test 1 : L'asynchronisme (Le but de RabbitMQ) Lance une requête lourde. Tu dois recevoir une réponse immédiate (202 Accepted).
 
-     curl -I "http://localhost/api/misc/heavy?name=tim"
+      curl -I "http://localhost/api/misc/heavy?name=tim"
 
 Test 2 : La montée en charge (Le but du Scaling) Vérifie que tes 2 workers se partagent le travail dans les logs :
-     docker service logs -f woodystack_worker
+      docker service logs -f woodystack_worker
 
 Test 3 : La protection (Le but du Rate Limit) Bourrine le serveur avec 20 requêtes. Tu dois voir des erreurs 429 apparaître.
-     for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
+      for i in {1..20}; do curl -s -o /dev/null -w "%{http_code}\n" http://localhost/api/products; done
 
