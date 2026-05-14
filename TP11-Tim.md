@@ -970,7 +970,7 @@ pip install requests mcp
 **Création de la Base de Données (RAG)**
 ```
 nano clients.csv
-# Colle ces lignes dedans :
+
 1,Jean Dupont,Premium,Paris
 2,Alice Martin,Standard,Lyon
 3,Bob Lee,Premium,Marseille
