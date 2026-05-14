@@ -999,3 +999,66 @@ http://91.134.137.17:81/
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+## **Recap :**
+
+**Le but de l'exercice**
+
+**L'objectif est de rendre un site avec redondance. **
+
+Zéro coupure                Puissance                         Vitesse 
+
+**Sur TOUS les VPS (Reset)**
+
+     docker swarm leave --force
+     docker system prune -f
+
+**Sur le Manager 1 (Initialisation)**
+
+     docker swarm init --advertise-addr <IP_MANAGER_1>
+     docker swarm join-token manager
+     (Copié la commande qui s'affiche pour les autres VPS)
+
+**Sur les VPS 2 et 3 (Jonction)**
+
+     # Colle ici la commande générée au-dessus
+     docker swarm join --token SWMTKN-1-... <IP_MANAGER_1>:2377
+
+**Déploiement et Optimisation (Manager 1)**
+
+Lancer l'application
+     docker stack deploy -c docker-compose.yml woodystack
+
+**Booster les performances (Scaling)**
+
+      docker service scale woodystack_api=3 woodystack_front=3
+
+**Forcer la mise à jour (après modif)**
+
+     docker service update --image <ton_pseudo>/woody_api:latest --force woodystack_api
+
+**Vérifier que tout tourne**
+
+     docker service ls
+     docker node ls
+
+**Tests de rapidité 10 requête en mem temps (Terminal)**
+
+     for i in {1..10}; do curl -s -o /dev/null -w "Temps: %{time_total}s\n" "http://www.l2-4.ephec-ti.be/api/misc/heavy?name=test" & done
+
+
+
+
+
