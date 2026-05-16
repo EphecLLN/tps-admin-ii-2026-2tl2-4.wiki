@@ -11,7 +11,7 @@
 Le bug était simple à reproduire, les étapes étaient expliquées une par une et étaient claires. Il suffisait de : 
 - cloner le repository,
 - générer une clef (la commande était donnée),
-- faire le fichier .env (non expliquer, il a fallu du temps pour penssez que c'était le pb),
+- faire le fichier .env (non expliquer, il a fallu du temps pour penssé que c'était le pb),
 - Et de build les dockers composes.
 
 ## 2. Analyse du problème
@@ -19,7 +19,7 @@ On nous invitais tester `docker compos ps -a` et `docker compose logs web`.
 ### docker compose ps -a  
 <img width="1200" height="223" alt="image" src="https://github.com/user-attachments/assets/3d83b106-1733-4114-a274-cb1d48f862fa" />  
 Apres avoir regarder les containers des 2 compose, on y vois que dans les deux composes, des containers sont en status `Exited`.  
-Donc quelque chose fait crashé les containers.
+Donc quelque chose fait crasher les containers.
 
 ### docker compose logs web :  
 ```
@@ -36,7 +36,7 @@ web-1  | /docker-entrypoint.sh: Configuration complete; ready for start up
 web-1  | 2026/05/08 09:26:10 [emerg] 1#1: cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 web-1  | nginx: [emerg] cannot load certificate "/etc/ssl/certs/nginx-selfsigned.crt": BIO_new_file() failed (SSL: error:80000002:system library::No such file or directory:calling fopen(/etc/ssl/certs/nginx-selfsigned.crt, r) error:10000080:BIO routines::no such file)
 ```
-En regardant les logs, on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`), ce qui a surement fait crashé les containers. Le probleme viens surement des network, les container n'arrive pas tous a communiquer entre eux.
+En regardant les logs, on vois qu'il n'a pas réussi a charger le certificats (`cannot load certificate`), ce qui a surement fait crasher les containers. 
 
 ## 3. Explication du problème  
 Pour mieux comprendre, on peux se rendre dans le docker compose et on vois que le container php n'est que dans le network `db_net`. Il ne peut donc pas communiquer avec la DMZ.
@@ -57,7 +57,7 @@ php:
 
 La première erreur est le volume du conteneur web. Les certificats n'ont pas été placés dans le bon répertoire. Donc Nginx refuse de démarrer car il exige du HTTPS. Il était dans /etc/ssl/certs or il aurait du être dans tp6_web/certs
 
-La deuxième erreur est le docker-compose.yml. On constate que le conteneur PHP n'est connecté q’au réseau db_net. Le conteneur web et donc incapable de communiquer avec le Backend PHP pour le transmettre les requêtes.
+La deuxième erreur est le docker-compose.yml. On constate que le conteneur PHP n'est connecté qu’au réseau db_net. Le conteneur web et donc incapable de communiquer avec le Backend PHP pour le transmettre les requêtes.
 
 
 
@@ -121,7 +121,7 @@ Le serveur retourne le code HTML de la page d'accueil WoodyToys
 
 <img width="1107" height="52" alt="image" src="https://github.com/user-attachments/assets/c502a215-4d2e-40ce-be6f-d7545a729587" />
 
-**Pour conclure**, le problème de certificat est désormais réparé, car les clés de sécurité ont été placés dans le bon dossier. Le problème de réseau a été réglée car la page s'affiche enfin car Nginx et PHP peuvent communiquer ensemble. Grâce à l'ajout du dmz dans le fichier de Config.
+**Pour conclure**, le problème de certificat est désormais réparé, car les clés de sécurité ont été placés dans le bon dossier. Le problème de réseau a été réglé car la page s'affiche enfin car Nginx et PHP peuvent communiquer ensemble. Grâce à l'ajout du dmz dans le fichier de Config.
 
 
 
