@@ -2,7 +2,7 @@
 
 **Groupe :** 2T2-4  
 **Composition du groupe :** Timothee, Oumou, William  
-**Date :** 1 mai 2025  
+**Date :** 1 mai 2026  
 
 ### Déclaration d'usage de l'IA
 
