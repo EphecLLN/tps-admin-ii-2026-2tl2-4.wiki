@@ -49,11 +49,13 @@ ENABLE_POSTFIX_VIRTUAL_TRANSPORT=yes
 # Fuseau horaire
 TZ=Europe/Brussels
 ```
-Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mails vers les utilisateurs qui ne sont pas pressants sur ce domaine : `POSTFIX_REJECT_UNKNOWN_USER=1`.  
+Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mails vers les utilisateurs qui ne sont pas pressants sur ce domaine (`nano mailserver.env`) : `POSTFIX_REJECT_UNKNOWN_USER=1`.  
 
-Une fois le .env corrigé, nous pouvons relancer le docker compose et essayer d'envoyer un mail à un utilisateur inexistant du domaine (`...@l2-4.ephec-ti.be`).
+Une fois le .env corrigé, nous pouvons relancer le docker compose (`docker compose down`, `docker compose up`) et essayer d'envoyer un mail à un utilisateur inexistant du domaine (`...@l2-4.ephec-ti.be`).
 
 # 5. Validation
 
 Maintenant, quand nous essayons d'envoyer des mails à des utilisateurs inconnus sur le domaine, nous recevons un mail de retour pour nous prévenir que cette adresse n'existe pas.
 <img width="1920" height="315" alt="image" src="https://github.com/user-attachments/assets/649a6cb8-6456-423b-96e6-0e5214e00cd9" />
+
+***Your message to blabla@l2-4.ephec-ti.be couldn't be delivered. blabla wasn't found at l2-4.ephec-ti.be.***
