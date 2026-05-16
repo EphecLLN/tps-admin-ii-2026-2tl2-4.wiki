@@ -6,24 +6,25 @@
 - [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl2-2/issues/2) du bug considéré
 
 ## 1. Retour sur la reproduction du bug 
-Il m'a été très compliquer de reproduire le bug a cause de bug l'ors du lancement du compose. Réglé ses probleme m'aura même pris plus de temps que de m'occuper du bug initial. Mais mis a part cela, un fichier de zone et une infrastructure mail était bien fournis. La description du bug était bien expliqué et l'explication pour voir l'erreur était claire.
+Il m'a été très compliqué de reproduire le bug à cause du bug lors du lancement du composant. Régler ses problèmes m'aura même pris plus de temps que de m'occuper du bug initial. Mais mis à part cela, un fichier de zone et une infrastructure mail étaient bien fournis. La description du bug était bien expliquée et l'explication pour voir l'erreur était claire.
 
 ## 2. Analyse du problème
 
-La premiere chose que j'ai tester est d'envoyer un mail pour constater le bug personnelement.  
+La première chose que j'ai testée est d'envoyer un mail pour constater le bug personnellement.  
 <img width="1920" height="630" alt="image" src="https://github.com/user-attachments/assets/e89d1fe4-f4bc-4356-b378-fd658a3cb74b" />  
-En effet, je n'ai aucun message en retours me disant que mon utilisateur n'existe pas.  
-Je peut donc aller dans les logs pour voir si j'ai un **Bounce** avec postfix (`docker logs mailserver | grep postfix`).
+
+En effet, je n'ai aucun message en retour me disant que mon utilisateur n'existe pas.  
+Je peux donc aller dans les logs pour voir si j'ai un **Bounce** avec Postfix (`docker logs mailserver | grep postfix`).
 <img width="1920" height="975" alt="image" src="https://github.com/user-attachments/assets/285e6e55-b0d3-4ef5-a3d9-a50655030ad0" />
 
-Nous avons aucun bounce mais que des `status=sent` donc nous n'avons aucun rejet de SMTP.
+Nous n'avons aucun bounce mais que des `status=sent` donc nous n'avons aucun rejet de SMTP.
 
 ## 3. Explication du problème 
-Comme dit plustot, nous n'avons aucun rejet SMTP, donc aucun message d'erreur ne peux arriver sur Outlook.  
-Pour réglé le probleme, nous devons rejeter les requete vers les utilisateur inconnue.
+Comme dit plus tôt, nous n'avons aucun rejet SMTP, donc aucun message d'erreur ne peut arriver sur Outlook.  
+Pour régler le problème, nous devons rejeter les requêtes vers les utilisateurs inconnus.
 
 # 4. Correction du bug
-Le probleme vient du ficher `mailserver.env` qui resemble pour le moment a cela : 
+Le problème vient du fichier `mailserver.env` qui ressemble pour le moment à cela :
 ```env
 # SSL Type - Crucial pour Let's Encrypt
 SSL_TYPE=
@@ -44,9 +45,9 @@ ENABLE_POSTFIX_VIRTUAL_TRANSPORT=yes
 # Fuseau horaire
 TZ=Europe/Brussels
 ```
-Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mail vers les utilisateur qui ne sont pas présant sur ce domaine : `POSTFIX_REJECT_UNKNOWN_USER=1`
+Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mails vers les utilisateurs qui ne sont pas pressants sur ce domaine : `POSTFIX_REJECT_UNKNOWN_USER=1`
 
 # 5. Validation
 
-Maintenant, quand nous essayons d'envoyer des mails a des utilisateur inconnue sur le domaine, nous ressevons un mail de retours pour nous prevenir que cette adresse n'existe pas.
+Maintenant, quand nous essayons d'envoyer des mails à des utilisateurs inconnus sur le domaine, nous recevons un mail de retour pour nous prévenir que cette adresse n'existe pas.
 <img width="1920" height="315" alt="image" src="https://github.com/user-attachments/assets/649a6cb8-6456-423b-96e6-0e5214e00cd9" />
