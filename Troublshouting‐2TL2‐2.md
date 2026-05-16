@@ -6,6 +6,7 @@
 - [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl2-2/issues/2) du bug considéré
 
 ## 1. Retour sur la reproduction du bug 
+
 Il m'a été très compliqué de reproduire le bug à cause du bug lors du lancement du composant. Régler ses problèmes m'aura même pris plus de temps que de m'occuper du bug initial. Mais mis à part cela, un fichier de zone et une infrastructure mail étaient bien fournis. La description du bug était bien expliquée et l'explication pour voir l'erreur était claire.
 
 ## 2. Analyse du problème
@@ -20,10 +21,12 @@ Je peux donc aller dans les logs pour voir si j'ai un **Bounce** avec Postfix (`
 Nous n'avons aucun bounce mais que des `status=sent` donc nous n'avons aucun rejet de SMTP.
 
 ## 3. Explication du problème 
+
 Comme dit plus tôt, nous n'avons aucun rejet SMTP, donc aucun message d'erreur ne peut arriver sur Outlook.  
 Pour régler le problème, nous devons rejeter les requêtes vers les utilisateurs inconnus.
 
 # 4. Correction du bug
+
 Le problème vient du fichier `mailserver.env` qui ressemble pour le moment à cela :
 ```env
 # SSL Type - Crucial pour Let's Encrypt
