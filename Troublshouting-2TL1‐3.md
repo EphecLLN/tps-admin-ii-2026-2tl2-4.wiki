@@ -1,7 +1,6 @@
 **Troublshouting 2TL2-3**
 
 
-
 # Rapport de résolution de bug 
 
 **Groupe :** 2T2-4  
@@ -12,7 +11,7 @@
 Le bug était simple à reproduire, les étapes étaient expliquées une par une et étaient claires. Il suffisait de : 
 - cloner le repository,
 - générer une clef (la commande était donnée),
-- faire le fichier .env (non expliquer),
+- faire le fichier .env (non expliquer, il a fallu du temps pour penssez que c'était le pb),
 - Et de build les dockers composes.
 
 ## 2. Analyse du problème
@@ -54,21 +53,42 @@ php:
 
 À cause de cela, le container Web ne peux pas récupérer le certificat ce qui cause le bug.
 
+**L'erreur est due à 2 problèmes.**
+
+La première erreur est le volume du conteneur web. Les certificats n'ont pas été placés dans le bon répertoire. Donc Nginx refuse de démarrer car il exige du HTTPS. Il était dans /etc/ssl/certs or il aurait du être dans tp6_web/certs
+
+La deuxième erreur est le docker-compose.yml. On constate que le conteneur PHP n'est connecté q’au réseau db_net. Le conteneur web et donc incapable de communiquer avec le Backend PHP pour le transmettre les requêtes.
+
+
+
+
 # 4. Correction du bug
-Pour cela, il nous suffit de rajouter le network `dmz` pour le container php dans le compose.
-```yml
+
+**On déplace les fichiers**
+
+     sudo chown -R debian:debian ./certs/
+
+     cp ../certs/* ./certs/
+
+
+**Puis on modifie le docker-compose.yml pour ajouter le php**
+
+```
 php:
-  build:
-    context: .
-    dockerfile: php.Dockerfile
-  env_file:
-    - ./db.env
-  networks:
-    - dmz
-    - db_net
+    build:
+      context: .
+      dockerfile: php.Dockerfile
+    env_file:
+      - ./db.env
+    networks:
+      - dmz       # Ajouté : pour parler à Nginx
+      - db_net    # Conservé : pour parler à la DB
 ```
 
-Une fois le compose corriger, nous pouvons le relancer `docker compose down` puis `docker-compose up -d --build`
+Puis on recrée les conteneurs
+
+     docker compose up -d
+
 
 # 5. Validation
 
@@ -81,139 +101,3 @@ Une fois le compose corriger, nous pouvons le relancer `docker compose down` pui
 - *Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.*  
 
 
-
-
-
-
-
-
-
-
-
-
-
-# **Partie que j'ai essaye, on a clone le depot des autres puis j'ia fait ca qui etait pas bien precise et pb avec le .env**
-
-La solution :
-Tu dois créer ce fichier manuellement dans le dossier tp6_web. Voici une commande rapide pour créer un fichier avec des valeurs par défaut pour tester :
-
-Bash
-cat <<EOF > ~/tps-admin-ii-2026-2tl1-3/tp6_web/db.env
-MYSQL_ROOT_PASSWORD=root
-MYSQL_DATABASE=woodytoys
-MYSQL_USER=user
-MYSQL_PASSWORD=password
-EOF
-
-
-
-2. Relancer l'infrastructure
-Maintenant que le fichier .env existe, réessaie la commande :
-
-Bash
-docker compose up -d --build
-
-3. Pourquoi docker inspect a échoué ?
-L'erreur no such object: [NOM_DU_CONTAINER_WEB] vient du fait que tu as copié-collé ma variable d'exemple textuellement. Il faut remplacer [NOM_DU_CONTAINER_WEB] par le nom réel généré par Docker.
-
-Une fois que le up aura fonctionné, tape ceci pour voir les noms exacts :
-
-Bash
-docker compose ps
-Le nom ressemblera probablement à tp6_web-web-1. C'est ce nom là qu'il faudra inspecter.
-
-4. Analyse du Bug Report (Anticipation)
-Le groupe mentionne : "Le container web (Nginx) crash instantanément".
-Une fois que tu auras réussi à lancer le projet avec le fichier .env, si le container web passe en Exited, fais ceci pour voir la cause réelle :
-
-Bash
-docker compose logs web
-Ce qu'il faut chercher dans les logs :
-
-"host not found in upstream" : Nginx ne trouve pas le container php sur le réseau dmz.
-
-"BIO_new_file... no such file or directory" : Nginx ne trouve pas les certificats SSL.
-
-Note sur les certificats : Dans ton premier message, on voit que les certificats sont dans ~/tps-admin-ii-2026-2tl1-3/certs, mais tu lances Docker depuis ~/tps-admin-ii-2026-2tl1-3/tp6_web. Vérifie dans le fichier docker-compose.yml si le chemin vers les certificats est correct (il devrait probablement pointer vers ../certs/).
-
-
-**Comande pour voir les log du pb**
-Dans leur rapport, le groupe explique vouloir une architecture sécurisée :
-Nginx est dans le réseau dmz.
-PHP devrai être le pont entre dmz et db_net.
-
-MariaDB est dans db_net.
-docker inspect tp6_web-php-1 | grep -A 20 "Networks"
-
-
-
-
-**Puis on chage ca par ca**
-
- sudo nano ~/tps-admin-ii-2026-2tl1-3/tp6_web/docker-compose.yml
-
-services:
-  db:
-    image: mariadb:11.1
-    env_file:
-      - ./db.env
-    environment:
-      - MARIADB_ROOT_PASSWORD=mypass
-    networks:
-      - db_net
-    volumes:
-      - ./woodytoys.sql:/docker-entrypoint-initdb.d/init.sql
-      - db_data:/var/lib/mysql
-      - ./config/my-resolve.cnf:/etc/mysql/conf.d/my-resolve.cnf:ro
-
-  php:
-    build:
-      context: .
-      dockerfile: php.Dockerfile
-    env_file:
-      - ./db.env
-    networks:
-      - dmz      # Ajouté : pour parler à Nginx
-      - db_net   # Conservé : pour parler à la DB
-    volumes:
-      - ./html:/var/www/html
-
-  web:
-    image: nginx:1.25
-    ports:
-      - "8080:80"
-      - "4433:443"
-    networks:
-      - dmz
-    volumes:
-      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./html:/var/www/html:ro
-      - ./certs:/etc/ssl/certs:ro
-    depends_on:
-      - php
-      - db
-
-networks:
-  dmz:
-  db_net:
-
-volumes:
-  db_data:
-
-
-
-Pourquoi cette modification règle le bug ?
-Le rôle de "Passerelle" : Le container php a maintenant un pied dans chaque réseau. Il peut recevoir les requêtes de Nginx via dmz et aller chercher les données dans MariaDB via db_net.
-
-Sécurité préservée : La base de données (db) reste isolée dans db_net. Elle n'a toujours aucun accès direct au réseau dmz, ce qui respecte la consigne de sécurité du TP.
-
-Résolution DNS : Nginx pourra maintenant résoudre le nom d'hôte php car Docker enregistre le nom des services dans le DNS interne de chaque réseau commun.
-
-Pour appliquer les changements :
-Une fois le fichier enregistré :
-
-Fais un docker compose down pour nettoyer les anciens réseaux.
-
-Relance avec docker compose up -d --build.
-
-Vérifie que tout tourne avec docker compose ps.
