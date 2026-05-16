@@ -47,3 +47,5 @@
 3. *...* 
 ## Vérification
 - *Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.*  
+
+<img width="1920" height="630" alt="image" src="https://github.com/user-attachments/assets/649a6cb8-6456-423b-96e6-0e5214e00cd9" />
