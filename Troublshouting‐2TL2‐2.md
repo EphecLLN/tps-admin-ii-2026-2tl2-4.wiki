@@ -19,18 +19,10 @@ Je peut donc aller dans les logs pour voir si j'ai un **Bounce** avec postfix (`
 Nous avons aucun bounce mais que des `status=sent` donc nous n'avons aucun rejet de SMTP.
 
 ## 3. Explication du problème 
-
-*Détaillez ici ce qui posait problème  :* 
-- *Le bug en lui-même : ligne de config erronnée, opération non effectuée, ...* 
-	- *Ex : le serveur DNS n'a pas été redémarré après modification du fichier de zone*
-- *L'explication : pourquoi cette erreur a mené aux symptômes observés.*  
-	- *Ex : Tant que les configurations ne sont pas rechargées par ex. par un redémarrage, le serveur continue sur la version du fichier de zone qu'il a en mémoire, sans tenir compte des changements effectués sur le disque.*  
-
 Comme dit plustot, nous n'avons aucun rejet SMTP, donc aucun message d'erreur ne peux arriver sur Outlook.  
 Pour réglé le probleme, nous devons rejeter les requete vers les utilisateur inconnue.
 
 # 4. Correction du bug
-*Donner les étapes pour corriger le bug.* 
 Le probleme vient du ficher `mailserver.env` qui resemble pour le moment a cela : 
 ```env
 # SSL Type - Crucial pour Let's Encrypt
@@ -56,12 +48,5 @@ Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquemen
 
 # 5. Validation
 
-## Procédure
-*Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.*  
-1.  *Commande 1 - résultat attendu*
-2. *Commande 2 - résultat attendu*
-3. *...* 
-## Vérification
-- *Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.*  
 Maintenant, quand nous essayons d'envoyer des mails a des utilisateur inconnue sur le domaine, nous ressevons un mail de retours pour nous prevenir que cette adresse n'existe pas.
 <img width="1920" height="315" alt="image" src="https://github.com/user-attachments/assets/649a6cb8-6456-423b-96e6-0e5214e00cd9" />
