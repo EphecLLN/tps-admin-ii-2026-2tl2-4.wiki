@@ -95,9 +95,31 @@ Puis on recrée les conteneurs
 ## Procédure
 *Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.*  
 1.  *Commande 1 - résultat attendu*
-2. *Commande 2 - résultat attendu*
-3. *...* 
-## Vérification
-- *Appliquez votre procédure et prouvez, en copiant ou en montrant un screenshot du résultat de chaque commande, que votre problème est résolu.*  
 
+     docker compose ps
+
+Le conteneur Nginx (web) ne crash plus et reste en statut "Up"
+
+<img width="1437" height="163" alt="image" src="https://github.com/user-attachments/assets/972ef0fb-452f-464d-a0a1-abb2cd6cc949" />
+
+2. *Commande 2 - résultat attendu*
+
+     curl -k https://localhost:4433
+
+
+Le serveur retourne le code HTML de la page d'accueil WoodyToys
+
+<img width="1107" height="52" alt="image" src="https://github.com/user-attachments/assets/c502a215-4d2e-40ce-be6f-d7545a729587" />
+
+
+3. *Commande 3 - résultat attendu*
+
+https://91.134.137.17:4433/
+
+
+Le serveur retourne le code HTML de la page d'accueil WoodyToys
+
+<img width="1107" height="52" alt="image" src="https://github.com/user-attachments/assets/c502a215-4d2e-40ce-be6f-d7545a729587" />
+
+**Pour conclure**, le problème de certificat est désormais réparé, car les clés de sécurité ont été placés dans le bon dossier. Le problème de réseau a été réglée car la page s'affiche enfin car Nginx et PHP peuvent communiquer ensemble. Grâce à l'ajout du dmz dans le fichier de Config.
 
