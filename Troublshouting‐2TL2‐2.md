@@ -45,7 +45,9 @@ ENABLE_POSTFIX_VIRTUAL_TRANSPORT=yes
 # Fuseau horaire
 TZ=Europe/Brussels
 ```
-Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mails vers les utilisateurs qui ne sont pas pressants sur ce domaine : `POSTFIX_REJECT_UNKNOWN_USER=1`
+Il nous suffit juste de rajouter cette ligne en plus pour rejeter automatiquement les mails vers les utilisateurs qui ne sont pas pressants sur ce domaine : `POSTFIX_REJECT_UNKNOWN_USER=1`.  
+
+Une fois le .env corrigé, nous pouvons relancer le docker compose et essayer d'envoyer un mail à un utilisateur inexistant du domaine (`...@l2-4.ephec-ti.be`).
 
 # 5. Validation
 
