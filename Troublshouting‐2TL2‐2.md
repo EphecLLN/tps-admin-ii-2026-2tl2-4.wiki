@@ -5,9 +5,9 @@
 - Auteurs du rapport : Timothee, Oumou et William
 - [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl2-2/issues/2) du bug considéré
 
-## 1. Retour sur la reproduction du bug
+## 1. Retour sur la reproduction du bug 
+Il m'a été très compliquer de reproduire le bug a cause de bug l'ors du lancement du compose. Réglé ses probleme m'aura même pris plus de temps que de m'occuper du bug initial. Mais mis a part cela, un fichier de zone et une infrastructure mail était bien fournis. La description du bug était bien expliqué et l'explication pour voir l'erreur était claire.
 
-*Décrivez brièvement comment s'est passé la reproduction du bug sur votre infrastructure.  Avez-vous facilement pu le constater? La procédure donnée par le groupe auteur du bug était-elle suffisante?* 
 ## 2. Analyse du problème
 
 *Dans cette section, vous listez systématiquement tous les symptômes collectés.  Pour chaque étape, vous donnez, brièvement mais précisément :* 
