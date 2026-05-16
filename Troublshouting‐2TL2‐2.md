@@ -3,6 +3,7 @@
 
 - Nom du groupe : 2TL2-4
 - Auteurs du rapport : Timothee, Oumou et William
+- Usage des IAGs : Reverso pour la correction de l'orthographe et chat GPT pour m'aider a mettre en place l'infrastructure pour commencer le troubleshooting.
 - [Lien vers l'issue Github](https://github.com/EphecLLN/tps-admin-ii-2026-2tl2-2/issues/2) du bug considéré
 
 ## 1. Retour sur la reproduction du bug 
