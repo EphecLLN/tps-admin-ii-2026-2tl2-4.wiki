@@ -123,3 +123,19 @@ Le serveur retourne le code HTML de la page d'accueil WoodyToys
 
 **Pour conclure**, le problème de certificat est désormais réparé, car les clés de sécurité ont été placés dans le bon dossier. Le problème de réseau a été réglée car la page s'affiche enfin car Nginx et PHP peuvent communiquer ensemble. Grâce à l'ajout du dmz dans le fichier de Config.
 
+
+
+**Déclaration d'usage de l'IA**
+
+Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (nom de l'outil et type d'usage). Si un outil a été utilisé pour généré du texte, ce texte doit être explicitement identifié, et le prompt/conversation doit être référencé (ex : lien vers une page wiki contentant les échénages avec le chatbot).
+Modele d'IA :
+
+Chat GPT
+Gemini
+Reverso
+
+**Utilisation :**
+
+Vérification d'orthographe.
+Aide pour trouver des mot clés pour certaines réponsse.
+
