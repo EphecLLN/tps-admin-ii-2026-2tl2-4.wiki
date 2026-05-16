@@ -11,7 +11,7 @@ Il m'a été très compliqué de reproduire le bug à cause du bug lors du lance
 ## 2. Analyse du problème
 
 La première chose que j'ai testée est d'envoyer un mail pour constater le bug personnellement.  
-<img width="1920" height="630" alt="image" src="https://github.com/user-attachments/assets/e89d1fe4-f4bc-4356-b378-fd658a3cb74b" />  
+<img width="1920" height="315" alt="image" src="https://github.com/user-attachments/assets/e89d1fe4-f4bc-4356-b378-fd658a3cb74b" />  
 
 En effet, je n'ai aucun message en retour me disant que mon utilisateur n'existe pas.  
 Je peux donc aller dans les logs pour voir si j'ai un **Bounce** avec Postfix (`docker logs mailserver | grep postfix`).
