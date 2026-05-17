@@ -11,17 +11,20 @@
 Le bug était simple à reproduire, les étapes étaient expliquées une par une et étaient claires. Il suffisait de : 
 - cloner le repository,
 - générer une clef (la commande était donnée),
-- faire le fichier .env (non expliquer, il a fallu du temps pour penssé que c'était le pb),
 - Et de build les dockers composes.
+- Cependant le fichier .env n'a pas était donné (normal pr la sécurité), mais ducoup nous avons eu du mal a le créer.
 
 ## 2. Analyse du problème
 On nous invitais tester `docker compos ps -a` et `docker compose logs web`.  
-### docker compose ps -a  
+
+     docker compose ps -a  
+
 <img width="1200" height="223" alt="image" src="https://github.com/user-attachments/assets/3d83b106-1733-4114-a274-cb1d48f862fa" />  
 Apres avoir regarder les containers des 2 compose, on y vois que dans les deux composes, des containers sont en status `Exited`.  
 Donc quelque chose fait crasher les containers.
 
-### docker compose logs web :  
+     docker compose logs web :  
+
 ```
 debian@manager2:~/tps-admin-ii-2026-2tl1-3/tp6_web$ docker compose logs web
 web-1  | /docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
@@ -85,7 +88,7 @@ php:
       - db_net    # Conservé : pour parler à la DB
 ```
 
-Puis on recrée les conteneurs
+**Puis on recrée les conteneurs**
 
      docker compose up -d
 
@@ -94,7 +97,7 @@ Puis on recrée les conteneurs
 
 ## Procédure
 *Documentez les étapes d' procédure de validation pour s'assurer que le bug est bien solutionné.*  
-1.  *Commande 1 - résultat attendu*
+1.  **Commande 1 - résultat attendu**
 
      docker compose ps
 
@@ -102,7 +105,7 @@ Le conteneur Nginx (web) ne crash plus et reste en statut "Up"
 
 <img width="1437" height="163" alt="image" src="https://github.com/user-attachments/assets/972ef0fb-452f-464d-a0a1-abb2cd6cc949" />
 
-2. *Commande 2 - résultat attendu*
+2. **Commande 2 - résultat attendu**
 
      curl -k https://localhost:4433
 
@@ -112,7 +115,7 @@ Le serveur retourne le code HTML de la page d'accueil WoodyToys
 <img width="1107" height="52" alt="image" src="https://github.com/user-attachments/assets/c502a215-4d2e-40ce-be6f-d7545a729587" />
 
 
-3. *Commande 3 - résultat attendu*
+3. **Commande 3 - résultat attendu**
 
 https://91.134.137.17:4433/
 
@@ -131,11 +134,14 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 Modele d'IA :
 
 Chat GPT
+
 Gemini
+
 Reverso
 
 **Utilisation :**
 
 Vérification d'orthographe.
+
 Aide pour trouver des mot clés pour certaines réponsse.
 
