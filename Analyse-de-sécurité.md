@@ -6,7 +6,8 @@
 
 ### Déclaration d'usage de l'IA
 
-Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (nom de l'outil et type d'usage).  Si un outil a été utilisé pour généré du texte, ce texte doit être explicitement identifié, et le prompt/conversation doit être référencé (ex : lien vers une page wiki contentant les échénages avec le chatbot).  
+Décrivez ici précisément l'usage que vous avez fait d'outils IA (nom de l'outil et type d'usage).  Si un outil a été utilisé pour généré du texte, ce texte doit être explicitement identifié, et le prompt/conversation doit être référencé (ex : lien vers une page wiki contentant les échénages avec le chatbot).  
+
 **Modele d'IA :**
 - Chat GPT
 - Gemini
@@ -22,7 +23,6 @@ Important : Décrivez ici précisément l'usage que vous avez fait d'outils IA (
 
 ### 1.1. Schéma réseau
 
-*Insérez ici votre schéma réseau clair et complet. Le schéma doit utiliser les conventions habituelles et identifier :*
  
 <img width="2076" height="500" alt="IMG_3770" src="https://github.com/user-attachments/assets/9bb40c11-7990-441c-b1e7-a0e3af94e2ea" />
 
@@ -49,8 +49,7 @@ Pour la sécurité, nous avons utilisé le par feu UFW par défaut qui permet de
 
 ### 2.3. Identification et description des flux
 
-*Listez et décrivez tous les flux de données qui circulent dans l'architecture. Vous pouvez pour cela utiliser un tableau tel que celui ci-dessous.  
-Une représentation des flux sous forme de flèches par dessus le schéma réseau est également nécessaire.*  
+*Listez et décrivez tous les flux de données qui circulent dans l'architecture. Vous pouvez pour cela utiliser un tableau tel que celui ci-dessous.*  
 
 | Source        | Destination   | Protocole | Port | Sens    | Justification              |
 | ------------- | ------------- | --------- | ---- | ------- | -------------------------- |
@@ -182,12 +181,12 @@ Le nom de domaine et le DNS permet de liée une IP est une adresse plus facile �
 
 **Sélection des contre-mesures :**
 
-`*Sur base de vos risques priorisés et en tenant compte d'un budget limité (PME), choisissez, parmi les contre-mesures, celles qu'il est raisonnable de mettre en place.  `
+**Sur base de vos risques priorisés et en tenant compte d'un budget limité (PME), choisissez, parmi les contre-mesures, celles qu'il est raisonnable de mettre en place.**
 
 
 Dans un contexte de PME, seules les mesures les plus importantes ont été retenues :
 
-**Firewall strict : ** seul le port 443 (HTTPS) est accessible depuis Internet, les autres services (DB, Redis, RabbitMQ) sont internes
+**Firewall strict :** seul le port 443 (HTTPS) est accessible depuis Internet, les autres services (DB, Redis, RabbitMQ) sont internes
 
 **HTTPS (TLS) :** sécurisation des échanges entre client et serveur
 
@@ -201,9 +200,9 @@ Dans un contexte de PME, seules les mesures les plus importantes ont été reten
 
 **Docker Swarm:** redémarrage automatique et répartition des services
 
-``**Risques résiduels  :**``
+**Risques résiduels  :**
 
-`*Quels sont les risques qui ne seront pas couvert par des contre-mesures?  En quoi est-ce acceptable?`
+**Quels sont les risques qui ne seront pas couvert par des contre-mesures?  En quoi est-ce acceptable?**
 
 Certains risques restent présents mais acceptables pour une PME car leur probabilité est faible,leur impact est limité et le coût pour les éliminer complètement serait trop élevé :
 
