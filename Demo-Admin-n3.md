@@ -68,6 +68,7 @@ http://91.134.138.162:5601/
      curl -s http://localhost:5002/error > /dev/null
      echo "Logs d'erreur générés."
 
+<img width="478" height="451" alt="image" src="https://github.com/user-attachments/assets/f6ee0e37-5567-4f54-af44-64b6e868c38a" />
 
 
 
@@ -87,4 +88,6 @@ http://91.134.138.162:5601/
 **Lancer olama**
 
      docker start ollama
+
+<img width="552" height="266" alt="image" src="https://github.com/user-attachments/assets/439bb4bf-030a-4540-b5bb-1fa1b9bbe9a2" />
 
